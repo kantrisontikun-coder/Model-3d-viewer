@@ -5,7 +5,7 @@
 
 ## Current state
 
-- **Phase:** 2 — code complete on branch `claude/friendly-lamport-e5cq3s` (not yet on `main`). GitHub Pages is enabled; still open: Mint lighting choice + permission to merge to `main`.
+- **Phase:** 2 — merged into `main` (owner approved 2026-12-17); GitHub Pages enabled by the owner. Still open: **Mint is not fixed** (see below).
 - **Last update:** 2026-12-17 by Claude Code.
 - **What works** (verified in headless Chromium against the live upstream host):
   - Original look: stage sphere, particles, shadow ground, HOYO background, classic lighting, upstream loading screen and icons.
@@ -29,24 +29,17 @@
 
 ## Open questions for the owner
 
-1. ~~Enable Pages~~ — **done by the owner** (Settings → Pages → Source: GitHub Actions, 2026-12-17).
-2. **Mint lighting: B (depth) or C (depth strong)?** The owner will decide in a new chat. Comparison images: `local-assets/screenshots/mint_compare.png`, `mint_swimsuit_compare.png`. They are git-ignored, so regenerate them with `scripts/screenshot.mjs` and `TWEAKS='{"lightPreset":"…"}'`.
-3. **Merge to `main`** — not done yet; ask the owner for explicit permission. Pushing `main` triggers the Pages deploy.
+1. **Mint is still a bug.**
+   - Owner feedback (2026-12-17): options A, B **and** C in the comparison are all far brighter than other characters ("แสงมากกว่าตัวอื่นเยอะมากๆ"). The `depth` / `depth-strong` presets are **not** an acceptable fix.
+   - Next agent: compare Mint side by side with a normal character (e.g. Hu Tao or Lucielle) under the same rig. Try stronger per-model settings in `overrides.json`, e.g. `diffuseScale` (scales diffuse + ambient together, see audit §2.3), `exposure`, `sphereAddStrength`, `toneMapping`.
+   - Goal: Mint's skin and clothes match the brightness of other characters. Show the owner screenshots before committing.
+   - Apply the fix to all 3 outfits: `nte/chars/Mint/Mint`, `…/Mint_loungewear`, `…/Mint_swimsuit`.
 
 ## Next step (for the next agent / chat)
 
-> ⚠ Phase 2 code lives on branch **`claude/friendly-lamport-e5cq3s`**, not on `main`. Start from that branch:
-> `git fetch origin claude/friendly-lamport-e5cq3s && git checkout claude/friendly-lamport-e5cq3s` (or merge it into your branch).
-
-1. Get Mint's choice from the owner. Add `"render": { "lightPreset": "depth" | "depth-strong" }` to `public/overrides.json` for:
-   - `nte/chars/Mint/Mint`
-   - `nte/chars/Mint/Mint_loungewear`
-   - `nte/chars/Mint/Mint_swimsuit`
-2. Record the chosen values in `SPEC.md §3.2`.
-3. Run the gate (`AGENTS.md §6`).
-4. With the owner's OK, merge into `main` and push. Check that the "Deploy to GitHub Pages" workflow is green and that `https://kantrisontikun-coder.github.io/Model-3d-viewer/` loads.
-5. Write the live URL into `README.md`.
-6. Start Phase 3 (`PLAN.md`).
+1. Check that the "Deploy to GitHub Pages" workflow for the merge commit succeeded and that `https://kantrisontikun-coder.github.io/Model-3d-viewer/` loads. Then write the URL into `README.md`.
+2. Fix Mint as described above.
+3. Start Phase 3 (`PLAN.md`).
 
 ## Log
 
@@ -56,3 +49,4 @@
 | 2026-12-17 | Claude Code | Owner decision interview (4 rounds, D1–D16). Rewrote `SPEC.md` (v2.0: upstream-live data + `overrides.json`, classic lighting default, removed motion/physics/second character, added skin strip, reference-sheet modes, zip loader, auto quality, English UI), `PLAN.md`, `AGENTS.md` (new SOPs for overrides), `HANDOFF.md`, README; added a decision note to the audit. | Docs only; `git diff --cached --name-only` checked for forbidden files |
 | 2026-12-17 | Claude Code | Phase 2: Vite+TS+Tailwind app (scene/loaders/rendering/ui/app/shared), upstream-live data + overrides, classic look port, texture rewrite + diagnostics, outfit strip, hash links, double-tap reset, CI + Pages workflows, screenshot + validate scripts, ADR 0001 (Babylon pin). Lucielle and Jinhsi fixed via overrides; Mint A/B screenshots ready. | typecheck ✓ lint ✓ validate:overrides ✓ build ✓; Playwright: Hu Tao/Lucielle/Mint/Acheron/Ellen/Jinhsi/Nanally/Paimon render, no GL errors; desktop + iPhone interaction test passed |
 | 2026-12-17 | Claude Code | Session wrap-up: owner enabled GitHub Pages; Mint choice moved to the next chat; merge to `main` still pending approval. HANDOFF updated with branch instructions. | Docs only |
+| 2026-12-17 | Claude Code | Owner approved merging Phase 2 into `main`; owner rejected Mint presets B/C (still much too bright). Mint fix moved to the next chat. | Docs only |

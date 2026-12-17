@@ -24,13 +24,14 @@ Setup
 - [x] Folder skeleton per `AGENTS.md §2`; `src/scene/sideEffects.ts` for all side-effect imports; ESLint enforces ui/ and shared/ import rules
 - [x] CI (`ci.yml`) + Pages deploy (`deploy.yml`) written
 - [x] Owner enabled Pages (Settings → Pages → Source: GitHub Actions)
-- [ ] Owner approves merging to `main` → first deploy; record the live URL in `README.md`
+- [x] Owner approved merging to `main` → first deploy
+- [ ] Confirm the deploy is live; record the URL in `README.md`
 
 Data
 - [x] `loaders/upstreamLists.ts`: fetch 12 lists + extras in parallel, type guards, per-game failure warnings, full-screen error + Retry when all fail
 - [x] `public/overrides.json` + `overrides.schema.json` + `loaders/overrides.ts` (validation, merge with upstream entries)
 - [x] Initial overrides: Lucielle `textureRewrite` (`tex/` → `TEX/`, ignore case) — 0 missing textures; Jinhsi cheek (`Tex/` → `tex/`, found by spot check)
-- [ ] Mint `render` override for all 3 outfits (owner picks B or C from screenshots)
+- [ ] Mint `render` override for all 3 outfits — owner: presets B/C are still much too bright; needs a stronger fix (e.g. `diffuseScale`/`exposure`) matched to other characters
 
 Scene & rendering (port of upstream look)
 - [x] Engine with context-loss handling (toasts); scene; orbit camera with upstream defaults
@@ -51,7 +52,7 @@ UI (original layout, English)
 
 Verification
 - [x] Lucielle renders with colour (0 missing textures via rewrite) — screenshot shown to owner
-- [~] Mint A/B: `classic` vs `depth` vs `depth-strong` screenshots made (default + swimsuit) → waiting for owner pick → write to overrides + `SPEC §3.2`
+- [~] Mint A/B: presets `depth`/`depth-strong` rejected by owner (still much too bright) → try stronger per-model settings, compare against other characters
 - [x] Spot-check: Hu Tao side-by-side with the original site (identical); Acheron, Ellen, Jinhsi, Nanally, Paimon load without WebGL errors
 - [x] Phone smoke test (iPhone 13 emulation): panel, tab, filter, search focus, character + outfit switch, links — no page errors. (iPad/Android in Phase 3 device QA)
 
