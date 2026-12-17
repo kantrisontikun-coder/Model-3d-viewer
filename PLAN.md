@@ -23,7 +23,8 @@ Setup
 - [x] Pin versions — 9.15.0 + 1.3.0 broke shadow-receiving materials, so pinned the fallback 8.45.3 + 1.1.0 (`docs/adr/0001-pin-babylon-8-45-3.md`)
 - [x] Folder skeleton per `AGENTS.md §2`; `src/scene/sideEffects.ts` for all side-effect imports; ESLint enforces ui/ and shared/ import rules
 - [x] CI (`ci.yml`) + Pages deploy (`deploy.yml`) written
-- [ ] Owner enables Pages (Settings → Pages → Source: GitHub Actions) and approves merging to `main`; record the live URL in `README.md`
+- [x] Owner enabled Pages (Settings → Pages → Source: GitHub Actions)
+- [ ] Owner approves merging to `main` → first deploy; record the live URL in `README.md`
 
 Data
 - [x] `loaders/upstreamLists.ts`: fetch 12 lists + extras in parallel, type guards, per-game failure warnings, full-screen error + Retry when all fail
