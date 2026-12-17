@@ -18,3 +18,8 @@ export function writeHash(characterName: string, outfitLabel: string | null): vo
         history.replaceState(null, "", path);
     }
 }
+
+/** Removes the character link (a local model has no shareable link). */
+export function clearHash(): void {
+    if (window.location.hash) history.replaceState(null, "", window.location.pathname + window.location.search);
+}

@@ -15,6 +15,7 @@ import { CharacterLoader } from "./characterLoader";
 import { toggleFilterIn, visibleCharacters } from "./panelList";
 import { parseHash } from "./router";
 import { CharacterSearch } from "./search";
+import { LocalModels } from "./localModels";
 import { Look } from "./look";
 import { PoseMode } from "./poseMode";
 import { ReferenceSheets } from "./referenceSheets";
@@ -36,6 +37,7 @@ export class AppController implements AppActions {
     private readonly _pose: PoseMode;
     private readonly _loader: CharacterLoader;
     private readonly _sheets: ReferenceSheets;
+    private readonly _local: LocalModels;
 
     public constructor(private readonly _viewer: ViewerScene, private readonly _loading: LoadingScreen, isMobile: boolean) {
         this._look = new Look(_viewer, this.store, isMobile);
@@ -43,6 +45,8 @@ export class AppController implements AppActions {
         this._loader = new CharacterLoader(_viewer, _loading, this._look, this.store, this._toaster,
             () => this._overrides, () => this._pose.attach(_viewer.model));
         this._sheets = new ReferenceSheets(_viewer, this.store, this._toaster, isMobile);
+        this._local = new LocalModels(_viewer, _loading, this._look, this.store, this._toaster, this._loader, isMobile,
+            () => this._pose.attach(_viewer.model));
         _viewer.onDoubleTap(() => {
             if (!this._pose.tappedHandleRecently()) _viewer.resetCamera();
         });
@@ -136,6 +140,30 @@ export class AppController implements AppActions {
 
     public shareSheet(): void {
         void this._sheets.share();
+    }
+
+    // ── Local model (SPEC §8) ───────────────────────────────────────────────
+
+    public setOpenDialog(open: boolean): void {
+        this.store.set({ openDialog: open, panelOpen: false, lightPanelOpen: false });
+    }
+
+    public openLocalFiles(files: readonly File[]): void {
+        this.store.set({ openDialog: false });
+        void this._local.openFiles(files);
+    }
+
+    public openLocalDrop(dt: DataTransfer): void {
+        this.store.set({ openDialog: false });
+        this._local.openDrop(dt);
+    }
+
+    public chooseLocalModel(path: string): void {
+        this._local.choose(path);
+    }
+
+    public cancelLocalChoice(): void {
+        this._local.cancelChoice();
     }
 
     // ── Light panel (SPEC §5) ───────────────────────────────────────────────

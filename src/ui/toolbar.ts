@@ -36,7 +36,9 @@ export function mountToolbar(root: HTMLElement, app: AppActions): void {
     const light = iconButton("Light", 0, 3, "icons/light.svg", () => app.toggleLightPanel(), 7);
     const lightDot = h("span", { class: "absolute right-1 top-1 w-2.5 h-2.5 rounded-full bg-amber-300 hidden" });
     light.btn.append(lightDot);
-    root.append(menu.btn, theme.btn, stage.btn, pose.btn, resetPose.btn, sheet.btn, light.btn);
+    // Our own icon (public/icons/open.svg).
+    const open = iconButton("Open local model", 0, 5, "icons/open.svg", () => app.setOpenDialog(true), 7);
+    root.append(menu.btn, theme.btn, stage.btn, pose.btn, resetPose.btn, sheet.btn, light.btn, open.btn);
 
     const render = (s: AppState): void => {
         theme.img.src = upstreamRes(s.darkMode ? "res/assets/light_mode.png" : "res/assets/dark_mode.png");
@@ -56,6 +58,8 @@ export function mountToolbar(root: HTMLElement, app: AppActions): void {
         sheet.btn.style.top = top(row);
         row++;
         light.btn.style.top = top(row);
+        row++;
+        open.btn.style.top = top(row);
 
         pose.img.src = upstreamRes(s.darkMode ? "res/assets/pose_light.png" : "res/assets/pose.png");
         pose.btn.disabled = !s.canPose;
@@ -73,6 +77,7 @@ export function mountToolbar(root: HTMLElement, app: AppActions): void {
         sheet.btn.classList.toggle("is-inactive", sheetOff);
         // The light icon is white line art: draw it dark on the light background.
         light.img.style.filter = s.darkMode ? "" : "invert(1)";
+        open.img.style.filter = s.darkMode ? "" : "invert(1)";
         lightDot.classList.toggle("hidden", !s.light.hasTweaks);
     };
     render(app.store.get());

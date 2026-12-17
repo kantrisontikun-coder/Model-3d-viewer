@@ -94,6 +94,7 @@ export const EXTRA_BY_TAB: Partial<Record<GameId, string>> = {
 
 /** Stage sphere element for a character (upstream createCharacter rules, sceneBuilder.ts:1393-1404). */
 export function stageElementFor(c: Character): string {
+    if (c.game === "Local") return "Universal";
     const game = c.game === "Extra" ? extraGame(c) : c.game;
     if (game === "Genshin") return c.base.element || "Universal";
     if (game === "HSR" || game === "HNA") return "HSR";
@@ -105,7 +106,8 @@ function extraGame(c: Character): GameId {
     return "Genshin";
 }
 
-/** Game tab a character belongs to (extras map to their tab). */
+/** Game tab a character belongs to (extras map to their tab; local models keep the Genshin tab). */
 export function gameOf(c: Character): GameId {
+    if (c.game === "Local") return "Genshin";
     return c.game === "Extra" ? extraGame(c) : c.game;
 }

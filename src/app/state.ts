@@ -60,6 +60,10 @@ export interface AppState {
     canPose: boolean;
     /** 🖼 Reference sheet (SPEC §7): chooser open, capture progress, finished result. */
     sheet: { chooser: boolean; busy: boolean; done: number; total: number; result: SheetResultInfo | null };
+    /** 📂 Several models in the opened files: the user picks one (SPEC §8). */
+    localChoice: { label: string; paths: string[] } | null;
+    /** 📂 Open dialog visible. */
+    openDialog: boolean;
 }
 
 const emptyGames = <T>(make: () => T): Record<GameId, T> => ({
@@ -94,6 +98,8 @@ export function createInitialState(): AppState {
         outfitIcons: {},
         poseMode: false,
         canPose: false,
-        sheet: { chooser: false, busy: false, done: 0, total: 0, result: null }
+        sheet: { chooser: false, busy: false, done: 0, total: 0, result: null },
+        localChoice: null,
+        openDialog: false
     };
 }

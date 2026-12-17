@@ -36,4 +36,11 @@ export interface AppActions {
     createSheet(mode: SheetMode): void;
     saveSheet(): void;
     shareSheet(): void;
+    setOpenDialog(open: boolean): void;
+    /** Files from a picker: .zip, .bpmx, loose model files or a folder. */
+    openLocalFiles(files: readonly File[]): void;
+    /** Must be called synchronously from the drop event handler. */
+    openLocalDrop(dt: DataTransfer): void;
+    chooseLocalModel(path: string): void;
+    cancelLocalChoice(): void;
 }

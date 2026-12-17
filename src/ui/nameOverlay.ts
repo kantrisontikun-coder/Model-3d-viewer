@@ -14,7 +14,9 @@ export function mountNameOverlay(root: HTMLElement, app: AppActions): void {
         title: "Show missing textures",
         onclick: () => app.setTextureReportOpen(true)
     });
-    const titleRow = h("div", { class: "flex items-center" }, name, warning);
+    // Local models (SPEC §8) are marked so they are never mistaken for an upstream character.
+    const localBadge = h("span", { class: "ml-2 px-2 py-0.5 rounded-full text-xs bg-sky-500/80 text-white align-middle hidden" }, "Local model");
+    const titleRow = h("div", { class: "flex items-center" }, name, localBadge, warning);
     const strip = h("div", { class: "pointer-events-auto flex gap-1.5 mt-1 overflow-x-auto no-scrollbar max-w-[calc(100vw-130px)]" });
     const box = h("div", {
         class: "absolute select-none flex flex-col justify-center pointer-events-none",
@@ -28,6 +30,7 @@ export function mountNameOverlay(root: HTMLElement, app: AppActions): void {
         box.classList.toggle("text-black", !s.darkMode);
         const cur = s.current;
         name.textContent = cur ? cur.character.base.name : "";
+        localBadge.classList.toggle("hidden", cur?.character.game !== "Local");
 
         const n = s.missingTextures.length;
         warning.classList.toggle("hidden", n === 0);

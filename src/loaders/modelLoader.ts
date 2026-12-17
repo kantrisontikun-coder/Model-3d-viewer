@@ -42,3 +42,37 @@ export async function loadModelContainer(opts: ModelLoadOptions): Promise<AssetC
         }
     });
 }
+
+export interface LocalModelLoadOptions {
+    file: File;
+    kind: "pmx" | "pmd" | "bpmx";
+    /** Folder of the model file inside its set; texture paths are resolved against it. */
+    rootUrl: string;
+    /** Every file of the set (textures), matched by `webkitRelativePath` (SPEC §8). */
+    referenceFiles: readonly File[];
+    scene: Scene;
+    materialBuilder: IMmdMaterialBuilder;
+    onProgress?: (percent: number) => void;
+}
+
+/** Loads a model from local files; nothing is uploaded (SPEC §8). */
+export async function loadLocalModelContainer(opts: LocalModelLoadOptions): Promise<AssetContainer> {
+    return await LoadAssetContainerAsync(opts.file, opts.scene, {
+        rootUrl: opts.rootUrl,
+        pluginExtension: "." + opts.kind,
+        onProgress: (e): void => {
+            if (opts.onProgress && e.lengthComputable && e.total > 0) {
+                opts.onProgress(Math.floor(e.loaded * 100 / e.total));
+            }
+        },
+        pluginOptions: {
+            mmdmodel: {
+                loggingEnabled: true,
+                materialBuilder: opts.materialBuilder,
+                buildSkeleton: true,
+                buildMorph: true,
+                referenceFiles: opts.referenceFiles
+            }
+        }
+    });
+}

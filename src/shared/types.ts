@@ -35,7 +35,8 @@ export interface Outfit {
 export interface Character {
     /** Stable key "<game>/<name>", e.g. "WuWa/Lucielle". */
     key: string;
-    game: GameId | "Extra";
+    /** "Local" = a model the user opened from their own files (SPEC §8). */
+    game: GameId | "Extra" | "Local";
     base: UpstreamEntry;
     /** Default outfit first, then skins in upstream order. */
     outfits: Outfit[];
