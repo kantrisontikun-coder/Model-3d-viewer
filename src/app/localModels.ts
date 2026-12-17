@@ -1,5 +1,5 @@
 import type { LocalFileSet, LocalModelFile } from "../loaders/localFiles";
-import { filesFromDataTransfer, filesFromList, filesFromZip, isZip, modelFolder, zipUnpackedSize } from "../loaders/localFiles";
+import { filesFromDataTransfer, filesFromList, isZip, modelFolder } from "../loaders/localFiles";
 import { loadLocalModelContainer } from "../loaders/modelLoader";
 import { ViewerMaterialBuilder } from "../loaders/viewerMaterialBuilder";
 import { createCharacterMaterialCallback } from "../rendering/materials";
@@ -80,6 +80,8 @@ export class LocalModels {
             const zip = zips[0];
             if (!zip) return null;
             if (zips.length > 1 || list.length > 1) this._toaster.show("info", `Opening ${zip.name} only — one zip at a time.`);
+            // Zip support (fflate) is loaded on first use.
+            const { filesFromZip, zipUnpackedSize } = await import("../loaders/zipFiles");
             const data = new Uint8Array(await zip.arrayBuffer()); // read once (phones are short on memory)
             if (this._mobile) {
                 const size = zipUnpackedSize(data);

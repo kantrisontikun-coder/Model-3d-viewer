@@ -15,18 +15,7 @@ import type { Scene } from "@babylonjs/core/scene";
 import type { IMmdRuntimeBone } from "babylon-mmd/esm/Runtime/IMmdRuntimeBone";
 
 import type { LoadedModel } from "../../scene/viewerScene";
-
-/**
- * Curated humanoid subset of MMD bone names that get a handle (upstream sceneBuilder.ts:517-523).
- * Names a model lacks are skipped.
- */
-export const POSABLE_BONE_NAMES: readonly string[] = [
-    "センター", "上半身", "上半身2", "下半身", "首", "頭",
-    "左肩", "左腕", "左ひじ", "左手首",
-    "右肩", "右腕", "右ひじ", "右手首",
-    "左足", "左ひざ", "左足首",
-    "右足", "右ひざ", "右足首"
-];
+import { POSABLE_BONE_NAMES } from "./posableBones";
 
 /** Upstream handle diameter is 0.35 (sceneBuilder.ts:583); touch screens get bigger targets (SPEC §6). */
 const HANDLE_DIAMETER = { mouse: 0.35, touch: 0.6 };

@@ -1,5 +1,4 @@
-import { generateReferenceSheet } from "../features/referenceSheet";
-import type { SheetMode } from "../features/referenceSheet";
+import type { SheetMode } from "../shared/sheetModes";
 import type { ViewerScene } from "../scene/viewerScene";
 import { FILTERS } from "../shared/gameFilters";
 import type { GameId } from "../shared/types";
@@ -58,6 +57,8 @@ export class ReferenceSheets {
         const weaponIcon = filters?.weapon.find(f => f.value === entry.weaponType)?.icon;
         this._patch({ busy: true, done: 0, total: 0 });
         try {
+            // Loaded on first use (keeps the start-up download small).
+            const { generateReferenceSheet } = await import("../features/referenceSheet");
             const res = await generateReferenceSheet({
                 viewer: this._viewer,
                 model,

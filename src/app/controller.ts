@@ -113,7 +113,10 @@ export class AppController implements AppActions {
     // ── Pose mode (SPEC §6) ─────────────────────────────────────────────────
 
     public togglePoseMode(): void {
-        this._pose.toggle();
+        this._pose.toggle().catch((err: unknown) => {
+            console.error("Pose mode failed to start:", err);
+            this._toaster.show("error", "Pose mode could not be started. Check your connection and try again.");
+        });
     }
 
     public resetPose(): void {
