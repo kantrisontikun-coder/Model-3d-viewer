@@ -1,0 +1,87 @@
+# ─────────────────────────────────────────────────────────────
+# Upstream study clone (read-only reference, NEVER tracked)
+# ─────────────────────────────────────────────────────────────
+.tmp-upstream/
+
+# ─────────────────────────────────────────────────────────────
+# Dependencies / build output / caches
+# ─────────────────────────────────────────────────────────────
+node_modules/
+dist/
+dist-ssr/
+.vite/
+coverage/
+*.tsbuildinfo
+.eslintcache
+.stylelintcache
+.cache/
+playwright-report/
+test-results/
+blob-report/
+
+# ─────────────────────────────────────────────────────────────
+# Environment / secrets
+# ─────────────────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ─────────────────────────────────────────────────────────────
+# Logs
+# ─────────────────────────────────────────────────────────────
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ─────────────────────────────────────────────────────────────
+# OS / editor junk
+# ─────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# ─────────────────────────────────────────────────────────────
+# COPYRIGHTED ASSETS — must never be committed (see AGENTS.md §3)
+# Models, motions, poses, audio, video, archives and raw textures.
+# Put local test assets in `local-assets/` (ignored) instead.
+# ─────────────────────────────────────────────────────────────
+local-assets/
+public/assets/models/
+public/assets/motions/
+public/assets/audio/
+*.pmx
+*.pmd
+*.bpmx
+*.x
+*.vmd
+*.bvmd
+*.vpd
+*.mp3
+*.wav
+*.ogg
+*.flac
+*.m4a
+*.aac
+*.mp4
+*.webm
+*.mov
+*.tga
+*.dds
+*.spa
+*.sph
+*.psd
+*.zip
+*.7z
+*.rar

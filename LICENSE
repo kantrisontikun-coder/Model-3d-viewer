@@ -1,6 +1,7 @@
 MIT License
 
 Copyright (c) 2026 kantrisontikun-coder
+Copyright (c) 2024 Phoshco (portions derived from https://github.com/Phoshco/model-viewer)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -19,3 +20,15 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+-------------------------------------------------------------------------------
+Third-party notices
+
+This project studies and adapts ideas from Phoshco/model-viewer, distributed
+under the MIT License, Copyright (c) 2024 Phoshco. Its license notice is
+reproduced above as required.
+
+This license covers source code and documentation only. 3D models, textures,
+motions, camera data, audio and video displayed by the viewer are NOT part of
+this repository and are NOT licensed under these terms; they remain the
+property of their respective authors and rights holders.
