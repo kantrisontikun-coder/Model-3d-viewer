@@ -16,7 +16,7 @@
 - [x] Owner decision interview (16 decisions, `SPEC.md §11`); SPEC v2.0, PLAN, AGENTS, HANDOFF updated
 - [x] Owner gives the go-ahead for Phase 2
 
-## Phase 2 — Core viewer online (looks like the original, Lucielle & Mint fixed) 🔶 (code done; waiting for owner: Mint pick, Pages, merge to main)
+## Phase 2 — Core viewer online (looks like the original, Lucielle & Mint fixed) ✅ (Mint look waiting for owner approval with the Phase 3 merge)
 
 Setup
 - [x] Scaffold Vite 8 + TypeScript strict + Tailwind v4; scripts `dev`, `build`, `preview`, `typecheck`, `lint`, `validate:overrides`
@@ -57,7 +57,7 @@ Verification
 - [x] Spot-check: Hu Tao side-by-side with the original site (identical); Acheron, Ellen, Jinhsi, Nanally, Paimon load without WebGL errors
 - [x] Phone smoke test (iPhone 13 emulation): panel, tab, filter, search focus, character + outfit switch, links — no page errors. (iPad/Android in Phase 3 device QA)
 
-## Phase 3 — Light panel, camera, links, skin icons, mobile polish
+## Phase 3 — Light panel, camera, links, skin icons, mobile polish 🔶 (code done on branch `claude/ecstatic-thompson-pd1t84`; waiting for owner: Mint look approval, real-device check, merge to `main`)
 
 - [x] 💡 Light panel: Brightness / Depth / Outline + Advanced (incl. `specularScale`) + Reset + Copy fix as JSON; device-only persistence; dot on the 💡 button when this device has its own settings (`SPEC §5`). “High quality” switch added with automatic quality
 - [x] Double click/tap resets camera; hint text updated (done early in Phase 2)
@@ -66,7 +66,7 @@ Verification
 - [x] Automatic quality (FPS-based hardware scaling, steps 100/85/70/60 %, phones/tablets) + “High quality” switch in the light panel (`SPEC §3.6`)
 - [x] `scripts/validate-overrides` (incl. `--online`) (done early in Phase 2)
 - [x] `scripts/audit-assets` (`npm run audit:assets -- <dir> [--no-overrides]`: PMX texture table via babylon-mmd's parser → HEAD check → suggested `textureRewrite`; reproduces the Lucielle and Jinhsi fixes)
-- [ ] Device QA: iPhone Safari, iPad Safari, Android Chrome, desktop — 60 s soak on a heavy model without context loss
+- [~] Device QA: emulation passed (iPhone 13, iPad Pro 11, Pixel 7, desktop — 60 s soak with orbiting on Mint Swimsuit, no errors, no context loss); **real devices (iPhone/iPad Safari, Android Chrome) still to check by the owner** after the merge
 - [x] Accessibility basics: toolbar icons are real labelled buttons with a focus ring; Tab order toolbar → name/outfits → credit; Esc closes panels; hint/credit colours follow the theme; light icon turns dark on the light background
 
 - [ ] `overrides.json` keys are model directories, but two outfits can share a folder with different PMX files (Furina default + 荒 skin): decide whether override keys need the PMX name too

@@ -5,40 +5,33 @@
 
 ## Current state
 
-- **Phase:** 2 — merged into `main` and **live** at https://kantrisontikun-coder.github.io/Model-3d-viewer/ (deploy workflow green, live render verified). Still open: **Mint is not fixed** (see below).
-- **Environment:** the cloud environment "Model-3d-viewer" allows `phoshco.github.io` and `kantrisontikun-coder.github.io`.
+- **Phase:** 3 — code done on branch `claude/ecstatic-thompson-pd1t84` (pushed, **not merged**; the live site https://kantrisontikun-coder.github.io/Model-3d-viewer/ still runs Phase 2 until the merge).
+- **Environment:** the cloud environment "Model-3d-viewer" allows `phoshco.github.io` and `kantrisontikun-coder.github.io`. The GitHub API for Phoshco's own repos is *not* reachable from this session.
 - **Last update:** 2026-12-17 by Claude Code.
-- **What works** (verified in headless Chromium against the live upstream host):
-  - Original look: stage sphere, particles, shadow ground, HOYO background, classic lighting, upstream loading screen and icons.
-  - Character panel with 6 game tabs, filters (identical to upstream), sort and fuzzy search.
-  - Outfit strip under the name.
-  - Links: `#/kazuha`, `#/mint/swimsuit`.
-  - Double click/tap resets the camera.
-  - Texture warning chip and missing-texture list; error toasts with Retry; context-loss toasts.
-- **Fixed characters** (`public/overrides.json`):
-  - Lucielle: `tex/` → `TEX/`, 0 missing (was 25).
-  - Jinhsi: `Tex/cheek_00.tga` → `tex/`, found by the spot check.
-- **Versions:** `@babylonjs/* 8.45.3` + `babylon-mmd 1.1.0` (exact). 9.15.0 + 1.3.0 broke shadow-receiving materials (`docs/adr/0001-pin-babylon-8-45-3.md`).
-- **Verification:** `npm run typecheck` ✓, `npm run lint` ✓, `npm run validate:overrides` ✓ (`--online` ✓ with `NODE_USE_ENV_PROXY=1` in this container), `npm run build` ✓.
-- **Screenshots** in `local-assets/screenshots/` (git-ignored):
-  - `mint_compare.png` and `mint_swimsuit_compare.png` (A/B/C lighting for Mint)
-  - `lucielle_fixed.png`, `hutao_v8.png`
-  - `upstream_*.png` (the original site, for comparison)
+- **Done in this session:**
+  - **Mint Swimsuit hands** fixed: the MMD runtime was never attached to any model (`viewerScene.showModel` checked the root mesh's `.skeleton`, always null). Also removes the black "string" lines, and the light now follows the body like upstream.
+  - **Mint brightness** for all 3 outfits via `overrides.json` + new `specularScale` setting (swimsuit had a white specular, power 1). Sheet: `local-assets/screenshots/mint_before_after.png`.
+  - 💡 **Light panel** (Brightness/Depth/Outline, Advanced, High quality, Reset, Copy fix as JSON; device-only; dot on the button while custom settings are on).
+  - **Automatic quality** on phones/tablets (100/85/70/60 % resolution) + **High quality** switch.
+  - **Outfit pictures** in the outfit strip (taken on first view, IndexedDB).
+  - `npm run audit:assets -- <dir> [--no-overrides]` texture audit with rewrite suggestions.
+  - Accessibility basics (keyboard buttons, Tab order, readable hint/credit text in light mode).
+- **Versions:** `@babylonjs/* 8.45.3` + `babylon-mmd 1.1.0` (exact). ADR 0001.
+- **Verification (all on this branch):** `npm run typecheck` ✓, `npm run lint` ✓, `npm run build` ✓, `npm run validate:overrides` ✓ (`--online` ✓), Playwright checks listed in the log.
 - **Known notes:**
-  - The main JS bundle is ~1.7 MB (similar to upstream). Lazy-loading can be done in Phase 3 if mobile first-load is slow.
+  - Main JS bundle ~1.7 MB (similar to upstream).
+  - `overrides.json` keys are model directories; Furina's default and 荒 skin share one directory (different PMX), so an override would hit both (open item in PLAN).
 
 ## Open questions for the owner
 
-1. **Mint is still a bug.**
-   - Owner feedback (2026-12-17): options A, B **and** C in the comparison are all far brighter than other characters ("แสงมากกว่าตัวอื่นเยอะมากๆ"). The `depth` / `depth-strong` presets are **not** an acceptable fix.
-   - Next agent: compare Mint side by side with a normal character (e.g. Hu Tao or Lucielle) under the same rig. Try stronger per-model settings in `overrides.json`, e.g. `diffuseScale` (scales diffuse + ambient together, see audit §2.3), `exposure`, `sphereAddStrength`, `toneMapping`.
-   - Goal: Mint's skin and clothes match the brightness of other characters. Show the owner screenshots before committing.
-   - Apply the fix to all 3 outfits: `nte/chars/Mint/Mint`, `…/Mint_loungewear`, `…/Mint_swimsuit`.
+1. **Approve Mint's new look** (`local-assets/screenshots/mint_before_after.png`; values in `public/overrides.json`). If still too bright/dark, the owner can try the 💡 panel and send the "Copy fix as JSON" text.
+2. **Merge Phase 3 into `main`** (publishes everything above on the live site).
+3. **Real-device check** after the merge: iPhone/iPad Safari and an Android phone — open a heavy model (Mint Swimsuit), use the light panel and outfit buttons for a minute.
 
 ## Next step (for the next agent / chat)
 
-1. Fix Mint as described above (the site is live at https://kantrisontikun-coder.github.io/Model-3d-viewer/; deploy verified 2026-12-17).
-2. Start Phase 3 (`PLAN.md`).
+1. After the owner's OK: merge `claude/ecstatic-thompson-pd1t84` into `main`, check the Pages deploy and the live site.
+2. Collect the owner's real-device feedback, then close Phase 3 and start Phase 4 (`PLAN.md`: pose mode, reference sheet, local models).
 
 ## Log
 
@@ -57,3 +50,4 @@
 | 2026-12-17 | Claude Code | Phase 3: `scripts/audit-assets.mjs` (`npm run audit:assets`). GitHub API for Phoshco repos is not reachable from this cloud session, so the script tries case variants with HEAD requests instead of reading the repo tree. | lint ✓; with overrides: Lucielle/Jinhsi/Mint swimsuit all reachable (exit 0); `--no-overrides`: suggests `tex/`→`TEX/` (Lucielle) and `Tex/cheek_00.tga`→`tex/` (Jinhsi), exit 1 |
 | 2026-12-17 | Claude Code | Phase 3: outfit pictures (`scene/snapshot.ts`, `app/skinIcons.ts`, `app/outfitIcons.ts`, strip in `ui/nameOverlay.ts`, `modelKey` in `shared/upstream.ts`). Found: Furina default and 荒 skin share `gi/chars/Furina/Furina` (different PMX) — pictures are keyed by directory+PMX; overrides.json still keys by directory (open question in PLAN). | typecheck ✓ lint ✓ build ✓; Playwright: Mint ×3 pictures captured, kept after reload; Acheron/Diluc framing OK; Furina gets one picture per outfit; no page errors |
 | 2026-12-17 | Claude Code | Phase 3: accessibility basics (`ui/toolbar.ts` buttons, `ui/corners.ts` theme colours, mount order in `ui/index.ts`). | typecheck ✓ lint ✓ build ✓; Playwright: all controls named and focusable (theme button disabled during stage mode, as upstream), Tab order Characters → Light → outfits → credit links; light-mode screenshot checked |
+| 2026-12-17 | Claude Code | Phase 3 device QA (emulation) + handoff rewrite. | 60 s soak with orbiting on Mint Swimsuit: iPhone 13 (auto 60 % → 702×1195), iPad Pro 11, Pixel 7, desktop — no page/GL errors, no context-loss toast |
