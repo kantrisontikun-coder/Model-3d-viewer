@@ -5,7 +5,7 @@
 
 ## Current state
 
-- **Phase:** 4 — merged into `main` (owner approved, 2026-12-17) and deployed to https://kantrisontikun-coder.github.io/Model-3d-viewer/. Waiting for the owner's real-device check.
+- **Phase:** 4 ✅ closed (owner confirmed on real devices, 2026-12-17); live at https://kantrisontikun-coder.github.io/Model-3d-viewer/. All planned phases (1–4) are done.
 - **Environment:** the cloud environment "Model-3d-viewer" allows `phoshco.github.io` and `kantrisontikun-coder.github.io`. The GitHub API for Phoshco's own repos is *not* reachable from this session.
 - **Last update:** 2026-12-17 by Claude Code.
 - **Done in Phase 4:**
@@ -24,13 +24,12 @@
 
 ## Open questions for the owner
 
-1. ~~Merge Phase 4 into `main`~~ — approved 2026-12-17. **Real-device check:** pose on a phone, a reference sheet saved to Photos on iPhone, a `.zip` model opened on a phone.
+1. ~~Merge Phase 4 into `main`~~ — approved 2026-12-17. ~~Real-device check~~ — owner: OK (2026-12-17). Was: pose on a phone, a reference sheet saved to Photos on iPhone, a `.zip` model opened on a phone.
 2. Optional: add a **QR code** to the reference sheet header like the original (needs one small extra package, `qrcode`).
 
 ## Next step (for the next agent / chat)
 
-1. Collect the owner's real-device feedback (pose on a phone, sheet saved to Photos on iPhone, `.zip` opened on a phone).
-2. Then close Phase 4. Remaining ideas are in the PLAN backlog / open items (Furina override keys, QR code).
+1. No phase is scheduled after Phase 4. Ask the owner what's next; open items: QR code on the reference sheet (needs `qrcode`), override keys for outfits sharing a folder (Furina), backlog in `PLAN.md`.
 
 ## Log
 
@@ -60,3 +59,4 @@
 | 2026-12-17 | Claude Code | Phase 4 docs: README user guide (EN + TH), AGENTS rules for snapshots and lazy features, HANDOFF current state. | Docs only |
 | 2026-12-17 | Claude Code | Owner approved the Phase 4 merge; fast-forward merged into `main`. | Docs only; deploy result in the next row |
 | 2026-12-17 | Claude Code | Phase 4 live: `main` = 18e5597, Pages deploy green. | Live headless check: Mint Swimsuit 0 missing; Pose / Reference sheet / Light / Open buttons enabled; pose mode turns on; 4-view sheet 4800×2714 created; open dialog shows; no page errors |
+| 2026-12-17 | Claude Code | Owner confirmed Phase 4 on real devices; Phase 4 closed. | Docs only |
