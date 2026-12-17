@@ -71,13 +71,15 @@ Verification
 
 - [ ] `overrides.json` keys are model directories, but two outfits can share a folder with different PMX files (Furina default + 荒 skin): decide whether override keys need the PMX name too
 
-## Phase 4 — Pose, reference sheet, local models 🔶 (in progress)
+## Phase 4 — Pose, reference sheet, local models 🔶 (code done on branch; waiting for owner: merge to `main` + real-device check)
 
 - [x] 🕴 Pose mode: port upstream `PoseController` + ⟲ reset pose; touch-friendly handles; disabled without skeleton; IK off while posing (`SPEC §6`)
 - [x] 🖼 Reference sheet: port upstream Design Sheet + 4/8/16-view modes, one labelled PNG, plain themed background, preview with Share/Download (`SPEC §7`). QR code not ported (needs a new dependency — owner to decide)
 - [x] 📂 Local model: `.zip` (fflate 0.8.4, name-encoding detection) and `.bpmx` on all devices; folder drop/picker on desktop; multi-PMX chooser; large-file guard (`SPEC §8`)
 - [x] Final device QA pass and performance check: pose, reference sheet and zip code load on first use (main bundle 2.0 → 1.85 MB); 60 s soak iPhone 13 / iPad Pro 11 / Pixel 7 / desktop emulation without errors. Real-device check by the owner after the merge
-- [ ] README user guide (no copyrighted screenshots unless owner-approved); docs sync (`SPEC`, `AGENTS`, `HANDOFF`)
+- [x] README user guide (no copyrighted screenshots unless owner-approved); docs sync (`SPEC`, `AGENTS`, `HANDOFF`)
+- [ ] Owner: approve merge to `main`, then real-device check of pose / reference sheet / local model
+- [ ] Optional (owner decision): QR code in the reference sheet header (needs `qrcode` dependency)
 
 ## Backlog (not scheduled — owner must re-enable)
 

@@ -5,32 +5,32 @@
 
 ## Current state
 
-- **Phase:** 3 ✅ closed (owner confirmed on real devices, 2026-12-17); live at https://kantrisontikun-coder.github.io/Model-3d-viewer/. Phase 4 started.
+- **Phase:** 4 — code done on branch `claude/ecstatic-thompson-pd1t84` (pushed, **not merged**). The live site https://kantrisontikun-coder.github.io/Model-3d-viewer/ still runs Phase 3 until the owner approves the merge.
 - **Environment:** the cloud environment "Model-3d-viewer" allows `phoshco.github.io` and `kantrisontikun-coder.github.io`. The GitHub API for Phoshco's own repos is *not* reachable from this session.
 - **Last update:** 2026-12-17 by Claude Code.
-- **Done in this session:**
-  - **Mint Swimsuit hands** fixed: the MMD runtime was never attached to any model (`viewerScene.showModel` checked the root mesh's `.skeleton`, always null). Also removes the black "string" lines, and the light now follows the body like upstream.
-  - **Mint brightness** for all 3 outfits via `overrides.json` + new `specularScale` setting (swimsuit had a white specular, power 1). Sheet: `local-assets/screenshots/mint_before_after.png`.
-  - 💡 **Light panel** (Brightness/Depth/Outline, Advanced, High quality, Reset, Copy fix as JSON; device-only; dot on the button while custom settings are on).
-  - **Automatic quality** on phones/tablets (100/85/70/60 % resolution) + **High quality** switch.
-  - **Outfit pictures** in the outfit strip (taken on first view, IndexedDB).
-  - `npm run audit:assets -- <dir> [--no-overrides]` texture audit with rewrite suggestions.
-  - Accessibility basics (keyboard buttons, Tab order, readable hint/credit text in light mode).
-- **Versions:** `@babylonjs/* 8.45.3` + `babylon-mmd 1.1.0` (exact). ADR 0001.
-- **Verification (all on this branch):** `npm run typecheck` ✓, `npm run lint` ✓, `npm run build` ✓, `npm run validate:overrides` ✓ (`--online` ✓), Playwright checks listed in the log.
+- **Done in Phase 4:**
+  - 🕴 **Pose mode** — port of upstream PoseController; touch-friendly picking; IK off while posing (knee/leg handles work); ✕ reset; disabled for models without a skeleton.
+  - 🖼 **Reference sheet** — upstream Design Sheet + 4/8/16 views, light/dark theme, plain background, current pose, preview with Share / Download PNG; canvas kept under Safari's size limit.
+  - 📂 **Local models** — `.zip` (fflate; Shift_JIS/GBK/Big5/EUC-KR file names detected), `.bpmx`, loose files, folder picker and drop (desktop); chooser for several models; 300 MB warning on mobile.
+  - Performance: pose / sheet / zip code load on first use (main JS 1.85 MB).
+  - README user guide (English + Thai).
+- **Versions:** `@babylonjs/* 8.45.3` + `babylon-mmd 1.1.0` (exact, ADR 0001); `fflate 0.8.4`.
+- **Verification:** see the log rows for Phase 4 (typecheck, lint, build, validate:overrides, Playwright checks on desktop + iPhone/iPad/Android emulation).
+- **Local test files (git-ignored):** `local-assets/test-models/` (Mint, Mint loungewear, Hu Tao from upstream), `local-assets/test-zips/` (mint.zip, hutao_gbk.zip, hutao_utf8.zip, two_models.zip, mint_case_junk.zip, no_model.zip, big_mobile.zip, Mint.bpmx), screenshots in `local-assets/screenshots/`.
 - **Known notes:**
-  - Main JS bundle ~1.7 MB (similar to upstream).
-  - `overrides.json` keys are model directories; Furina's default and 荒 skin share one directory (different PMX), so an override would hit both (open item in PLAN).
+  - `overrides.json` keys are model directories; Furina's default and 荒 skin share one directory (different PMX) — open item in PLAN.
+  - Upstream's QR code on the reference sheet is not ported (needs the `qrcode` package, not in SPEC §1).
+  - Local models use the classic look (no override) and keep the current stage sphere.
 
 ## Open questions for the owner
 
-1. ~~Approve Mint's new look~~ — approved 2026-12-17.
-2. ~~Merge Phase 3 into `main`~~ — approved 2026-12-17.
-3. ~~Real-device check~~ — owner: OK (2026-12-17).
+1. **Merge Phase 4 into `main`** (publishes pose mode, reference sheets and local models on the live site), then a real-device check: pose on a phone, a reference sheet saved to Photos on iPhone, a `.zip` model opened on a phone.
+2. Optional: add a **QR code** to the reference sheet header like the original (needs one small extra package, `qrcode`).
 
 ## Next step (for the next agent / chat)
 
-1. Phase 4 (`PLAN.md`): pose mode, reference sheet, local models.
+1. After the owner's OK: merge `claude/ecstatic-thompson-pd1t84` into `main`, check the Pages deploy and the live site; collect the owner's real-device feedback.
+2. Then close Phase 4. Remaining ideas are in the PLAN backlog / open items (Furina override keys, QR code).
 
 ## Log
 
@@ -57,3 +57,4 @@
 | 2026-12-17 | Claude Code | Phase 4: 🖼 reference sheet (`features/referenceSheet/*`, `app/referenceSheets.ts`, `ui/sheetDialogs.ts`); filter data moved to `shared/gameFilters.ts`; sheet modes in `shared/sheetModes.ts`; `ViewerScene.withPlainCapture` (one snapshot at a time, background image/particles off) now also used by outfit pictures; particles moved to `scene/particles.ts`. Found: Babylon 8's render-target screenshot renders the normal scene (clear colour, background layer, particles), so per-texture settings were ignored. | typecheck ✓ lint ✓ build ✓; Playwright: Design Sheet (Hu Tao, dark) 4519×3540, 4 views (Mint Swimsuit), 16 views, 8 views light theme; posed elbow appears in the sheet; live view unchanged after capture (diff ≤0.02); iPhone 13: Design Sheet 3600×2820 (10 MP) + preview dialog; race test (sheet during outfit-picture capture) leaves background correct; no page errors |
 | 2026-12-17 | Claude Code | Phase 4: 📂 local models (`loaders/localFiles.ts`, `app/localModels.ts`, `ui/openDialogs.ts`, `public/icons/open.svg`); `fflate` 0.8.4 added (approved in SPEC §1); `Character.game` may be `"Local"`. Test files in `local-assets/test-models/` and `local-assets/test-zips/` (git-ignored; Mint, Mint loungewear, Hu Tao from upstream; zips incl. GBK-named, two models, wrong case + macOS junk, no model, 315 MB-unpacked; `Mint.bpmx` made with babylon-mmd's BpmxConverter). | typecheck ✓ lint ✓ build ✓; Playwright desktop: mint.zip, hutao_gbk.zip (names decoded as GBK, 0 missing), hutao_utf8.zip, case+junk zip, Mint.bpmx, folder picker, drop of a zip → all 0 missing textures; two-model zip → chooser; no-model zip → error toast; pose + 4-view sheet on a local model; back to upstream restores the link. iPhone 13: dialog offers only zip/bpmx; 315 MB zip → warning, cancel keeps the current model; no page errors |
 | 2026-12-17 | Claude Code | Phase 4: performance — `import()` for the pose controller (`app/poseMode.ts`, posable bone list in `features/pose/posableBones.ts`), reference sheet and zip reading (`loaders/zipFiles.ts` split from `localFiles.ts`). Main JS 1.85 MB; chunks poseController 134 KB, referenceSheet 10 KB, zipFiles 10 KB. | typecheck ✓ lint ✓ build ✓; re-ran pose (drag, reset = start, double-tap guard, outfit switch, David disabled), local models (drop, pose + sheet on local, mobile guard), light panel, outfit pictures, tab order; 60 s soak on 4 emulated devices — all pass, no page errors |
+| 2026-12-17 | Claude Code | Phase 4 docs: README user guide (EN + TH), AGENTS rules for snapshots and lazy features, HANDOFF current state. | Docs only |

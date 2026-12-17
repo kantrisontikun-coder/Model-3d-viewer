@@ -35,8 +35,8 @@
 | `src/scene/` | Engine & scene lifecycle, orbit camera + double-tap reset, background layer, stage sphere, particles, ground/shadows, quality/FPS scaling, context-loss handling, `sideEffects.ts` (all side-effect imports) | Fetch lists, touch DOM UI, decide material look |
 | `src/loaders/` | Upstream list fetching + validation, `overrides.json` loading/merging, model loading (URL, `.bpmx`, `.zip`, folder), `textureRewrite`, texture diagnostics, cancellation | Render UI, decide lighting |
 | `src/rendering/` | Light presets, post-process pipeline, Material Normalizer (incl. `alphaMode: classic`), outline settings | Load files, know the JSON shapes (receives typed settings) |
-| `src/features/pose/` | Port of upstream `PoseController` (handles, gizmo, local-space rotation, reset) | Be imported by `rendering/` or `loaders/` |
-| `src/features/referenceSheet/` | Capture poses/layouts (Design Sheet, 4/8/16 views), compositing to one PNG, save/share | Change the live camera permanently (restore it after capture) |
+| `src/features/pose/` | Port of upstream `PoseController` (handles, gizmo, local-space rotation, reset); `posableBones.ts` (bone list, no Babylon) | Be imported by `rendering/` or `loaders/` |
+| `src/features/referenceSheet/` | Capture poses/layouts (Design Sheet, 4/8/16 views) and compose one PNG (save/share lives in `app/referenceSheets.ts`) | Touch the live camera (use a temporary camera) |
 | `src/ui/` | DOM components (toolbar, character panel, skin strip, light panel, chooser dialogs, toasts, warning chip), Tailwind classes | Import `@babylonjs/*` or `babylon-mmd`; mutate scene objects |
 | `src/shared/` | Types, error classes, logger, slug/fuzzy helpers, pure utils | Import from any other `src/` folder |
 | `public/` | `overrides.json`, `overrides.schema.json`, our own SVG icons/fonts | Contain any model, texture, portrait, game art, motion or audio |
@@ -63,6 +63,8 @@ ui  ──►  app  ──►  features/*  ──►  scene | loaders | renderin
 - No global `scene.freezeMaterials()` / `blockMaterialDirtyMechanism = true` (audit §3.4).
 - No client-side guessing of texture paths (case variations, retries). Use explicit `textureRewrite` rules in `overrides.json`.
 - Files ≤ ~300 lines; split by responsibility before that. (The upstream monolith was 2,151 lines.)
+- Every snapshot (outfit pictures, reference sheet) goes through `ViewerScene.withPlainCapture`: it removes the background image/particles and runs one capture at a time (Babylon's render-target screenshot renders the normal scene, and two at once would fight over it).
+- Big optional features are loaded with `import()` from `app/` on first use (pose controller, reference sheet, zip reading) so the start-up download stays small. Data the UI needs from them lives in `shared/` (`sheetModes.ts`, `gameFilters.ts`) or a Babylon-free file (`features/pose/posableBones.ts`).
 - Comments explain *why*; link the audit/spec section for non-obvious rendering decisions.
 - Network access only to `phoshco.github.io` (and other hosts the owner approves) and user-chosen local files. No analytics.
 - All user-facing text is English.
@@ -75,7 +77,7 @@ New dependency, stack change, or change to a `SPEC.md` invariant/owner decision 
 
 1. **Never commit** 3D models, textures, portraits, game art/icons, backgrounds, stage files, motions, poses, camera data, music, voice, video or archives of them. Extensions blocked by `.gitignore` include `.pmx .pmd .bpmx .x .vmd .bvmd .vpd .mp3 .wav .ogg .flac .m4a .aac .mp4 .webm .mov .tga .dds .spa .sph .psd .zip .7z .rar` — never `git add -f` them. PNG/JPG/GIF are not blocked by extension, so check them manually.
 2. Upstream assets are **referenced by URL at runtime only** (owner decision D4). Never download them into `public/`, `src/` or anywhere tracked. Never copy files from `.tmp-upstream/docs/res/`.
-3. Local test files go in `local-assets/` (git-ignored), including Playwright screenshots. Describe them in `HANDOFF.md`, never commit them.
+3. Local test files go in `local-assets/` (git-ignored), including Playwright screenshots and the local-model test files (`local-assets/test-models/`, `local-assets/test-zips/`). Describe them in `HANDOFF.md`, never commit them.
 4. `public/overrides.json` contains paths, numbers and short notes only.
 5. Hosts: `phoshco.github.io` is approved. Any other asset host needs explicit owner approval.
 6. Keep the MIT licence text, the upstream attribution in `LICENSE`/`README.md`, and the in-app credit text (`SPEC.md §4.6`).
