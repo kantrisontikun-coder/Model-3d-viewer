@@ -203,7 +203,7 @@ Top-left: ☰ (character panel), ☀ (theme), character name + skin strip (§4.3
 
 - When the current character has skins, a horizontal strip under the name lists **all** outfits (`Default`, then each skin); one tap loads that outfit directly (replaces upstream's cycle-through button).
 - Skin label: `overrides.models[dir].skinName` if set, else derived from the last folder segment: strip a leading `<CharacterName>_`/`<CharacterName>-`, replace `_`/`-` with spaces, insert a space before trailing digits, Title Case (`Mint_swimsuit` → “Swimsuit”, `Skin1` → “Skin 1”, `Acheron - Red Form` → “Red Form”). Non-Latin names are kept as-is.
-- Skin icons: the first time an outfit is displayed, the app captures a small (≈128 px) face/upper-body snapshot and stores it on the device (IndexedDB). Outfits never opened show the character portrait with the skin name. Snapshots are never uploaded or committed.
+- Skin icons: the first time an outfit is displayed, the app captures a small (≈128 px) face/upper-body snapshot (temporary camera aimed from the `頭` head bone) and stores it on the device (IndexedDB, keyed by directory + PMX file, because two outfits can share a folder). Outfits never opened show the character portrait with the skin name. Snapshots are never uploaded or committed.
 - Deep link `#/<character>/<skin>` opens a specific outfit.
 
 ### 4.4 Camera

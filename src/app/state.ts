@@ -43,6 +43,8 @@ export interface AppState {
     /** Automatic quality is running (phones/tablets without "High quality"). */
     autoQuality: boolean;
     renderScale: number;
+    /** Saved outfit pictures for the current character, by `modelKey` (SPEC §4.3). */
+    outfitIcons: Record<string, string>;
 }
 
 const emptyGames = <T>(make: () => T): Record<GameId, T> => ({
@@ -73,6 +75,7 @@ export function createInitialState(): AppState {
         light: { effective: { ...CLASSIC_SETTINGS }, defaults: { ...CLASSIC_SETTINGS }, hasTweaks: false },
         highQuality: false,
         autoQuality: false,
-        renderScale: 1
+        renderScale: 1,
+        outfitIcons: {}
     };
 }

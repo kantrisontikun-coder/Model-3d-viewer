@@ -62,12 +62,14 @@ Verification
 - [x] 💡 Light panel: Brightness / Depth / Outline + Advanced (incl. `specularScale`) + Reset + Copy fix as JSON; device-only persistence; dot on the 💡 button when this device has its own settings (`SPEC §5`). “High quality” switch added with automatic quality
 - [x] Double click/tap resets camera; hint text updated (done early in Phase 2)
 - [x] Hash routing `#/<character>[/<skin>]` with upstream-style fuzzy slugs; hash updates on change (done early in Phase 2)
-- [ ] Skin icons: auto snapshot on first view, stored in IndexedDB (`SPEC §4.3`)
+- [x] Skin icons: 128 px face/upper-body picture on first view (`scene/snapshot.ts`, head bone framing), stored in IndexedDB keyed by directory + PMX (`app/skinIcons.ts`); portrait until then (`SPEC §4.3`)
 - [x] Automatic quality (FPS-based hardware scaling, steps 100/85/70/60 %, phones/tablets) + “High quality” switch in the light panel (`SPEC §3.6`)
 - [x] `scripts/validate-overrides` (incl. `--online`) (done early in Phase 2)
 - [x] `scripts/audit-assets` (`npm run audit:assets -- <dir> [--no-overrides]`: PMX texture table via babylon-mmd's parser → HEAD check → suggested `textureRewrite`; reproduces the Lucielle and Jinhsi fixes)
 - [ ] Device QA: iPhone Safari, iPad Safari, Android Chrome, desktop — 60 s soak on a heavy model without context loss
 - [ ] Accessibility basics (button labels, focus order, contrast of hint/credit text)
+
+- [ ] `overrides.json` keys are model directories, but two outfits can share a folder with different PMX files (Furina default + 荒 skin): decide whether override keys need the PMX name too
 
 ## Phase 4 — Pose, reference sheet, local models
 

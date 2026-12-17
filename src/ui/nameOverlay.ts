@@ -1,5 +1,6 @@
 import type { AppActions } from "../app/actions";
 import type { AppState } from "../app/state";
+import { modelKey, upstreamUrl } from "../shared/upstream";
 import { clear, h } from "./dom";
 
 /**
@@ -32,14 +33,15 @@ export function mountNameOverlay(root: HTMLElement, app: AppActions): void {
         warning.classList.toggle("hidden", n === 0);
         warning.textContent = `⚠ ${n} texture${n === 1 ? "" : "s"} missing`;
 
-        const key = cur ? `${cur.character.key}|${cur.outfitIndex}|${s.isLoading}|${s.darkMode}` : "";
+        const icons = cur ? cur.character.outfits.map(o => (s.outfitIcons[modelKey(o.entry)] ?? "").length).join(",") : "";
+        const key = cur ? `${cur.character.key}|${cur.outfitIndex}|${s.isLoading}|${s.darkMode}|${icons}` : "";
         if (key === lastStripKey) return;
         lastStripKey = key;
         clear(strip);
         if (!cur || cur.character.outfits.length < 2) return;
         cur.character.outfits.forEach((o, i) => {
             const active = i === cur.outfitIndex;
-            const base = "shrink-0 px-2.5 py-1 rounded-full text-xs md:text-sm border transition-colors";
+            const base = "shrink-0 flex items-center gap-1.5 pl-0.5 pr-2.5 py-0.5 rounded-full text-xs md:text-sm border transition-colors";
             const colors = s.darkMode
                 ? (active ? "bg-white text-black border-white" : "bg-black/40 text-white border-white/40 hover:bg-white/20")
                 : (active ? "bg-black text-white border-black" : "bg-white/60 text-black border-black/30 hover:bg-black/10");
@@ -48,7 +50,14 @@ export function mountNameOverlay(root: HTMLElement, app: AppActions): void {
                 title: o.label,
                 "aria-pressed": active ? "true" : "false",
                 onclick: () => app.selectOutfit(i)
-            }, o.label));
+            },
+            // The outfit's own picture once it has been viewed on this device, else the portrait.
+            h("img", {
+                src: s.outfitIcons[modelKey(o.entry)] ?? upstreamUrl(o.entry.image),
+                alt: "", loading: "lazy", draggable: "false",
+                class: "w-7 h-7 md:w-8 md:h-8 rounded-full object-cover bg-black/30"
+            }),
+            o.label));
         });
     };
     render(app.store.get());

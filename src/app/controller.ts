@@ -21,6 +21,7 @@ import { toggleFilterIn, visibleCharacters } from "./panelList";
 import { parseHash, writeHash } from "./router";
 import { CharacterSearch } from "./search";
 import { Look } from "./look";
+import { refreshOutfitIcons } from "./outfitIcons";
 import type { AppState, FilterEntry, Toast } from "./state";
 import { Store } from "./store";
 import { createInitialState } from "./state";
@@ -203,6 +204,7 @@ export class AppController implements AppActions {
         }
         writeHash(character.base.name, outfit.isDefault ? null : outfit.label);
         this._viewer.afterNextRender(() => this._loading.hideLoadingUI());
+        void refreshOutfitIcons(this.store, this._viewer, character, entry, () => gen === this._loadGeneration);
     }
 
     // ── Light panel (SPEC §5) ───────────────────────────────────────────────
