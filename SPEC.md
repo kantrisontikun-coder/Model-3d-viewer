@@ -228,6 +228,7 @@ Bottom sheet on phones, side panel on desktop; applies changes live.
 
 - **Simple (default view):** three sliders — **Brightness** (exposure, 0.5–1.5), **Depth** (blends from `classic` towards `depth-strong`: lowers hemispheric light / darkens ground colour, 0–1), **Outline** (width 0–3, 0 = off).
 - **Advanced (collapsed):** light preset, hemispheric intensity + ground colour, directional intensity, contrast, tone mapping, chromatic aberration, `diffuseScale`, `ambientScale`, `sphereAddStrength`, `specularScale`, toon on/off, alpha mode, **High quality** switch.
+- The 💡 button shows a small dot while this device has its own settings (so a changed look is never a mystery). Esc closes the panel.
 - Buttons: **Reset** (back to the character's defaults), **Copy fix as JSON** (produces the `render` block for `overrides.json`, for the agent who will make the fix permanent).
 - User tweaks are stored **only on this device** (`localStorage`), as global preferences; they are not per-character and never change what other visitors see. Permanent per-character fixes go into `overrides.json` (AGENTS.md §4).
 

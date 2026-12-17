@@ -1,3 +1,5 @@
+import type { RenderSettings } from "../shared/renderSettings";
+import { CLASSIC_SETTINGS } from "../shared/renderSettings";
 import type { Character, GameId, MissingTexture } from "../shared/types";
 
 export interface FilterEntry {
@@ -33,6 +35,9 @@ export interface AppState {
     search: string;
     textureReportOpen: boolean;
     toasts: Toast[];
+    lightPanelOpen: boolean;
+    /** Effective look, the character's own look and whether this device has tweaks (SPEC §5). */
+    light: { effective: RenderSettings; defaults: RenderSettings; hasTweaks: boolean };
 }
 
 const emptyGames = <T>(make: () => T): Record<GameId, T> => ({
@@ -58,6 +63,8 @@ export function createInitialState(): AppState {
         sortAscending: false,
         search: "",
         textureReportOpen: false,
-        toasts: []
+        toasts: [],
+        lightPanelOpen: false,
+        light: { effective: { ...CLASSIC_SETTINGS }, defaults: { ...CLASSIC_SETTINGS }, hasTweaks: false }
     };
 }

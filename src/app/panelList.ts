@@ -1,4 +1,4 @@
-import type { Character } from "../shared/types";
+import type { Character, GameId } from "../shared/types";
 import type { FilterEntry, SortKey } from "./state";
 
 /**
@@ -14,4 +14,14 @@ export function visibleCharacters(list: readonly Character[], filters: readonly 
         const sb = b.base.name;
         return ascending ? sb.localeCompare(sa) : sa.localeCompare(sb);
     });
+}
+
+/** Upstream setFilter: one value per key, clicking the active value clears it (sceneBuilder.ts:2114-2138). */
+export function toggleFilterIn(all: Readonly<Record<GameId, FilterEntry[]>>, tab: GameId, key: FilterEntry["key"], value: string): Record<GameId, FilterEntry[]> {
+    const cur = all[tab].slice();
+    const i = cur.findIndex(f => f.key === key);
+    if (i === -1) cur.push({ key, value });
+    else if (cur[i]?.value === value) cur.splice(i, 1);
+    else cur[i] = { key, value };
+    return { ...all, [tab]: cur };
 }

@@ -1,3 +1,4 @@
+import type { RenderSettings } from "../shared/renderSettings";
 import type { Character, GameId } from "../shared/types";
 import type { AppState, FilterEntry } from "./state";
 import type { Store } from "./store";
@@ -20,4 +21,10 @@ export interface AppActions {
     toggleStage(): void;
     setTextureReportOpen(open: boolean): void;
     dismissToast(id: number): void;
+    toggleLightPanel(): void;
+    /** Device-only tweak; applied live and remembered on this device. */
+    setLightTweak(patch: Partial<RenderSettings>): void;
+    resetLightTweaks(): void;
+    /** Copies the `overrides.json` entry for the current look; resolves to the JSON text. */
+    copyLightFix(): Promise<string>;
 }

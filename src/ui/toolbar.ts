@@ -5,8 +5,8 @@ import { h } from "./dom";
 
 /**
  * Left toolbar, port of upstream Toolbar.tsx: fixed 50px icons, 10px gaps, upstream icon art.
- * Removed in v1 (SPEC §0): add-second, motion, physics, support. Pose/reference/light/open
- * buttons arrive in later phases.
+ * Removed in v1 (SPEC §0): add-second, motion, physics, support. Pose/reference/open
+ * buttons arrive in Phase 4.
  */
 const STEP = 50;
 const GAP = 10;
@@ -18,7 +18,13 @@ export function mountToolbar(root: HTMLElement, app: AppActions): void {
     const menu = h("img", { class: BTN, style: pos(0, 0), src: upstreamRes("res/assets/menu.png"), alt: "Characters", title: "Characters", onclick: () => app.togglePanel() });
     const theme = h("img", { class: BTN, style: pos(1, 0), alt: "Dark / light mode", title: "Dark / light mode", onclick: () => app.toggleDarkMode() });
     const stage = h("img", { class: BTN, style: pos(0, 1), src: upstreamRes("res/assets/paimon.png"), alt: "Stage", title: "Stage", onclick: () => app.toggleStage() });
-    root.append(menu, theme, stage);
+    // Our own icon (public/icons/light.svg); the dot shows that this device has its own light settings.
+    const lightDot = h("span", { class: "absolute right-1 top-1 w-2.5 h-2.5 rounded-full bg-amber-300 hidden" });
+    const light = h("button", {
+        class: "pointer-events-auto cursor-pointer select-none absolute w-[50px] h-[50px] p-[7px]",
+        style: pos(0, 2), "aria-label": "Light", title: "Light", onclick: () => app.toggleLightPanel()
+    }, h("img", { src: "icons/light.svg", alt: "", class: "w-full h-full" }), lightDot);
+    root.append(menu, theme, stage, light);
 
     const render = (s: AppState): void => {
         theme.src = upstreamRes(s.darkMode ? "res/assets/light_mode.png" : "res/assets/dark_mode.png");
@@ -27,6 +33,9 @@ export function mountToolbar(root: HTMLElement, app: AppActions): void {
         // Upstream hides the stage toggle on the WuWa/NTE tabs (Toolbar.tsx:46).
         const game = s.current?.character.game;
         stage.style.display = game === "WuWa" || game === "NTE" ? "none" : "";
+        // Keep the column compact: the light button takes the mascot's row when the mascot is hidden.
+        light.style.top = `${GAP + (stage.style.display === "none" ? 1 : 2) * STEP}px`;
+        lightDot.classList.toggle("hidden", !s.light.hasTweaks);
     };
     render(app.store.get());
     app.store.subscribe(render);

@@ -1,5 +1,4 @@
 import type { AssetContainer } from "@babylonjs/core/assetContainer";
-import type { DefaultRenderingPipeline } from "@babylonjs/core/PostProcesses/RenderPipeline/Pipelines/defaultRenderingPipeline";
 import { MmdStandardMaterialBuilder } from "babylon-mmd/esm/Loader/mmdStandardMaterialBuilder";
 
 import { buildCatalog, EXTRA_BY_TAB, gameOf, stageElementFor } from "../loaders/catalog";
@@ -9,9 +8,7 @@ import { fetchOverrides } from "../loaders/overrides";
 import type { Overrides } from "../loaders/overrides";
 import { fetchUpstreamLists } from "../loaders/upstreamLists";
 import { ViewerMaterialBuilder } from "../loaders/viewerMaterialBuilder";
-import { applyLighting } from "../rendering/lighting";
-import { applyMaterialSettings, createCharacterMaterialCallback, stageMaterialCallback } from "../rendering/materials";
-import { applyPostProcess, createPipeline } from "../rendering/postProcess";
+import { createCharacterMaterialCallback, stageMaterialCallback } from "../rendering/materials";
 import type { LoadingScreen } from "../scene/loadingScreen";
 import type { ViewerScene } from "../scene/viewerScene";
 import type { RenderSettings } from "../shared/renderSettings";
@@ -20,10 +17,10 @@ import type { Character, GameId } from "../shared/types";
 import { GAME_IDS } from "../shared/types";
 import { upstreamRes, upstreamUrl } from "../shared/upstream";
 import type { AppActions } from "./actions";
-import { visibleCharacters } from "./panelList";
+import { toggleFilterIn, visibleCharacters } from "./panelList";
 import { parseHash, writeHash } from "./router";
 import { CharacterSearch } from "./search";
-import { loadDeviceTweaks, resolveSettings } from "./settings";
+import { Look } from "./look";
 import type { AppState, FilterEntry, Toast } from "./state";
 import { Store } from "./store";
 import { createInitialState } from "./state";
@@ -36,17 +33,15 @@ export class AppController implements AppActions {
     private _catalog: Catalog | null = null;
     private _overrides: Overrides | null = null;
     private _search: CharacterSearch | null = null;
-    private readonly _pipeline: DefaultRenderingPipeline;
     private readonly _stageBuilder = new MmdStandardMaterialBuilder();
     private _stageElement: string | null = null;
-    private _settings: RenderSettings = resolveSettings(undefined, {});
+    private readonly _look: Look;
     private _loadGeneration = 0;
     private _toastId = 0;
 
     public constructor(private readonly _viewer: ViewerScene, private readonly _loading: LoadingScreen, isMobile: boolean) {
-        this._pipeline = createPipeline(_viewer.scene, [_viewer.camera], isMobile);
+        this._look = new Look(_viewer, this.store, isMobile);
         this._stageBuilder.afterBuildSingleMaterial = stageMaterialCallback;
-        this._applySceneSettings();
         _viewer.onDoubleTap(() => _viewer.resetCamera());
         // Phones can drop the GPU context under memory pressure; say so instead of freezing (SPEC §3.6).
         const engine = _viewer.scene.getEngine();
@@ -116,7 +111,7 @@ export class AppController implements AppActions {
         const gen = ++this._loadGeneration;
         const entry = outfit.entry;
         const override = this._overrides?.models.get(entry.directory);
-        const settings = resolveSettings(override?.render, loadDeviceTweaks());
+        const settings = this._look.preview(override?.render);
         const element = stageElementFor(character);
 
         this.store.set({ isLoading: true, tab: gameOf(character), stageMode: true });
@@ -192,8 +187,7 @@ export class AppController implements AppActions {
         }
 
         this._viewer.showModel(modelResult.c);
-        this._settings = settings;
-        this._applySceneSettings();
+        this._look.useModelOverride(override?.render);
 
         const missing = [...builder.missingTextures];
         this.store.set({
@@ -209,18 +203,32 @@ export class AppController implements AppActions {
         this._viewer.afterNextRender(() => this._loading.hideLoadingUI());
     }
 
-    private _applySceneSettings(): void {
-        const s = this._settings;
-        applyLighting(this._viewer.hemiLight, this._viewer.dirLight, s);
-        applyPostProcess(this._pipeline, s);
-        const model = this._viewer.model;
-        if (model) applyMaterialSettings(model.materials, s);
+    // ── Light panel (SPEC §5) ───────────────────────────────────────────────
+
+    public toggleLightPanel(): void {
+        this.store.set({ lightPanelOpen: !this.store.get().lightPanelOpen, panelOpen: false });
+    }
+
+    public setLightTweak(patch: Partial<RenderSettings>): void {
+        this._look.setTweak(patch);
+    }
+
+    public resetLightTweaks(): void {
+        this._look.reset();
+    }
+
+    public async copyLightFix(): Promise<string> {
+        const cur = this.store.get().current;
+        const { json, copied } = await this._look.copyFix(cur?.character.outfits[cur.outfitIndex]?.entry.directory ?? "");
+        if (copied) this._toast("info", "Fix copied. Paste it into public/overrides.json → models.");
+        else this._toast("warning", "Couldn't copy automatically — select the text in the panel and copy it.");
+        return json;
     }
 
     // ── UI actions (AppActions) ─────────────────────────────────────────────
 
     public togglePanel(): void {
-        this.store.set({ panelOpen: !this.store.get().panelOpen });
+        this.store.set({ panelOpen: !this.store.get().panelOpen, lightPanelOpen: false });
     }
 
     public closePanel(): void {
@@ -235,15 +243,8 @@ export class AppController implements AppActions {
         this.store.set({ search: q });
     }
 
-    /** Upstream setFilter: one value per key, clicking the active value clears it (sceneBuilder.ts:2114-2138). */
     public toggleFilter(tab: GameId, key: FilterEntry["key"], value: string): void {
-        const all = this.store.get().filters;
-        const cur = all[tab].slice();
-        const i = cur.findIndex(f => f.key === key);
-        if (i === -1) cur.push({ key, value });
-        else if (cur[i]?.value === value) cur.splice(i, 1);
-        else cur[i] = { key, value };
-        this.store.set({ filters: { ...all, [tab]: cur } });
+        this.store.set({ filters: toggleFilterIn(this.store.get().filters, tab, key, value) });
     }
 
     public toggleSortAscending(): void {
