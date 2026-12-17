@@ -9,9 +9,10 @@ import { mountToolbar } from "./toolbar";
 
 /** Mounts every UI component into #app (all DOM; never touches Babylon). */
 export function mountUi(root: HTMLElement, app: AppActions): void {
-    mountNameOverlay(root, app);
-    mountCorners(root);
+    // Mount order = keyboard Tab order: toolbar, name + outfits, then the corner texts.
     mountToolbar(root, app);
+    mountNameOverlay(root, app);
+    mountCorners(root, app);
     mountToasts(root, app);
     mountCharacterPanel(root, app);
     mountLightPanel(root, app);
