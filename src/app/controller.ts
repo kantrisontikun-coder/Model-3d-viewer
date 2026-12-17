@@ -1,30 +1,25 @@
-import type { AssetContainer } from "@babylonjs/core/assetContainer";
-import { MmdStandardMaterialBuilder } from "babylon-mmd/esm/Loader/mmdStandardMaterialBuilder";
-
-import { buildCatalog, EXTRA_BY_TAB, gameOf, stageElementFor } from "../loaders/catalog";
+import { buildCatalog, EXTRA_BY_TAB } from "../loaders/catalog";
 import type { Catalog } from "../loaders/catalog";
-import { loadModelContainer } from "../loaders/modelLoader";
 import { fetchOverrides } from "../loaders/overrides";
 import type { Overrides } from "../loaders/overrides";
 import { fetchUpstreamLists } from "../loaders/upstreamLists";
-import { ViewerMaterialBuilder } from "../loaders/viewerMaterialBuilder";
-import { createCharacterMaterialCallback, stageMaterialCallback } from "../rendering/materials";
 import type { LoadingScreen } from "../scene/loadingScreen";
 import type { ViewerScene } from "../scene/viewerScene";
 import type { RenderSettings } from "../shared/renderSettings";
 import { toSlug } from "../shared/slug";
 import type { Character, GameId } from "../shared/types";
 import { GAME_IDS } from "../shared/types";
-import { upstreamRes, upstreamUrl } from "../shared/upstream";
 import type { AppActions } from "./actions";
+import { CharacterLoader } from "./characterLoader";
 import { toggleFilterIn, visibleCharacters } from "./panelList";
-import { parseHash, writeHash } from "./router";
+import { parseHash } from "./router";
 import { CharacterSearch } from "./search";
 import { Look } from "./look";
-import { refreshOutfitIcons } from "./outfitIcons";
-import type { AppState, FilterEntry, Toast } from "./state";
+import { PoseMode } from "./poseMode";
+import type { AppState, FilterEntry } from "./state";
 import { Store } from "./store";
 import { createInitialState } from "./state";
+import { Toaster } from "./toaster";
 
 /** Default character when the link names none (owner decision D11). */
 const DEFAULT_CHARACTER = "Hu Tao";
@@ -34,20 +29,23 @@ export class AppController implements AppActions {
     private _catalog: Catalog | null = null;
     private _overrides: Overrides | null = null;
     private _search: CharacterSearch | null = null;
-    private readonly _stageBuilder = new MmdStandardMaterialBuilder();
-    private _stageElement: string | null = null;
     private readonly _look: Look;
-    private _loadGeneration = 0;
-    private _toastId = 0;
+    private readonly _toaster = new Toaster(this.store);
+    private readonly _pose: PoseMode;
+    private readonly _loader: CharacterLoader;
 
     public constructor(private readonly _viewer: ViewerScene, private readonly _loading: LoadingScreen, isMobile: boolean) {
         this._look = new Look(_viewer, this.store, isMobile);
-        this._stageBuilder.afterBuildSingleMaterial = stageMaterialCallback;
-        _viewer.onDoubleTap(() => _viewer.resetCamera());
+        this._pose = new PoseMode(_viewer, this.store, isMobile);
+        this._loader = new CharacterLoader(_viewer, _loading, this._look, this.store, this._toaster,
+            () => this._overrides, () => this._pose.attach(_viewer.model));
+        _viewer.onDoubleTap(() => {
+            if (!this._pose.tappedHandleRecently()) _viewer.resetCamera();
+        });
         // Phones can drop the GPU context under memory pressure; say so instead of freezing (SPEC §3.6).
         const engine = _viewer.scene.getEngine();
-        engine.onContextLostObservable.add(() => this._toast("warning", "Graphics were reset by the device — restoring…"));
-        engine.onContextRestoredObservable.add(() => this._toast("info", "Graphics restored."));
+        engine.onContextLostObservable.add(() => this._toaster.show("warning", "Graphics were reset by the device — restoring…"));
+        engine.onContextRestoredObservable.add(() => this._toaster.show("info", "Graphics restored."));
         window.addEventListener("hashchange", () => this._openFromHash());
     }
 
@@ -70,7 +68,7 @@ export class AppController implements AppActions {
             });
             return;
         }
-        for (const w of lists.warnings) this._toast("warning", w);
+        for (const w of lists.warnings) this._toaster.show("warning", w);
 
         this._overrides = overrides;
         this._catalog = buildCatalog(lists, overrides);
@@ -101,110 +99,17 @@ export class AppController implements AppActions {
         }
         const cur = this.store.get().current;
         if (cur && cur.character.key === found.key && cur.outfitIndex === outfitIndex) return;
-        void this._load(found, outfitIndex);
+        void this._loader.load(found, outfitIndex);
     }
 
-    // ── Loading ─────────────────────────────────────────────────────────────
+    // ── Pose mode (SPEC §6) ─────────────────────────────────────────────────
 
-    private async _load(character: Character, outfitIndex: number): Promise<void> {
-        const outfit = character.outfits[outfitIndex] ?? character.outfits[0];
-        if (!outfit) return;
-        const gen = ++this._loadGeneration;
-        const entry = outfit.entry;
-        const override = this._overrides?.models.get(entry.directory);
-        const settings = this._look.preview(override?.render);
-        const element = stageElementFor(character);
+    public togglePoseMode(): void {
+        this._pose.toggle();
+    }
 
-        this.store.set({ isLoading: true, tab: gameOf(character), stageMode: true });
-        this._loading.displayLoadingUI();
-        this._loading.setAccentColor(element);
-        this._look.holdQuality();
-
-        // Progress = average of the running steps (upstream updateLoadingText aggregate).
-        const steps = new Map<string, number>();
-        const progress = (step: string, label: string, pct: number): void => {
-            steps.set(step, pct);
-            const avg = [...steps.values()].reduce((a, b) => a + b, 0) / steps.size;
-            this._loading.setProgress(label, Math.round(avg));
-        };
-
-        const builder = new ViewerMaterialBuilder();
-        builder.prepare(override?.textureRewrite ?? []);
-        builder.afterBuildSingleMaterial = createCharacterMaterialCallback(() => settings.alphaMode);
-
-        const modelPromise = loadModelContainer({
-            url: upstreamUrl(entry.directory + "/" + entry.pmx),
-            scene: this._viewer.scene,
-            materialBuilder: builder,
-            buildSkeleton: entry.exception !== true,
-            buildMorph: entry.exception !== true,
-            onProgress: p => progress("model", "Loading model…", p)
-        });
-        progress("model", "Loading model…", 0);
-
-        let stagePromise: Promise<AssetContainer | null> = Promise.resolve(null);
-        if (element !== this._stageElement || !this._viewer.hasStage) {
-            progress("stage", "Loading stage…", 0);
-            stagePromise = loadModelContainer({
-                url: upstreamRes(`res/stages/GenshinCharacterSphere/CharacterSphere_${element}V.pmx`),
-                scene: this._viewer.scene,
-                materialBuilder: this._stageBuilder,
-                buildSkeleton: false,
-                buildMorph: false,
-                onProgress: p => progress("stage", "Loading stage…", p)
-            }).catch((err: unknown) => {
-                console.warn("Stage could not be loaded:", err);
-                return null;
-            });
-        }
-
-        const [modelResult, stage] = await Promise.all([
-            modelPromise.then(c => ({ ok: true as const, c }), (err: unknown) => ({ ok: false as const, err })),
-            stagePromise
-        ]);
-
-        if (gen !== this._loadGeneration) {
-            // A newer selection started meanwhile: throw away what this one loaded.
-            if (modelResult.ok) modelResult.c.dispose();
-            stage?.dispose();
-            return;
-        }
-
-        if (stage) {
-            this._viewer.setStage(stage);
-            this._stageElement = element;
-        }
-        this._viewer.setStageVisible(true);
-
-        if (!modelResult.ok) {
-            const reason = modelResult.err instanceof Error ? modelResult.err.message : String(modelResult.err);
-            console.error("Model load failed:", modelResult.err);
-            this.store.set({ isLoading: false });
-            this._loading.hideLoadingUI();
-            this._toast("error", `Couldn't load ${character.base.name}. ${reason}`, {
-                label: "Retry",
-                run: () => void this._load(character, outfitIndex)
-            });
-            return;
-        }
-
-        this._viewer.showModel(modelResult.c);
-        this._look.useModelOverride(override?.render);
-        this._look.holdQuality();
-
-        const missing = [...builder.missingTextures];
-        this.store.set({
-            current: { character, outfitIndex },
-            missingTextures: missing,
-            isLoading: false,
-            textureReportOpen: false
-        });
-        if (missing.length > 0) {
-            console.warn(`[textures] ${character.base.name}: ${missing.length} missing`, missing);
-        }
-        writeHash(character.base.name, outfit.isDefault ? null : outfit.label);
-        this._viewer.afterNextRender(() => this._loading.hideLoadingUI());
-        void refreshOutfitIcons(this.store, this._viewer, character, entry, () => gen === this._loadGeneration);
+    public resetPose(): void {
+        this._pose.reset();
     }
 
     // ── Light panel (SPEC §5) ───────────────────────────────────────────────
@@ -228,8 +133,8 @@ export class AppController implements AppActions {
     public async copyLightFix(): Promise<string> {
         const cur = this.store.get().current;
         const { json, copied } = await this._look.copyFix(cur?.character.outfits[cur.outfitIndex]?.entry.directory ?? "");
-        if (copied) this._toast("info", "Fix copied. Paste it into public/overrides.json → models.");
-        else this._toast("warning", "Couldn't copy automatically — select the text in the panel and copy it.");
+        if (copied) this._toaster.show("info", "Fix copied. Paste it into public/overrides.json → models.");
+        else this._toaster.show("warning", "Couldn't copy automatically — select the text in the panel and copy it.");
         return json;
     }
 
@@ -273,13 +178,13 @@ export class AppController implements AppActions {
         this.store.set({ panelOpen: false });
         const cur = this.store.get().current;
         if (cur && cur.character.key === c.key) return; // same character: keep current outfit (upstream)
-        void this._load(c, 0);
+        void this._loader.load(c, 0);
     }
 
     public selectOutfit(index: number): void {
         const cur = this.store.get().current;
         if (!cur || cur.outfitIndex === index || this.store.get().isLoading) return;
-        void this._load(cur.character, index);
+        void this._loader.load(cur.character, index);
     }
 
     /** Disabled while the stage is shown, like upstream (Toolbar.tsx:33-43). */
@@ -307,13 +212,6 @@ export class AppController implements AppActions {
     }
 
     public dismissToast(id: number): void {
-        this.store.set({ toasts: this.store.get().toasts.filter(t => t.id !== id) });
-    }
-
-    private _toast(kind: Toast["kind"], message: string, action?: Toast["action"]): void {
-        const toast: Toast = { id: ++this._toastId, kind, message };
-        if (action) toast.action = action;
-        this.store.set({ toasts: [...this.store.get().toasts, toast] });
-        if (kind !== "error") setTimeout(() => this.dismissToast(toast.id), 8000);
+        this._toaster.dismiss(id);
     }
 }

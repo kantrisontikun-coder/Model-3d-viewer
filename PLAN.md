@@ -71,9 +71,9 @@ Verification
 
 - [ ] `overrides.json` keys are model directories, but two outfits can share a folder with different PMX files (Furina default + 荒 skin): decide whether override keys need the PMX name too
 
-## Phase 4 — Pose, reference sheet, local models
+## Phase 4 — Pose, reference sheet, local models 🔶 (in progress)
 
-- [ ] 🕴 Pose mode: port upstream `PoseController` + ⟲ reset pose; touch-friendly handles; disabled without skeleton (`SPEC §6`)
+- [x] 🕴 Pose mode: port upstream `PoseController` + ⟲ reset pose; touch-friendly handles; disabled without skeleton; IK off while posing (`SPEC §6`)
 - [ ] 🖼 Reference sheet: port upstream Design Sheet + 4/8/16-view modes, one labelled PNG, plain themed background, save/share on mobile (`SPEC §7`)
 - [ ] 📂 Local model: `.zip` (fflate) and `.bpmx` on all devices; folder drop/picker on desktop; multi-PMX chooser; large-file guard (`SPEC §8`)
 - [ ] Final device QA pass and performance check

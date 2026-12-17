@@ -45,6 +45,9 @@ export interface AppState {
     renderScale: number;
     /** Saved outfit pictures for the current character, by `modelKey` (SPEC §4.3). */
     outfitIcons: Record<string, string>;
+    /** 🕴 Pose mode (SPEC §6): on/off, and whether the current model can be posed. */
+    poseMode: boolean;
+    canPose: boolean;
 }
 
 const emptyGames = <T>(make: () => T): Record<GameId, T> => ({
@@ -76,6 +79,8 @@ export function createInitialState(): AppState {
         highQuality: false,
         autoQuality: false,
         renderScale: 1,
-        outfitIcons: {}
+        outfitIcons: {},
+        poseMode: false,
+        canPose: false
     };
 }

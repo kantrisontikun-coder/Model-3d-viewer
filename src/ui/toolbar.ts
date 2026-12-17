@@ -28,11 +28,14 @@ export function mountToolbar(root: HTMLElement, app: AppActions): void {
     const menu = iconButton("Characters", 0, 0, upstreamRes("res/assets/menu.png"), () => app.togglePanel());
     const theme = iconButton("Dark / light mode", 1, 0, upstreamRes("res/assets/light_mode.png"), () => app.toggleDarkMode());
     const stage = iconButton("Stage", 0, 1, upstreamRes("res/assets/paimon.png"), () => app.toggleStage());
+    // Pose toggle + reset pose next to it while posing (upstream Toolbar.tsx:140-178).
+    const pose = iconButton("Pose mode", 0, 2, upstreamRes("res/assets/pose_light.png"), () => app.togglePoseMode());
+    const resetPose = iconButton("Reset pose", 1, 2, upstreamRes("res/assets/clear.png"), () => app.resetPose());
     // Our own icon (public/icons/light.svg); the dot shows that this device has its own light settings.
-    const light = iconButton("Light", 0, 2, "icons/light.svg", () => app.toggleLightPanel(), 7);
+    const light = iconButton("Light", 0, 3, "icons/light.svg", () => app.toggleLightPanel(), 7);
     const lightDot = h("span", { class: "absolute right-1 top-1 w-2.5 h-2.5 rounded-full bg-amber-300 hidden" });
     light.btn.append(lightDot);
-    root.append(menu.btn, theme.btn, stage.btn, light.btn);
+    root.append(menu.btn, theme.btn, stage.btn, pose.btn, resetPose.btn, light.btn);
 
     const render = (s: AppState): void => {
         theme.img.src = upstreamRes(s.darkMode ? "res/assets/light_mode.png" : "res/assets/dark_mode.png");
@@ -44,8 +47,22 @@ export function mountToolbar(root: HTMLElement, app: AppActions): void {
         const noStage = game === "WuWa" || game === "NTE";
         stage.btn.style.display = noStage ? "none" : "";
         stage.btn.setAttribute("aria-pressed", String(s.stageMode));
-        // Keep the column compact: the light button takes the mascot's row when the mascot is hidden.
-        light.btn.style.top = top(noStage ? 1 : 2);
+        // Left column, top to bottom (SPEC §4.1); rows close up when the mascot is hidden.
+        let row = noStage ? 1 : 2;
+        pose.btn.style.top = top(row);
+        resetPose.btn.style.top = top(row);
+        row++;
+        light.btn.style.top = top(row);
+
+        pose.img.src = upstreamRes(s.darkMode ? "res/assets/pose_light.png" : "res/assets/pose.png");
+        pose.btn.disabled = !s.canPose;
+        pose.btn.classList.toggle("is-inactive", !s.canPose);
+        pose.btn.title = s.canPose ? "Pose mode" : "Pose mode (this model has no posable skeleton)";
+        pose.btn.setAttribute("aria-pressed", String(s.poseMode));
+        pose.btn.style.background = s.poseMode ? "rgba(119,119,119,0.5)" : "transparent";
+        // Upstream file names are swapped for this icon (clear.png is the light one).
+        resetPose.img.src = upstreamRes(s.darkMode ? "res/assets/clear.png" : "res/assets/clear_light.png");
+        resetPose.btn.style.display = s.poseMode && s.canPose ? "" : "none";
         // The light icon is white line art: draw it dark on the light background.
         light.img.style.filter = s.darkMode ? "" : "invert(1)";
         lightDot.classList.toggle("hidden", !s.light.hasTweaks);

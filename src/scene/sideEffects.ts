@@ -2,6 +2,7 @@
  * All side-effect imports in one place (AGENTS.md §2.3). Mirrors upstream sceneBuilder.ts:1-21,
  * minus motion/physics modules removed in v1.
  */
+import "@babylonjs/core/Culling/ray"; // scene.pick for pose handles
 import "@babylonjs/core/Loading/loadingScreen";
 import "@babylonjs/core/Lights/Shadows/shadowGeneratorSceneComponent";
 import "@babylonjs/core/Materials/Textures/Loaders/tgaTextureLoader";

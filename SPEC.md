@@ -236,8 +236,10 @@ Bottom sheet on phones, side panel on desktop; applies changes live.
 
 - Port upstream `PoseController` (`sceneBuilder.ts:518-810`): curated humanoid bone list, handle spheres in a utility layer, rotation gizmo, local-space rotation math, click-vs-drag detection, reset (⟲) restoring the rest pose.
 - Disabled (button greyed) when the model has no posable skeleton (e.g. `exception` models).
-- Must work with touch on phones/tablets (handles large enough to tap).
+- Must work with touch on phones/tablets (handles large enough to tap): on touch devices handles are 0.6 units (upstream 0.35) and a tap selects the nearest handle within 28 CSS px; the gizmo is larger.
 - Pose is kept while switching camera views; cleared when the character changes.
+- Differences from upstream (Phase 4): IK solving is switched off when pose mode is first turned on for a model, otherwise the leg IK re-solves knees/legs every frame and those handles do nothing (v1 has no motions, so IK only ever held the rest pose); reset pose restores the rest pose directly instead of calling babylon-mmd's private `_resetPose`; a double tap on a handle does not reset the camera.
+- Code: `src/features/pose/poseController.ts` (port), `src/app/poseMode.ts` (store wiring).
 
 ## 7. Reference sheet (🖼)
 
