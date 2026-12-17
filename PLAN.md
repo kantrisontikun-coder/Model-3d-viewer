@@ -16,7 +16,7 @@
 - [x] Owner decision interview (16 decisions, `SPEC.md §11`); SPEC v2.0, PLAN, AGENTS, HANDOFF updated
 - [x] Owner gives the go-ahead for Phase 2
 
-## Phase 2 — Core viewer online (looks like the original, Lucielle & Mint fixed) ✅ (Mint look waiting for owner approval with the Phase 3 merge)
+## Phase 2 — Core viewer online (looks like the original, Lucielle & Mint fixed) ✅
 
 Setup
 - [x] Scaffold Vite 8 + TypeScript strict + Tailwind v4; scripts `dev`, `build`, `preview`, `typecheck`, `lint`, `validate:overrides`
@@ -31,7 +31,7 @@ Data
 - [x] `loaders/upstreamLists.ts`: fetch 12 lists + extras in parallel, type guards, per-game failure warnings, full-screen error + Retry when all fail
 - [x] `public/overrides.json` + `overrides.schema.json` + `loaders/overrides.ts` (validation, merge with upstream entries)
 - [x] Initial overrides: Lucielle `textureRewrite` (`tex/` → `TEX/`, ignore case) — 0 missing textures; Jinhsi cheek (`Tex/` → `tex/`, found by spot check)
-- [x] Mint `render` override for all 3 outfits: Default `toon:false` + `diffuseScale 0.75`; Loungewear `diffuseScale 0.75`; Swimsuit `specularScale 0` + `diffuseScale 0.95` (new `specularScale` setting) — waiting for owner's look approval before merge to `main`
+- [x] Mint `render` override for all 3 outfits: Default `toon:false` + `diffuseScale 0.75`; Loungewear `diffuseScale 0.75`; Swimsuit `specularScale 0` + `diffuseScale 0.95` (new `specularScale` setting) — owner approved 2026-12-17
 
 Scene & rendering (port of upstream look)
 - [x] Engine with context-loss handling (toasts); scene; orbit camera with upstream defaults
@@ -57,7 +57,7 @@ Verification
 - [x] Spot-check: Hu Tao side-by-side with the original site (identical); Acheron, Ellen, Jinhsi, Nanally, Paimon load without WebGL errors
 - [x] Phone smoke test (iPhone 13 emulation): panel, tab, filter, search focus, character + outfit switch, links — no page errors. (iPad/Android in Phase 3 device QA)
 
-## Phase 3 — Light panel, camera, links, skin icons, mobile polish 🔶 (code done on branch `claude/ecstatic-thompson-pd1t84`; waiting for owner: Mint look approval, real-device check, merge to `main`)
+## Phase 3 — Light panel, camera, links, skin icons, mobile polish 🔶 (merged to `main` 2026-12-17; waiting for owner: real-device check)
 
 - [x] 💡 Light panel: Brightness / Depth / Outline + Advanced (incl. `specularScale`) + Reset + Copy fix as JSON; device-only persistence; dot on the 💡 button when this device has its own settings (`SPEC §5`). “High quality” switch added with automatic quality
 - [x] Double click/tap resets camera; hint text updated (done early in Phase 2)

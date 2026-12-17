@@ -5,7 +5,7 @@
 
 ## Current state
 
-- **Phase:** 3 — code done on branch `claude/ecstatic-thompson-pd1t84` (pushed, **not merged**; the live site https://kantrisontikun-coder.github.io/Model-3d-viewer/ still runs Phase 2 until the merge).
+- **Phase:** 3 — merged into `main` (owner approved Mint's look and the merge, 2026-12-17) and deployed to https://kantrisontikun-coder.github.io/Model-3d-viewer/. Waiting for the owner's real-device check.
 - **Environment:** the cloud environment "Model-3d-viewer" allows `phoshco.github.io` and `kantrisontikun-coder.github.io`. The GitHub API for Phoshco's own repos is *not* reachable from this session.
 - **Last update:** 2026-12-17 by Claude Code.
 - **Done in this session:**
@@ -24,14 +24,13 @@
 
 ## Open questions for the owner
 
-1. **Approve Mint's new look** (`local-assets/screenshots/mint_before_after.png`; values in `public/overrides.json`). If still too bright/dark, the owner can try the 💡 panel and send the "Copy fix as JSON" text.
-2. **Merge Phase 3 into `main`** (publishes everything above on the live site).
+1. ~~Approve Mint's new look~~ — approved 2026-12-17.
+2. ~~Merge Phase 3 into `main`~~ — approved 2026-12-17.
 3. **Real-device check** after the merge: iPhone/iPad Safari and an Android phone — open a heavy model (Mint Swimsuit), use the light panel and outfit buttons for a minute.
 
 ## Next step (for the next agent / chat)
 
-1. After the owner's OK: merge `claude/ecstatic-thompson-pd1t84` into `main`, check the Pages deploy and the live site.
-2. Collect the owner's real-device feedback, then close Phase 3 and start Phase 4 (`PLAN.md`: pose mode, reference sheet, local models).
+1. Collect the owner's real-device feedback, then close Phase 3 and start Phase 4 (`PLAN.md`: pose mode, reference sheet, local models).
 
 ## Log
 
@@ -51,3 +50,4 @@
 | 2026-12-17 | Claude Code | Phase 3: outfit pictures (`scene/snapshot.ts`, `app/skinIcons.ts`, `app/outfitIcons.ts`, strip in `ui/nameOverlay.ts`, `modelKey` in `shared/upstream.ts`). Found: Furina default and 荒 skin share `gi/chars/Furina/Furina` (different PMX) — pictures are keyed by directory+PMX; overrides.json still keys by directory (open question in PLAN). | typecheck ✓ lint ✓ build ✓; Playwright: Mint ×3 pictures captured, kept after reload; Acheron/Diluc framing OK; Furina gets one picture per outfit; no page errors |
 | 2026-12-17 | Claude Code | Phase 3: accessibility basics (`ui/toolbar.ts` buttons, `ui/corners.ts` theme colours, mount order in `ui/index.ts`). | typecheck ✓ lint ✓ build ✓; Playwright: all controls named and focusable (theme button disabled during stage mode, as upstream), Tab order Characters → Light → outfits → credit links; light-mode screenshot checked |
 | 2026-12-17 | Claude Code | Phase 3 device QA (emulation) + handoff rewrite. | 60 s soak with orbiting on Mint Swimsuit: iPhone 13 (auto 60 % → 702×1195), iPad Pro 11, Pixel 7, desktop — no page/GL errors, no context-loss toast |
+| 2026-12-17 | Claude Code | Owner approved Mint's new look and the Phase 3 merge; fast-forward merged into `main`. | Docs only; deploy result in the next row |
