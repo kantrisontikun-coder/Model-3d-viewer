@@ -5,7 +5,7 @@
 
 ## Current state
 
-- **Phase:** 3 — merged into `main` (owner approved Mint's look and the merge, 2026-12-17) and deployed to https://kantrisontikun-coder.github.io/Model-3d-viewer/. Waiting for the owner's real-device check.
+- **Phase:** 3 ✅ closed (owner confirmed on real devices, 2026-12-17); live at https://kantrisontikun-coder.github.io/Model-3d-viewer/. Phase 4 started.
 - **Environment:** the cloud environment "Model-3d-viewer" allows `phoshco.github.io` and `kantrisontikun-coder.github.io`. The GitHub API for Phoshco's own repos is *not* reachable from this session.
 - **Last update:** 2026-12-17 by Claude Code.
 - **Done in this session:**
@@ -26,11 +26,11 @@
 
 1. ~~Approve Mint's new look~~ — approved 2026-12-17.
 2. ~~Merge Phase 3 into `main`~~ — approved 2026-12-17.
-3. **Real-device check** after the merge: iPhone/iPad Safari and an Android phone — open a heavy model (Mint Swimsuit), use the light panel and outfit buttons for a minute.
+3. ~~Real-device check~~ — owner: OK (2026-12-17).
 
 ## Next step (for the next agent / chat)
 
-1. Collect the owner's real-device feedback, then close Phase 3 and start Phase 4 (`PLAN.md`: pose mode, reference sheet, local models).
+1. Phase 4 (`PLAN.md`): pose mode, reference sheet, local models.
 
 ## Log
 
@@ -52,3 +52,4 @@
 | 2026-12-17 | Claude Code | Phase 3 device QA (emulation) + handoff rewrite. | 60 s soak with orbiting on Mint Swimsuit: iPhone 13 (auto 60 % → 702×1195), iPad Pro 11, Pixel 7, desktop — no page/GL errors, no context-loss toast |
 | 2026-12-17 | Claude Code | Owner approved Mint's new look and the Phase 3 merge; fast-forward merged into `main`. | Docs only; deploy result in the next row |
 | 2026-12-17 | Claude Code | Phase 3 live: `main` = d4f8e15, Pages deploy green. | Deploy workflow success; live headless render: Mint Swimsuit (hands, normal colour), Mint Default, Hu Tao — 0 missing textures; live overrides.json has `specularScale` |
+| 2026-12-17 | Claude Code | Owner confirmed Phase 3 on real devices; Phase 3 closed, Phase 4 started. | Docs only |
