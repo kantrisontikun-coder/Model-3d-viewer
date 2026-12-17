@@ -161,6 +161,7 @@ When a model is loaded, the effective settings are: `classic` → per-model `ren
 | `diffuseScale` (0.3–1.2) | Multiplies PMX diffuse **and** ambient (shader uses `clamp(diffuse+ambient)`, audit §2.3) | 1.0 |
 | `ambientScale` (0–1) | Ambient only (visible only when diffuse < 1) | 1.0 |
 | `sphereAddStrength` (0–1) | Weight of additive sphere maps | 1.0 |
+| `specularScale` (0–1) | Multiplies PMX specular colour (models with a white, low-power specular look washed out, e.g. Mint swimsuit) | 1.0 |
 | `toon` (`on`/`off`) | Keep/remove toon ramps | `on` |
 | `outline` (`on`/`off`), `outlineScale` (0–3) | Outline visibility and width | on, 1.0 |
 
@@ -226,7 +227,7 @@ Small, low-contrast text in a bottom corner: “Based on Phoshco/model-viewer ·
 Bottom sheet on phones, side panel on desktop; applies changes live.
 
 - **Simple (default view):** three sliders — **Brightness** (exposure, 0.5–1.5), **Depth** (blends from `classic` towards `depth-strong`: lowers hemispheric light / darkens ground colour, 0–1), **Outline** (width 0–3, 0 = off).
-- **Advanced (collapsed):** light preset, hemispheric intensity + ground colour, directional intensity, contrast, tone mapping, chromatic aberration, `diffuseScale`, `ambientScale`, `sphereAddStrength`, toon on/off, alpha mode, **High quality** switch.
+- **Advanced (collapsed):** light preset, hemispheric intensity + ground colour, directional intensity, contrast, tone mapping, chromatic aberration, `diffuseScale`, `ambientScale`, `sphereAddStrength`, `specularScale`, toon on/off, alpha mode, **High quality** switch.
 - Buttons: **Reset** (back to the character's defaults), **Copy fix as JSON** (produces the `render` block for `overrides.json`, for the agent who will make the fix permanent).
 - User tweaks are stored **only on this device** (`localStorage`), as global preferences; they are not per-character and never change what other visitors see. Permanent per-character fixes go into `overrides.json` (AGENTS.md §4).
 

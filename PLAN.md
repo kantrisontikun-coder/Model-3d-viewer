@@ -31,7 +31,7 @@ Data
 - [x] `loaders/upstreamLists.ts`: fetch 12 lists + extras in parallel, type guards, per-game failure warnings, full-screen error + Retry when all fail
 - [x] `public/overrides.json` + `overrides.schema.json` + `loaders/overrides.ts` (validation, merge with upstream entries)
 - [x] Initial overrides: Lucielle `textureRewrite` (`tex/` → `TEX/`, ignore case) — 0 missing textures; Jinhsi cheek (`Tex/` → `tex/`, found by spot check)
-- [ ] Mint `render` override for all 3 outfits — owner: presets B/C are still much too bright; needs a stronger fix (e.g. `diffuseScale`/`exposure`) matched to other characters
+- [x] Mint `render` override for all 3 outfits: Default `toon:false` + `diffuseScale 0.75`; Loungewear `diffuseScale 0.75`; Swimsuit `specularScale 0` + `diffuseScale 0.95` (new `specularScale` setting) — waiting for owner's look approval before merge to `main`
 
 Scene & rendering (port of upstream look)
 - [x] Engine with context-loss handling (toasts); scene; orbit camera with upstream defaults
@@ -52,7 +52,8 @@ UI (original layout, English)
 
 Verification
 - [x] Lucielle renders with colour (0 missing textures via rewrite) — screenshot shown to owner
-- [~] Mint A/B: presets `depth`/`depth-strong` rejected by owner (still much too bright) → try stronger per-model settings, compare against other characters
+- [x] Mint: before/after sheet `local-assets/screenshots/mint_before_after.png`; skin brightness now level with Lucielle/Furina/Ellen
+- [x] Mint Swimsuit missing hands fixed (MMD runtime was never attached — `viewerScene.showModel`)
 - [x] Spot-check: Hu Tao side-by-side with the original site (identical); Acheron, Ellen, Jinhsi, Nanally, Paimon load without WebGL errors
 - [x] Phone smoke test (iPhone 13 emulation): panel, tab, filter, search focus, character + outfit switch, links — no page errors. (iPad/Android in Phase 3 device QA)
 

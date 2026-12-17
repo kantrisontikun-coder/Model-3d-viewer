@@ -134,8 +134,8 @@ Classify first; the fixes differ.
 ### 5.3 Lighting clamp / overexposure
 
 1. In the 💡 panel, compare `classic` with `depth` / `depth-strong`. If shading appears when total light drops to ~1.0, it is the in-shader clamp (audit §2.3).
-2. Inspect the model's materials if needed (diffuse/ambient values, toon index — shared toon01/05 are nearly white, additive sphere maps).
-3. Fix **per model** via `render` in this order: `lightPreset` → `diffuseScale` → `sphereAddStrength` → `exposure`. Do **not** change the global `classic` default (owner decision D6).
+2. Inspect the model's materials if needed (diffuse/ambient values, toon index — shared toon01/05 are nearly white, additive sphere maps, **specular colour/power** — a white specular with power ≈ 1 washes the whole body to white, e.g. Mint swimsuit).
+3. Fix **per model** via `render` in this order: `specularScale` (only if specular is non-black) → `toon: false` (near-white shared ramps) → `diffuseScale` → `sphereAddStrength` → `exposure`. Compare rendered skin brightness with a few normal characters (Lucielle, Furina, Ellen ≈ median luminance 210–218). Do **not** change the global `classic` default (owner decision D6).
 4. Tone mapping alone will not restore shading lost in the shader.
 
 ### 5.4 Alpha problems

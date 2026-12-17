@@ -39,6 +39,7 @@
               "diffuseScale": { "type": "number", "minimum": 0.3, "maximum": 1.2 },
               "ambientScale": { "type": "number", "minimum": 0, "maximum": 1 },
               "sphereAddStrength": { "type": "number", "minimum": 0, "maximum": 1 },
+              "specularScale": { "type": "number", "minimum": 0, "maximum": 1 },
               "toon": { "type": "boolean" },
               "outline": { "type": "boolean" },
               "outlineScale": { "type": "number", "minimum": 0, "maximum": 3 },

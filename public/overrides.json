@@ -21,6 +21,26 @@
         }
       ],
       "note": "PMX references Tex\\cheek_00.tga but the folder is tex/ (case-sensitive host). Found by the Phase 2 spot check."
+    },
+    "nte/chars/Mint/Mint": {
+      "render": {
+        "toon": false,
+        "diffuseScale": 0.75
+      },
+      "note": "Mint uses near-white shared toon ramps (toon01/05) and very light textures, so under the classic rig the light clamps flat and she looks much brighter than other characters (docs/UPSTREAM_AUDIT.md §2.3). Toon off restores shading; diffuseScale 0.75 matches Lucielle/Nanally brightness. Owner feedback 2026-12-17."
+    },
+    "nte/chars/Mint/Mint_loungewear": {
+      "render": {
+        "diffuseScale": 0.75
+      },
+      "note": "Same as Mint default: light pale textures clamp flat under the classic rig; 0.75 matches the other characters' brightness."
+    },
+    "nte/chars/Mint/Mint_swimsuit": {
+      "render": {
+        "specularScale": 0,
+        "diffuseScale": 0.95
+      },
+      "note": "PMX specular is white (1,1,1) with power 1, a highlight over the whole body that washes skin and clothes to pure white; other models use specular 0. diffuseScale 0.95 puts skin brightness level with the other Mint outfits."
     }
   },
   "characters": {},

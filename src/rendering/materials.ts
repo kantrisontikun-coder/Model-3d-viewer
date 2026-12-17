@@ -10,6 +10,7 @@ import type { AlphaMode, RenderSettings } from "../shared/renderSettings";
 interface MaterialOriginal {
     diffuse: Color3;
     ambient: Color3;
+    specular: Color3;
     outlineWidth: number;
     renderOutline: boolean;
     toonTexture: Nullable<Texture>;
@@ -30,6 +31,7 @@ function capture(m: MmdStandardMaterial): MaterialOriginal {
         o = {
             diffuse: m.diffuseColor.clone(),
             ambient: m.ambientColor.clone(),
+            specular: m.specularColor.clone(),
             outlineWidth: m.outlineWidth,
             renderOutline: m.renderOutline,
             toonTexture: m.toonTexture,
@@ -118,6 +120,10 @@ export function applyMaterialSettings(materials: readonly MmdStandardMaterial[],
         m.diffuseColor.copyFromFloats(o.diffuse.r * d, o.diffuse.g * d, o.diffuse.b * d);
         const a = s.diffuseScale * s.ambientScale;
         m.ambientColor.copyFromFloats(o.ambient.r * a, o.ambient.g * a, o.ambient.b * a);
+        // PMX specular is additive; a white specular with a low power (Mint swimsuit: (1,1,1), power 1)
+        // spreads a highlight over the whole body and washes the texture out to white.
+        const sp = s.specularScale;
+        m.specularColor.copyFromFloats(o.specular.r * sp, o.specular.g * sp, o.specular.b * sp);
 
         if (s.sphereAddStrength !== 1 || sphereColorEnabled.has(m)) {
             // The setter enables SPHERE_TEXTURE_COLOR (a shader recompile); only do it when needed.

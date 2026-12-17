@@ -20,6 +20,8 @@ export interface RenderSettings {
     diffuseScale: number;
     ambientScale: number;
     sphereAddStrength: number;
+    /** Multiplies PMX specular colour (highlight strength). */
+    specularScale: number;
     toon: boolean;
     outline: boolean;
     outlineScale: number;
@@ -49,6 +51,7 @@ export const CLASSIC_SETTINGS: Readonly<RenderSettings> = Object.freeze({
     diffuseScale: 1,
     ambientScale: 1,
     sphereAddStrength: 1,
+    specularScale: 1,
     toon: true,
     outline: true,
     outlineScale: 1,
@@ -73,6 +76,7 @@ const RANGES: Record<string, [number, number]> = {
     diffuseScale: [0.3, 1.2],
     ambientScale: [0, 1],
     sphereAddStrength: [0, 1],
+    specularScale: [0, 1],
     outlineScale: [0, 3]
 };
 
