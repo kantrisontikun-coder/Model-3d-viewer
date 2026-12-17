@@ -5,7 +5,7 @@
 
 ## Current state
 
-- **Phase:** 4 — code done on branch `claude/ecstatic-thompson-pd1t84` (pushed, **not merged**). The live site https://kantrisontikun-coder.github.io/Model-3d-viewer/ still runs Phase 3 until the owner approves the merge.
+- **Phase:** 4 — merged into `main` (owner approved, 2026-12-17) and deployed to https://kantrisontikun-coder.github.io/Model-3d-viewer/. Waiting for the owner's real-device check.
 - **Environment:** the cloud environment "Model-3d-viewer" allows `phoshco.github.io` and `kantrisontikun-coder.github.io`. The GitHub API for Phoshco's own repos is *not* reachable from this session.
 - **Last update:** 2026-12-17 by Claude Code.
 - **Done in Phase 4:**
@@ -24,12 +24,12 @@
 
 ## Open questions for the owner
 
-1. **Merge Phase 4 into `main`** (publishes pose mode, reference sheets and local models on the live site), then a real-device check: pose on a phone, a reference sheet saved to Photos on iPhone, a `.zip` model opened on a phone.
+1. ~~Merge Phase 4 into `main`~~ — approved 2026-12-17. **Real-device check:** pose on a phone, a reference sheet saved to Photos on iPhone, a `.zip` model opened on a phone.
 2. Optional: add a **QR code** to the reference sheet header like the original (needs one small extra package, `qrcode`).
 
 ## Next step (for the next agent / chat)
 
-1. After the owner's OK: merge `claude/ecstatic-thompson-pd1t84` into `main`, check the Pages deploy and the live site; collect the owner's real-device feedback.
+1. Collect the owner's real-device feedback (pose on a phone, sheet saved to Photos on iPhone, `.zip` opened on a phone).
 2. Then close Phase 4. Remaining ideas are in the PLAN backlog / open items (Furina override keys, QR code).
 
 ## Log
@@ -58,3 +58,4 @@
 | 2026-12-17 | Claude Code | Phase 4: 📂 local models (`loaders/localFiles.ts`, `app/localModels.ts`, `ui/openDialogs.ts`, `public/icons/open.svg`); `fflate` 0.8.4 added (approved in SPEC §1); `Character.game` may be `"Local"`. Test files in `local-assets/test-models/` and `local-assets/test-zips/` (git-ignored; Mint, Mint loungewear, Hu Tao from upstream; zips incl. GBK-named, two models, wrong case + macOS junk, no model, 315 MB-unpacked; `Mint.bpmx` made with babylon-mmd's BpmxConverter). | typecheck ✓ lint ✓ build ✓; Playwright desktop: mint.zip, hutao_gbk.zip (names decoded as GBK, 0 missing), hutao_utf8.zip, case+junk zip, Mint.bpmx, folder picker, drop of a zip → all 0 missing textures; two-model zip → chooser; no-model zip → error toast; pose + 4-view sheet on a local model; back to upstream restores the link. iPhone 13: dialog offers only zip/bpmx; 315 MB zip → warning, cancel keeps the current model; no page errors |
 | 2026-12-17 | Claude Code | Phase 4: performance — `import()` for the pose controller (`app/poseMode.ts`, posable bone list in `features/pose/posableBones.ts`), reference sheet and zip reading (`loaders/zipFiles.ts` split from `localFiles.ts`). Main JS 1.85 MB; chunks poseController 134 KB, referenceSheet 10 KB, zipFiles 10 KB. | typecheck ✓ lint ✓ build ✓; re-ran pose (drag, reset = start, double-tap guard, outfit switch, David disabled), local models (drop, pose + sheet on local, mobile guard), light panel, outfit pictures, tab order; 60 s soak on 4 emulated devices — all pass, no page errors |
 | 2026-12-17 | Claude Code | Phase 4 docs: README user guide (EN + TH), AGENTS rules for snapshots and lazy features, HANDOFF current state. | Docs only |
+| 2026-12-17 | Claude Code | Owner approved the Phase 4 merge; fast-forward merged into `main`. | Docs only; deploy result in the next row |
