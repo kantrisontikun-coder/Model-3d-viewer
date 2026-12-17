@@ -5,25 +5,36 @@
 
 ## Current state
 
-- **Phase:** 1 complete — awaiting owner review before Phase 2.
-- **Last update:** 2026-12-17 by Claude Code (Phase 1 session).
+- **Phase:** 1 complete; owner decision interview complete (`SPEC.md §11`, D1–D16). Waiting for the owner's go-ahead to start Phase 2.
+- **Last update:** 2026-12-17 by Claude Code.
 - **Code:** none yet (documentation only).
-- **Key findings** (details: `docs/UPSTREAM_AUDIT.md`):
-  - Bug #1 (Mint washed out): light sum 1.2 + white ground colour → babylon-mmd clamps the light factor to 1.0 before multiplying the texture → no shading on toon materials. Fix = light rig ≤ 1.0 + Material Normalizer + exposure/tone-mapping controls.
-  - Bug #2 (Lucielle white): 25/25 texture URLs 404 on `phoshco.github.io` — PMX asks for `tex/…`, live Pages still serves `TEX/…` (rename fix never deployed); `Tex\cheek_00.tga` case mismatch will persist. Fix on our side = texture diagnostics + UI warning + asset audit script.
-- **Stack decided:** Vite 8, TypeScript 5.9 strict, Tailwind v4, `@babylonjs/*` 9.x (one exact version), `babylon-mmd` 1.3.0 (fallback: 1.1.0 + Babylon 8.45.3).
-- **Environment note:** a personal cloud environment “Model-3d-viewer” was created for this repo that additionally allows `phoshco.github.io` (used to probe live asset URLs).
+- **Scope summary (SPEC v2.0):**
+  - Reproduce the original site's look/layout; classic upstream lighting is the default.
+  - Data, models, art and backgrounds are read live from `phoshco.github.io`; lists follow upstream automatically.
+  - Our repo stores only `public/overrides.json` for per-character fixes.
+  - Removed for v1: dance/music/playback, physics, second character, ☕ button, analytics.
+  - Kept: posing.
+  - New: skin strip, light panel, reference sheet modes (4/8/16), local `.zip`/`.bpmx`, auto quality, English UI.
+- **Known fixes to ship in Phase 2** (details: `docs/UPSTREAM_AUDIT.md`):
+  - **Lucielle (all white):** 25/25 textures 404 because the live host serves `TEX/` while the PMX asks for `tex/`. Fix with a `textureRewrite` override (`tex/` → `TEX/`, ignore case).
+  - **Mint (washed out):** the classic light sum of 1.2 is clamped in the babylon-mmd shader. Fix with a per-model `render.lightPreset`; the owner picks the preset from A/B screenshots.
+- **Stack decided:**
+  - Vite 8, TypeScript 5.9 strict, Tailwind v4.
+  - `@babylonjs/*` 9.x pinned to one exact version, `babylon-mmd` 1.3.0. Fallback: 1.1.0 + Babylon 8.45.3.
+  - `fflate` for zip loading, `minisearch` for search.
+- **Environment note:** the personal cloud environment “Model-3d-viewer” allows `phoshco.github.io`, which is needed for live checks and Playwright screenshots.
 
 ## Open questions for the owner
 
-See `SPEC.md §10`: asset host for `models.json`, grouping/filters, physics timing.
+None. Next owner action: say “start Phase 2”. During Phase 2 the owner will be asked to enable GitHub Pages (click-by-click) and to pick Mint's lighting from screenshots.
 
 ## Next step
 
-Owner reviews Phase 1 docs. On approval, start **Phase 2** in `PLAN.md`: scaffold Vite + TS + Tailwind, pin Babylon/babylon-mmd, then the rendering core (lighting presets, Material Normalizer, texture diagnostics) with a Playwright A/B screenshot check.
+Phase 2 in `PLAN.md`, starting with the scaffold and version pinning, then the upstream list loader + overrides, then the scene port with the classic rig.
 
 ## Log
 
 | Date | Agent | Summary | Verification |
 |---|---|---|---|
-| 2026-12-17 | Claude Code | Phase 1: upstream cloned to `.tmp-upstream/` (ignored), audit of asset sources + Bug #1/#2 root causes (live URL probes, PMX/texture/toon-ramp analysis), wrote `SPEC.md`, `PLAN.md`, `AGENTS.md`, `CLAUDE.md`, `HANDOFF.md`, `docs/UPSTREAM_AUDIT.md`, `README.md`, MIT `LICENSE` with upstream credit, `.gitignore` incl. asset extensions | `git status` checked: only docs/config files staged, no `.tmp-upstream/` or asset files |
+| 2026-12-17 | Claude Code | Phase 1: upstream cloned to `.tmp-upstream/` (ignored), audit of asset sources + Bug #1/#2 root causes (live URL probes, PMX/texture/toon-ramp analysis), wrote initial docs, MIT `LICENSE` with upstream credit, `.gitignore` incl. asset extensions. Commit `3853e1c`. | `git status`: only docs/config staged, no `.tmp-upstream/` or asset files |
+| 2026-12-17 | Claude Code | Owner decision interview (4 rounds, D1–D16). Rewrote `SPEC.md` (v2.0: upstream-live data + `overrides.json`, classic lighting default, removed motion/physics/second character, added skin strip, reference-sheet modes, zip loader, auto quality, English UI), `PLAN.md`, `AGENTS.md` (new SOPs for overrides), `HANDOFF.md`, README; added a decision note to the audit. | Docs only; `git diff --cached --name-only` checked for forbidden files |

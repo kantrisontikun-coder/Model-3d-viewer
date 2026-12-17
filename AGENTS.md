@@ -8,18 +8,21 @@
 
 ## 0. Start-of-task checklist
 
-1. Read, in order: `HANDOFF.md` (current state) → `PLAN.md` (what's next) → the relevant part of `SPEC.md` → this file.
-2. Confirm which **phase** you are in. Do not start work belonging to a later phase unless the owner asked.
+1. Read, in order: `HANDOFF.md` (current state) → `PLAN.md` (what's next) → the relevant part of `SPEC.md` (especially **§11 Owner decisions**) → this file.
+2. Confirm which **phase** you are in. Do not start work from a later phase unless the owner asked.
 3. Run `git status` and make sure the working tree is clean before you start.
 4. If the task touches rendering or asset loading, also read `docs/UPSTREAM_AUDIT.md §2–3`.
+5. Never re-add features the owner removed (dance/music/playback, physics, second character, ☕ button, analytics — `SPEC.md §0`) unless the owner asks.
 
 ## 1. Project at a glance
 
-- What: a static, mobile-first web viewer for MMD models (`.pmx`/`.pmd`/`.bpmx`) with motions (`.vmd`/`.bvmd`) and audio.
-- Stack: Vite + TypeScript (strict) + Tailwind CSS v4 + Babylon.js 9 + babylon-mmd 1.3 (exact pins). See `SPEC.md §1`.
-- Data: characters and motions are listed in `public/models.json` (URLs only). See `SPEC.md §3`.
-- Deploy: GitHub Pages via GitHub Actions; `dist/` is never committed. See `SPEC.md §7`.
-- Origin: design studied from `Phoshco/model-viewer` (MIT). Its clone in `.tmp-upstream/` is read-only reference material and is git-ignored.
+- What: a static, mobile-friendly web viewer for MMD models that **reproduces the look and layout of [`Phoshco/model-viewer`](https://github.com/Phoshco/model-viewer)** with a clean modular codebase, visible error reporting, per-character fixes, posing and reference sheets.
+- Stack: Vite + TypeScript (strict) + Tailwind CSS v4 + Babylon.js 9 + babylon-mmd 1.3 (exact pins). `SPEC.md §1`.
+- Data: character lists, models, textures, portraits, UI art and backgrounds are **read live from `https://phoshco.github.io/`** (owner decision D4). This repo only stores **`public/overrides.json`** — small per-character fixes. `SPEC.md §2`.
+- Look: **classic (upstream) lighting is the default**; other presets are opt-in per character or via the light panel. `SPEC.md §3.2`.
+- UI language: **English only**. Owner communication: Thai (see §8).
+- Deploy: GitHub Pages via GitHub Actions; `dist/` is never committed. `SPEC.md §9`.
+- `.tmp-upstream/` (git-ignored) is a read-only clone of the original for reference.
 
 ## 2. Architecture rules
 
@@ -28,149 +31,164 @@
 | Folder | Owns | Must NOT |
 |---|---|---|
 | `src/main.ts` | Bootstrap only: create engine, app, UI; global error handlers | Contain logic beyond wiring |
-| `src/app/` | Composition root, typed store (`store.ts`), actions (`actions.ts`), hash router, persisted settings | Import Babylon classes directly (go through scene/loaders/rendering APIs) |
-| `src/scene/` | Engine & scene lifecycle, cameras (orbit, MMD camera, framing/reset), background, ground/shadows, quality profiles, context-loss handling | Fetch manifests, touch DOM UI, change material settings |
-| `src/loaders/` | `models.json` load + validation, remote and local (File/folder) model loading, motion/audio loading, texture diagnostics, cancellation | Render UI, decide lighting/material look |
-| `src/rendering/` | Light rig presets, image processing (tone mapping/exposure/contrast), Material Normalizer, outline settings | Load files, know about UI or manifest JSON shape (receive plain typed settings) |
-| `src/physics/` | Lazy WASM physics init, enable/disable, runtime rebuild | Be imported eagerly by `main.ts` (must stay lazily loaded) |
-| `src/ui/` | DOM components (panels, sheets, picker, playback bar, toasts), Tailwind classes, input gestures for UI | Import `@babylonjs/*` or `babylon-mmd`; mutate scene objects directly |
-| `src/shared/` | Types, error classes, logger, pure helpers | Import from any other `src/` folder |
-| `public/` | `models.json`, `models.schema.json`, icons/fonts we own | Contain any model/texture/motion/audio file |
-| `scripts/` | Node CLIs (`validate-models`, `audit-textures`) | Be bundled into the app |
-| `docs/` | Audit, ADRs (`docs/adr/NNNN-title.md`), guides | Contain screenshots of copyrighted models unless the owner approved |
+| `src/app/` | Composition root, typed store, actions, hash router, device settings (`localStorage`/IndexedDB), the settings chain classic → override → device | Import Babylon classes directly |
+| `src/scene/` | Engine & scene lifecycle, orbit camera + double-tap reset, background layer, stage sphere, particles, ground/shadows, quality/FPS scaling, context-loss handling, `sideEffects.ts` (all side-effect imports) | Fetch lists, touch DOM UI, decide material look |
+| `src/loaders/` | Upstream list fetching + validation, `overrides.json` loading/merging, model loading (URL, `.bpmx`, `.zip`, folder), `textureRewrite`, texture diagnostics, cancellation | Render UI, decide lighting |
+| `src/rendering/` | Light presets, post-process pipeline, Material Normalizer (incl. `alphaMode: classic`), outline settings | Load files, know the JSON shapes (receives typed settings) |
+| `src/features/pose/` | Port of upstream `PoseController` (handles, gizmo, local-space rotation, reset) | Be imported by `rendering/` or `loaders/` |
+| `src/features/referenceSheet/` | Capture poses/layouts (Design Sheet, 4/8/16 views), compositing to one PNG, save/share | Change the live camera permanently (restore it after capture) |
+| `src/ui/` | DOM components (toolbar, character panel, skin strip, light panel, chooser dialogs, toasts, warning chip), Tailwind classes | Import `@babylonjs/*` or `babylon-mmd`; mutate scene objects |
+| `src/shared/` | Types, error classes, logger, slug/fuzzy helpers, pure utils | Import from any other `src/` folder |
+| `public/` | `overrides.json`, `overrides.schema.json`, our own SVG icons/fonts | Contain any model, texture, portrait, game art, motion or audio |
+| `scripts/` | Node CLIs (`validate-overrides`, `audit-assets`, Playwright screenshot script) | Be bundled into the app |
+| `docs/` | Audit, ADRs (`docs/adr/NNNN-title.md`), guides | Contain screenshots of characters unless the owner approved that file |
 
 ### 2.2 Dependency direction
 
 ```
-ui  ──►  app  ──►  scene | loaders | rendering | physics  ──►  shared
+ui  ──►  app  ──►  features/*  ──►  scene | loaders | rendering  ──►  shared
 ```
 
-- Arrows mean “may import”. No reverse or sideways imports between `scene`, `loaders`, `rendering`, `physics`; coordination happens in `app/`.
-- Communication from lower layers upward is via typed events/observables or returned promises — never by importing UI.
+- Arrows mean “may import”. `scene`, `loaders`, `rendering` do not import each other; `app/` (or a feature) coordinates them.
+- Lower layers report upward via typed events/observables or returned promises — never by importing UI.
 
 ### 2.3 Code rules
 
 - TypeScript `strict`; no `any` without a `// reason:` comment; no `@ts-ignore` (use `@ts-expect-error` with a reason).
-- Import Babylon via deep ES module paths (`@babylonjs/core/…`) for tree-shaking; register side-effect imports (loaders, outline renderer, shader chunks) in one place: `src/scene/sideEffects.ts`.
-- Every async load is cancellable (AbortSignal or generation counter) and disposes what it created on cancel/failure.
-- No silent failures: every caught error is either rethrown, shown to the user (toast/badge), or logged with a reason why it is safe to ignore.
-- No global `scene.freezeMaterials()` / `scene.blockMaterialDirtyMechanism = true` (audit §3.4). No forcing alpha flags on all materials (audit §2.6).
-- No random defaults that affect what is rendered (e.g. random motion) — reproducibility first.
-- Files ≤ ~300 lines; split by responsibility before that.
-- Comments explain *why*; link the audit/spec section when encoding a non-obvious rendering decision.
-- No analytics/telemetry/network calls other than to URLs from `models.json` or user-chosen files.
+- Import Babylon via deep ES module paths (`@babylonjs/core/…`); register side-effect imports only in `src/scene/sideEffects.ts`.
+- When porting upstream code, keep its numeric values (they define the look the owner wants) and cite the source line in a comment, e.g. `// upstream sceneBuilder.ts:246-252`.
+- Every async load is cancellable and disposes what it created on cancel/failure (fast character switching must not leak meshes or textures).
+- No silent failures: every caught error is rethrown, shown to the user (toast/warning chip), or logged with a reason why it is safe to ignore.
+- Material alpha/lighting behaviour is changed **only** through `rendering/` settings driven by the settings chain — never ad hoc in loaders or UI.
+- No global `scene.freezeMaterials()` / `blockMaterialDirtyMechanism = true` (audit §3.4).
+- No client-side guessing of texture paths (case variations, retries). Use explicit `textureRewrite` rules in `overrides.json`.
+- Files ≤ ~300 lines; split by responsibility before that. (The upstream monolith was 2,151 lines.)
+- Comments explain *why*; link the audit/spec section for non-obvious rendering decisions.
+- Network access only to `phoshco.github.io` (and other hosts the owner approves) and user-chosen local files. No analytics.
+- All user-facing text is English.
 
 ### 2.4 Decisions
 
-Significant technical decisions (new dependency, changing stack, changing a SPEC invariant) get a short ADR in `docs/adr/` and a matching `SPEC.md` update in the same commit.
+New dependency, stack change, or change to a `SPEC.md` invariant/owner decision → ask the owner first, then write a short ADR in `docs/adr/` and update `SPEC.md` in the same commit.
 
 ## 3. Copyright & forbidden files (hard rules)
 
-1. **Never commit** 3D models, textures belonging to models, motions, poses, camera data, music, voice, video or archives of them. This includes: `.pmx .pmd .bpmx .x .vmd .bvmd .vpd .mp3 .wav .ogg .flac .m4a .aac .mp4 .webm .mov .tga .dds .spa .sph .psd .zip .7z .rar` and any image that is a model texture or game art (portraits, logos, element icons). `.gitignore` blocks most of these — do not override it with `git add -f`.
-2. Never copy files from `.tmp-upstream/docs/res/` (upstream committed third-party motions, music, a PV and stage models; they are not covered by its MIT licence).
-3. Local testing assets go in `local-assets/` (git-ignored). Mention them in `HANDOFF.md` by description only.
-4. `public/models.json` may contain URLs and credits only. Every entry needs a `credits` block. Do not add a third-party host to it without the owner's explicit approval (`SPEC.md §10`).
-5. Screenshots of copyrighted characters must not be committed unless the owner explicitly approves that specific file.
-6. Keep the MIT licence text and the upstream attribution in `LICENSE` and `README.md` intact.
+1. **Never commit** 3D models, textures, portraits, game art/icons, backgrounds, stage files, motions, poses, camera data, music, voice, video or archives of them. Extensions blocked by `.gitignore` include `.pmx .pmd .bpmx .x .vmd .bvmd .vpd .mp3 .wav .ogg .flac .m4a .aac .mp4 .webm .mov .tga .dds .spa .sph .psd .zip .7z .rar` — never `git add -f` them. PNG/JPG/GIF are not blocked by extension, so check them manually.
+2. Upstream assets are **referenced by URL at runtime only** (owner decision D4). Never download them into `public/`, `src/` or anywhere tracked. Never copy files from `.tmp-upstream/docs/res/`.
+3. Local test files go in `local-assets/` (git-ignored), including Playwright screenshots. Describe them in `HANDOFF.md`, never commit them.
+4. `public/overrides.json` contains paths, numbers and short notes only.
+5. Hosts: `phoshco.github.io` is approved. Any other asset host needs explicit owner approval.
+6. Keep the MIT licence text, the upstream attribution in `LICENSE`/`README.md`, and the in-app credit text (`SPEC.md §4.6`).
 7. Never commit secrets (`.env*`, tokens, keys).
 
-Before every commit run `git diff --cached --name-only` and check the list against rule 1.
+Before every commit: `git diff --cached --name-only` and check the list against rule 1.
 
-## 4. SOP — Add or update a character (no code change)
+## 4. SOP — Characters
 
-1. **Rights check.** Confirm the model's terms allow web display from the chosen host; collect author, source URL and terms for `credits`.
-2. **Host the files outside this repo** (owner-controlled host or approved host). Keep the PMX and its texture folders together; prefer lower-case folder names.
-3. **Audit textures** (Phase 3+): `npm run audit:assets -- <url-to-model.pmx>` — must report `0 missing`. Until the script exists, parse the PMX texture table manually and `curl -I` each URL. Remember: **web hosts are case-sensitive**, PMX paths are not.
-4. **Prefer `.bpmx`** for large models (single file, faster on mobile). If textures are > 2048², provide downscaled copies for mobile.
-5. **Add the entry** to `public/models.json` (`SPEC.md §3`): unique kebab-case `id`, `name`, `group`, `thumbnail`, `model.url`, `credits`, optional `aliases`/`tags`/`skins`.
-   - If the model crashes on skeleton/morph build, set `"load": { "buildSkeleton": false, "buildMorph": false }` (upstream's `exception`).
-6. **Validate:** `npm run validate:models`.
-7. **Tune the look in the browser:** open `#/c/<id>`, adjust the Lighting & Shader panel, press **Copy as JSON**, paste into the entry's `render` block. Do not tweak global defaults for one character.
-8. **Check** on desktop and mobile profile: no texture-warning badge, no console errors, shading visible.
-9. **Commit** only `public/models.json` (and docs if needed): `feat(models): add <name>` / `fix(models): update <name>`. Update `PLAN.md`/`HANDOFF.md`.
+New upstream characters and skins **appear automatically** (lists are read live). Agents only act when a character is broken or needs tuning.
+
+### 4.1 Fix or tune a character (overrides only, no code change)
+
+1. Identify the model **directory** exactly as in the upstream list (e.g. `ww/chars/Lucielle`, `nte/chars/Mint/Mint_swimsuit`). Each skin has its own directory.
+2. Classify the problem with §5 (missing textures vs. lighting vs. alpha).
+3. Missing textures: run `npm run audit:assets -- <directory>` (Phase 3+; until then parse the PMX texture table and `curl -I` each URL). Add the suggested `textureRewrite` rule. Verify every texture URL returns 200 after rewriting.
+4. Lighting/material: open the character, adjust the 💡 panel, press **Copy fix as JSON**, paste into `models["<directory>"].render`. Change only what is needed; `classic` stays the default for everyone else.
+5. Optional: `skinName` for a nicer outfit label, `characters["<game>/<name>"].aliases` for search terms, `hidden` for entries broken beyond repair.
+6. Always add a `note` saying why the override exists (and when it can be removed).
+7. Run `npm run validate:overrides` (and `--online`).
+8. Check desktop + phone emulation: no warning chip, no console errors, look approved by owner if it is a visible change (show screenshots, don't commit them).
+9. Commit only `public/overrides.json` (+ docs): `fix(overrides): <character> <what>`. Update `PLAN.md`/`HANDOFF.md`.
+
+### 4.2 When upstream fixes its own files
+
+Periodically (or when an override's note says so) run `npm run audit:assets -- <directory>` **without** the override. If upstream now serves the files correctly, delete the override and commit `chore(overrides): remove <character> workaround (fixed upstream)`.
+
+### 4.3 Adding a character that upstream does not have
+
+Not supported in v1 (`extraEntries` is reserved). Ask the owner; it needs an approved host.
 
 ## 5. SOP — Debug “model is all white” or “too bright / washed out”
 
-Always classify the symptom first; the fixes are different.
+Classify first; the fixes differ.
 
 ### 5.1 Triage
 
 | Observation | Likely class | Go to |
 |---|---|---|
-| Whole body white/grey, outlines visible, texture badge shows missing files | **Missing textures** (Bug #2 class) | 5.2 |
-| Some parts coloured (hair/eyes), skin/clothes flat and bright, no shadows | **Lighting clamp** (Bug #1 class) | 5.3 |
-| Only some parts white, others fine | Missing *some* textures, or alpha mode problem | 5.2, then 5.4 |
-| Model invisible / black / magenta, console shader errors | Shader/version problem | 5.5 |
-| Looks fine on desktop, white or black on phone after a while | GPU memory / context loss | 5.6 |
-
-Toggle debug mode (`?debug=1`): missing diffuse textures render magenta/checker, so the two main classes become obvious.
+| Whole body white, outlines visible, warning chip shows many missing textures | **Missing textures** (Lucielle class) | 5.2 |
+| Some parts coloured (hair/eyes), skin/clothes flat and glaring, no shadows | **Lighting clamp** (Mint class) | 5.3 |
+| Only a few parts white | Some textures missing, or alpha problem | 5.2 then 5.4 |
+| Model see-through / ghostly against background | Alpha problem | 5.4 |
+| Invisible / black / shader errors in console | Version problem | 5.5 |
+| Fine on desktop, breaks on phone after a while | GPU memory / context loss | 5.6 |
 
 ### 5.2 Missing textures
 
-1. Open the texture-warning list (or console: `Failed to load diffuse texture: <url>`).
-2. `curl -sI "<exact url>"` — 404? Compare **case** of every folder and file name with the host's listing. Typical: PMX says `tex\a.png`, host has `TEX/a.png` or `Tex/…`.
-3. Check whether the host is actually serving the latest commit (GitHub Pages deploys can fail or lag; compare `last-modified` with the asset repo's last commit time).
-4. Check for spaces/`#`/`%` in file names (URL-encoding problems).
-5. Fix at the asset host (rename files/folders or re-save the PMX with correct paths), then re-run the asset audit. The viewer cannot guess case; do not add client-side “case-guessing” retries.
-6. Local-folder loads are case-insensitive in babylon-mmd — a model that works locally can still 404 on the web.
+1. Read the warning chip list (or console `Failed to load diffuse texture: <url>`).
+2. `curl -sI "<exact url>"` → 404? Compare the **case** of every folder/file with what the host serves (try the upper-case/lower-case variant by hand to find the real path).
+3. Check whether the host is serving the latest upstream commit (`last-modified` vs. the asset repo's latest commit) — GitHub Pages deploys can fail or lag (Lucielle: repo fixed, live site stale).
+4. Check for spaces, `#`, `%` in file names.
+5. Fix with a `textureRewrite` rule (§4.1). Never add client-side guessing.
+6. Local-folder/zip loads are case-insensitive in babylon-mmd, so a model can work locally and still 404 on the web.
 
 ### 5.3 Lighting clamp / overexposure
 
-1. Compare presets in the panel: `upstream-legacy` vs `mmd-balanced` vs `mmd-depth`. If shading appears when the total light drops below ~1.0, it's the clamp (audit §2.3).
-2. Inspect the model's materials (debug panel or a PMX dump): diffuse/ambient values, toon texture (shared toon01/05 are almost white), additive sphere maps.
-3. Fix per model via `render` overrides in this order: `lightingPreset` → `diffuseScale` → `sphereAddStrength` → `exposure`. Only change global defaults if *most* models are affected, and then update `SPEC.md §2.2` with before/after screenshots (not committed if copyrighted — describe them).
-4. Tone mapping alone will not restore shading lost to the in-shader clamp.
+1. In the 💡 panel, compare `classic` with `depth` / `depth-strong`. If shading appears when total light drops to ~1.0, it is the in-shader clamp (audit §2.3).
+2. Inspect the model's materials if needed (diffuse/ambient values, toon index — shared toon01/05 are nearly white, additive sphere maps).
+3. Fix **per model** via `render` in this order: `lightPreset` → `diffuseScale` → `sphereAddStrength` → `exposure`. Do **not** change the global `classic` default (owner decision D6).
+4. Tone mapping alone will not restore shading lost in the shader.
 
 ### 5.4 Alpha problems
 
-Semi-transparent skin/cloth against the background → the diffuse texture's alpha channel is a mask, not opacity. Set `"alphaMode": "opaque"` for that model. Never force alpha flags globally.
+Set `render.alphaMode` for that model (`auto`, `opaque`, …). The global default stays `classic` (upstream behaviour).
 
-### 5.5 Shader / version problems
+### 5.5 Version problems
 
-Check that all `@babylonjs/*` packages have the identical version and that it satisfies `babylon-mmd`'s peer range (`npm ls @babylonjs/core babylon-mmd`). Mixed versions were present upstream (audit §4.1).
+All `@babylonjs/*` must share one exact version satisfying babylon-mmd's peer range: `npm ls @babylonjs/core babylon-mmd`.
 
 ### 5.6 Mobile GPU memory
 
-Check texture sizes (4096² RGBA ≈ 64 MB each before mipmaps), force the `mobile` quality profile, cap texture size, prefer `.bpmx`. Confirm context-loss handling shows a toast instead of a frozen page.
+Check texture sizes (4096² RGBA ≈ 64 MB before mipmaps), confirm automatic quality is on, confirm the context-loss toast/restore works.
 
 ### 5.7 Record the outcome
 
-Add a short entry to `HANDOFF.md` (symptom → class → cause → fix) and, if it is a new pattern, extend this SOP.
+Add a line to `HANDOFF.md` (symptom → class → cause → fix). Extend this SOP if it was a new pattern.
 
 ## 6. Verification gate (must pass before every commit)
 
-Phase 1 (docs only): `git status` clean except intended files; no forbidden files staged (§3).
+Docs-only commits: `git status` shows only intended files; no forbidden files staged (§3).
 
-Phase 2 onward, **all** of these must pass locally before committing:
+Code commits (Phase 2 onward), **all** must pass locally:
 
 ```bash
-npx tsc --noEmit          # or: npm run typecheck
+npx tsc --noEmit                 # npm run typecheck
 npm run build
-npm run lint              # once configured in Phase 2
-npm run validate:models   # when public/models.json changed
-git diff --cached --name-only   # manual forbidden-file check (§3)
+npm run lint
+npm run validate:overrides       # when public/overrides.json changed
+git diff --cached --name-only    # forbidden-file check (§3)
 ```
 
-Rendering changes additionally need the visual check from `SPEC.md §8`.
+Rendering changes additionally need the visual check (`SPEC.md §9`): screenshots saved to `local-assets/screenshots/`, shown to the owner, not committed.
 
-If a gate fails, fix it — do not skip, disable, or weaken checks (no `// @ts-nocheck`, no lowering `strict`, no deleting tests). If you truly cannot fix it, stop, leave the tree uncommitted or on a WIP branch, and explain in `HANDOFF.md`.
+Never skip or weaken checks (no `@ts-nocheck`, no lowering `strict`, no deleting tests). If you cannot make a gate pass, stop, leave the work uncommitted (or on a WIP branch) and explain in `HANDOFF.md`.
 
 **After every task (mandatory):**
 
-1. Update `PLAN.md` checkboxes (`[x]`/`[~]`) and add newly discovered tasks.
-2. Update `HANDOFF.md`: date, agent name, what changed, verification results (commands + pass/fail), open issues, exact next step.
-3. If behaviour or architecture changed, update `SPEC.md` (and add an ADR if significant).
+1. Update `PLAN.md` checkboxes and add newly discovered tasks.
+2. Update `HANDOFF.md`: date, agent, what changed, verification commands + results, open issues, the exact next step.
+3. If behaviour or architecture changed, update `SPEC.md` (ADR if significant).
 
 ## 7. Git conventions
 
 - Default branch `main`. Work on a feature branch (`feat/…`, `fix/…`, `docs/…`, or the branch your platform assigns) unless the owner asks to commit directly to `main`.
-- Conventional Commits: `feat:`, `fix:`, `docs:`, `refactor:`, `chore:`, `ci:`, `test:` with optional scope (`fix(rendering): …`).
-- One logical change per commit; docs updates (`PLAN.md`, `HANDOFF.md`) go in the same commit as the work they describe.
+- Conventional Commits with optional scope: `feat(ui): …`, `fix(overrides): …`, `docs: …`, `ci: …`.
+- One logical change per commit; `PLAN.md`/`HANDOFF.md` updates go in the same commit as the work.
 - Never force-push `main`; never rewrite published history.
 - Never commit `dist/`, `node_modules/`, `.tmp-upstream/`, `local-assets/`.
 
 ## 8. Communication with the owner
 
-- The owner writes in Thai and English; reply in the language they used.
-- Stop and ask before: adding a dependency outside `SPEC.md §1`, changing a SPEC invariant, adding a third-party asset host, deleting files you did not create, or anything irreversible on GitHub (repo settings, releases, force pushes).
-- End each work session with: what changed, verification results, and the single next recommended step.
+- The owner is **not a developer**. Reply in Thai (or the language they used), in plain words, without jargon; explain choices with concrete effects (“Lucielle will have colour again”) rather than technical terms.
+- Ask questions one decision at a time with a recommended answer; never ask the owner for facts you can look up yourself.
+- Stop and ask before: adding a dependency outside `SPEC.md §1`, changing an owner decision (`SPEC.md §11`), adding an asset host, deleting files you did not create, or anything irreversible on GitHub (settings, releases, force pushes). When the owner must click something on GitHub, give click-by-click steps.
+- End each session with: what changed, verification results, and the single next recommended step.

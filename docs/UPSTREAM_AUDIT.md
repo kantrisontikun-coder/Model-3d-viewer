@@ -10,6 +10,12 @@
 > `Phoshco/ww@baa8d6cb` (Wuthering Waves), `Phoshco/nte@31c946d6` (Neverness to Everness).
 > Live host probed: `https://phoshco.github.io/` on 2026-12-17.
 
+> **Decision update (2026-12-17, after owner interview):** this audit is a historical record.
+> Where its “fix direction” sections differ from `SPEC.md` v2.0, **SPEC wins**. Changes:
+> classic upstream lighting stays the default and Mint is fixed per-model; data is read live from
+> `phoshco.github.io` with fixes in `public/overrides.json`, which replaces the `models.json` idea;
+> motions and physics were removed from v1. See `SPEC.md §11`.
+
 ## สรุปสั้น (Thai summary)
 
 | เรื่อง | ข้อสรุป | ความมั่นใจ |
