@@ -91,7 +91,7 @@ New upstream characters and skins **appear automatically** (lists are read live)
 
 1. Identify the model **directory** exactly as in the upstream list (e.g. `ww/chars/Lucielle`, `nte/chars/Mint/Mint_swimsuit`). Each skin has its own directory.
 2. Classify the problem with §5 (missing textures vs. lighting vs. alpha).
-3. Missing textures: run `npm run audit:assets -- <directory>` (Phase 3+; until then parse the PMX texture table and `curl -I` each URL). Add the suggested `textureRewrite` rule. Verify every texture URL returns 200 after rewriting.
+3. Missing textures: run `NODE_USE_ENV_PROXY=1 npm run audit:assets -- <directory>` (add `--no-overrides` to see the raw upstream state). It HEAD-checks every texture and suggests `textureRewrite` rules by trying other upper/lower-case spellings. Review the suggestion, add it, and re-run until it prints “all textures reachable”.
 4. Lighting/material: open the character, adjust the 💡 panel, press **Copy fix as JSON**, paste into `models["<directory>"].render`. Change only what is needed; `classic` stays the default for everyone else.
 5. Optional: `skinName` for a nicer outfit label, `characters["<game>/<name>"].aliases` for search terms, `hidden` for entries broken beyond repair.
 6. Always add a `note` saying why the override exists (and when it can be removed).

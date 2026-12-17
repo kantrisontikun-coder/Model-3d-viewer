@@ -65,7 +65,7 @@ Verification
 - [ ] Skin icons: auto snapshot on first view, stored in IndexedDB (`SPEC §4.3`)
 - [x] Automatic quality (FPS-based hardware scaling, steps 100/85/70/60 %, phones/tablets) + “High quality” switch in the light panel (`SPEC §3.6`)
 - [x] `scripts/validate-overrides` (incl. `--online`) (done early in Phase 2)
-- [ ] `scripts/audit-assets` (PMX texture table → HEAD check → suggested `textureRewrite`)
+- [x] `scripts/audit-assets` (`npm run audit:assets -- <dir> [--no-overrides]`: PMX texture table via babylon-mmd's parser → HEAD check → suggested `textureRewrite`; reproduces the Lucielle and Jinhsi fixes)
 - [ ] Device QA: iPhone Safari, iPad Safari, Android Chrome, desktop — 60 s soak on a heavy model without context loss
 - [ ] Accessibility basics (button labels, focus order, contrast of hint/credit text)
 

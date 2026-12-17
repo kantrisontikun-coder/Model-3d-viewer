@@ -14,7 +14,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "validate:overrides": "node scripts/validate-overrides.mjs"
+    "validate:overrides": "node scripts/validate-overrides.mjs",
+    "audit:assets": "node scripts/audit-assets.mjs"
   },
   "dependencies": {
     "@babylonjs/core": "8.45.3",
