@@ -25,7 +25,7 @@ Setup
 - [x] CI (`ci.yml`) + Pages deploy (`deploy.yml`) written
 - [x] Owner enabled Pages (Settings → Pages → Source: GitHub Actions)
 - [x] Owner approved merging to `main` → first deploy
-- [ ] Confirm the deploy is live; record the URL in `README.md`
+- [x] Deploy live at https://kantrisontikun-coder.github.io/Model-3d-viewer/ (verified: Lucielle renders, 0 missing textures)
 
 Data
 - [x] `loaders/upstreamLists.ts`: fetch 12 lists + extras in parallel, type guards, per-game failure warnings, full-screen error + Retry when all fail

@@ -5,7 +5,8 @@
 
 ## Current state
 
-- **Phase:** 2 — merged into `main` (owner approved 2026-12-17); GitHub Pages enabled by the owner. Still open: **Mint is not fixed** (see below).
+- **Phase:** 2 — merged into `main` and **live** at https://kantrisontikun-coder.github.io/Model-3d-viewer/ (deploy workflow green, live render verified). Still open: **Mint is not fixed** (see below).
+- **Environment:** the cloud environment "Model-3d-viewer" allows `phoshco.github.io` and `kantrisontikun-coder.github.io`.
 - **Last update:** 2026-12-17 by Claude Code.
 - **What works** (verified in headless Chromium against the live upstream host):
   - Original look: stage sphere, particles, shadow ground, HOYO background, classic lighting, upstream loading screen and icons.
@@ -37,9 +38,8 @@
 
 ## Next step (for the next agent / chat)
 
-1. Check that the "Deploy to GitHub Pages" workflow for the merge commit succeeded and that `https://kantrisontikun-coder.github.io/Model-3d-viewer/` loads. Then write the URL into `README.md`.
-2. Fix Mint as described above.
-3. Start Phase 3 (`PLAN.md`).
+1. Fix Mint as described above (the site is live at https://kantrisontikun-coder.github.io/Model-3d-viewer/; deploy verified 2026-12-17).
+2. Start Phase 3 (`PLAN.md`).
 
 ## Log
 
@@ -50,3 +50,4 @@
 | 2026-12-17 | Claude Code | Phase 2: Vite+TS+Tailwind app (scene/loaders/rendering/ui/app/shared), upstream-live data + overrides, classic look port, texture rewrite + diagnostics, outfit strip, hash links, double-tap reset, CI + Pages workflows, screenshot + validate scripts, ADR 0001 (Babylon pin). Lucielle and Jinhsi fixed via overrides; Mint A/B screenshots ready. | typecheck ✓ lint ✓ validate:overrides ✓ build ✓; Playwright: Hu Tao/Lucielle/Mint/Acheron/Ellen/Jinhsi/Nanally/Paimon render, no GL errors; desktop + iPhone interaction test passed |
 | 2026-12-17 | Claude Code | Session wrap-up: owner enabled GitHub Pages; Mint choice moved to the next chat; merge to `main` still pending approval. HANDOFF updated with branch instructions. | Docs only |
 | 2026-12-17 | Claude Code | Owner approved merging Phase 2 into `main`; owner rejected Mint presets B/C (still much too bright). Mint fix moved to the next chat. | Docs only |
+| 2026-12-17 | Claude Code | Merged to `main` (a5ccf6d); Pages deploy green; live site verified with a headless render of Lucielle. | Deploy workflow success; live render 0 missing textures |
