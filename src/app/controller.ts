@@ -117,6 +117,7 @@ export class AppController implements AppActions {
         this.store.set({ isLoading: true, tab: gameOf(character), stageMode: true });
         this._loading.displayLoadingUI();
         this._loading.setAccentColor(element);
+        this._look.holdQuality();
 
         // Progress = average of the running steps (upstream updateLoadingText aggregate).
         const steps = new Map<string, number>();
@@ -188,6 +189,7 @@ export class AppController implements AppActions {
 
         this._viewer.showModel(modelResult.c);
         this._look.useModelOverride(override?.render);
+        this._look.holdQuality();
 
         const missing = [...builder.missingTextures];
         this.store.set({
@@ -211,6 +213,10 @@ export class AppController implements AppActions {
 
     public setLightTweak(patch: Partial<RenderSettings>): void {
         this._look.setTweak(patch);
+    }
+
+    public setHighQuality(on: boolean): void {
+        this._look.setHighQuality(on);
     }
 
     public resetLightTweaks(): void {

@@ -26,3 +26,22 @@ export function saveDeviceTweaks(t: Partial<RenderSettings>): void {
 export function resolveSettings(modelOverride: Partial<RenderSettings> | undefined, device: Partial<RenderSettings>): RenderSettings {
     return { ...CLASSIC_SETTINGS, ...(modelOverride ?? {}), ...device };
 }
+
+const HQ_KEY = "mv.highQuality.v1";
+
+/** "High quality" switch (SPEC §3.6), stored on this device only. */
+export function loadHighQuality(): boolean {
+    try {
+        return localStorage.getItem(HQ_KEY) === "1";
+    } catch {
+        return false; // reason: storage disabled — default is automatic quality
+    }
+}
+
+export function saveHighQuality(on: boolean): void {
+    try {
+        localStorage.setItem(HQ_KEY, on ? "1" : "0");
+    } catch {
+        // reason: storage full/disabled; the switch then only lasts for this visit
+    }
+}

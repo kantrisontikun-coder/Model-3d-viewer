@@ -59,11 +59,11 @@ Verification
 
 ## Phase 3 — Light panel, camera, links, skin icons, mobile polish
 
-- [x] 💡 Light panel: Brightness / Depth / Outline + Advanced (incl. `specularScale`) + Reset + Copy fix as JSON; device-only persistence; dot on the 💡 button when this device has its own settings (`SPEC §5`). “High quality” switch comes with automatic quality
+- [x] 💡 Light panel: Brightness / Depth / Outline + Advanced (incl. `specularScale`) + Reset + Copy fix as JSON; device-only persistence; dot on the 💡 button when this device has its own settings (`SPEC §5`). “High quality” switch added with automatic quality
 - [x] Double click/tap resets camera; hint text updated (done early in Phase 2)
 - [x] Hash routing `#/<character>[/<skin>]` with upstream-style fuzzy slugs; hash updates on change (done early in Phase 2)
 - [ ] Skin icons: auto snapshot on first view, stored in IndexedDB (`SPEC §4.3`)
-- [ ] Automatic quality (FPS-based hardware scaling) + “High quality” switch (`SPEC §3.6`)
+- [x] Automatic quality (FPS-based hardware scaling, steps 100/85/70/60 %, phones/tablets) + “High quality” switch in the light panel (`SPEC §3.6`)
 - [x] `scripts/validate-overrides` (incl. `--online`) (done early in Phase 2)
 - [ ] `scripts/audit-assets` (PMX texture table → HEAD check → suggested `textureRewrite`)
 - [ ] Device QA: iPhone Safari, iPad Safari, Android Chrome, desktop — 60 s soak on a heavy model without context loss

@@ -23,6 +23,11 @@ export function createPipeline(scene: Scene, cameras: Camera[], isMobile: boolea
     return p;
 }
 
+/** MSAA ×4 for full quality, FXAA only otherwise (SPEC §3.6). */
+export function setFullQualityAntialiasing(p: DefaultRenderingPipeline, full: boolean): void {
+    p.samples = full ? 4 : 1;
+}
+
 const TONE_MAPPING: Record<Exclude<ToneMapping, "none">, number> = {
     "aces": ImageProcessingConfiguration.TONEMAPPING_ACES,
     "khr-pbr-neutral": ImageProcessingConfiguration.TONEMAPPING_KHR_PBR_NEUTRAL

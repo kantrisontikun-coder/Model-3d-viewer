@@ -181,8 +181,8 @@ When a model is loaded, the effective settings are: `classic` → per-model `ren
 ### 3.6 Performance & quality (all devices)
 
 - Engine: `doNotHandleContextLost: false`; on context loss show “Graphics were reset — reloading model…” and restore.
-- **Automatic quality** (default on phones/tablets): monitor FPS; if it stays below ~40 for 2 s, raise hardware scaling level in steps (render resolution down to a floor of ~0.6× device pixels); recover when FPS is high again. Lighting and colours are unchanged.
-- Settings switch **“High quality”** forces full resolution and all effects.
+- **Automatic quality** (default on phones/tablets; `src/scene/quality.ts`): monitor FPS; if it stays below ~40 for 2 s, raise hardware scaling level in steps (100 → 85 → 70 → 60 % of device pixels); go back up a step after ~6 s above 55 FPS. Model loading pauses the measurement for 3 s. Lighting and colours are unchanged. Desktops stay at full resolution.
+- Settings switch **“High quality”** (light panel → Advanced, stored on the device) forces full resolution and MSAA ×4; the panel shows the current resolution.
 - Particles stay desktop-only (as upstream). MSAA on desktop, FXAA only on mobile.
 - Target: iPhone and iPad (Safari), Android (Chrome), desktop (Chrome/Edge/Safari/Firefox).
 

@@ -104,6 +104,14 @@ export function mountLightPanel(root: HTMLElement, app: AppActions): void {
         select<AlphaMode>("Alpha mode", ["classic", "auto", "opaque", "blend", "test"], s => s.alphaMode, v => set({ alphaMode: v }))
     ];
 
+    // "High quality" (SPEC §3.6): device setting, not part of the character's look.
+    const hqBox = h("input", {
+        type: "checkbox", class: "w-5 h-5 accent-white",
+        onchange: (e: Event) => app.setHighQuality((e.currentTarget as HTMLInputElement).checked)
+    });
+    const hqNote = h("span", { class: "text-xs text-gray-400" });
+    const hqRow = h("label", { class: ROW + " cursor-pointer" }, h("span", { class: LABEL }, "High quality"), hqBox, hqNote);
+
     const jsonBox = h("textarea", {
         readonly: true, "aria-label": "Fix as JSON", rows: 6,
         class: "w-full font-mono text-[11px] bg-black/40 text-gray-200 rounded p-2 hidden"
@@ -124,7 +132,7 @@ export function mountLightPanel(root: HTMLElement, app: AppActions): void {
     ...simple.map(c => c.el),
     h("details", { class: "flex flex-col gap-2" },
         h("summary", { class: "cursor-pointer text-sm text-gray-300 select-none py-1" }, "Advanced"),
-        h("div", { class: "flex flex-col gap-2 pt-2" }, ...advanced.map(c => c.el))),
+        h("div", { class: "flex flex-col gap-2 pt-2" }, ...advanced.map(c => c.el), hqRow)),
     custom,
     h("div", { class: "flex gap-2 flex-wrap" },
         h("button", { class: btn + " bg-white/10 hover:bg-white/20", onclick: () => app.resetLightTweaks() }, "Reset"),
@@ -149,6 +157,8 @@ export function mountLightPanel(root: HTMLElement, app: AppActions): void {
     const render = (s: AppState, prev?: AppState): void => {
         panel.classList.toggle("hidden", !s.lightPanelOpen);
         if (!s.lightPanelOpen) return;
+        hqBox.checked = s.highQuality;
+        hqNote.textContent = s.autoQuality ? `auto · ${Math.round(s.renderScale * 100)}% resolution` : "full resolution";
         if (prev && prev.light === s.light && prev.lightPanelOpen) return;
         for (const c of all) c.update(s.light.effective);
         custom.classList.toggle("hidden", !s.light.hasTweaks);

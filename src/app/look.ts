@@ -2,10 +2,12 @@ import type { DefaultRenderingPipeline } from "@babylonjs/core/PostProcesses/Ren
 
 import { applyLighting } from "../rendering/lighting";
 import { applyMaterialSettings } from "../rendering/materials";
-import { applyPostProcess, createPipeline } from "../rendering/postProcess";
+import { applyPostProcess, createPipeline, setFullQualityAntialiasing } from "../rendering/postProcess";
+import { AutoQuality } from "../scene/quality";
 import type { ViewerScene } from "../scene/viewerScene";
 import type { RenderSettings } from "../shared/renderSettings";
 import { LightSettings } from "./lightSettings";
+import { loadHighQuality, saveHighQuality } from "./settings";
 import type { AppState } from "./state";
 import type { Store } from "./store";
 
@@ -16,10 +18,30 @@ import type { Store } from "./store";
 export class Look {
     private readonly _pipeline: DefaultRenderingPipeline;
     private readonly _light = new LightSettings(() => this.apply());
+    private readonly _quality: AutoQuality;
 
-    public constructor(private readonly _viewer: ViewerScene, private readonly _store: Store<AppState>, isMobile: boolean) {
-        this._pipeline = createPipeline(_viewer.scene, [_viewer.camera], isMobile);
+    public constructor(private readonly _viewer: ViewerScene, private readonly _store: Store<AppState>, private readonly _isMobile: boolean) {
+        this._pipeline = createPipeline(_viewer.scene, [_viewer.camera], _isMobile);
+        this._quality = new AutoQuality(_viewer.scene.getEngine(), f => _store.set({ renderScale: f }));
+        this.setHighQuality(loadHighQuality(), false);
         this.apply();
+    }
+
+    /**
+     * "High quality" forces full resolution and MSAA; otherwise phones/tablets use automatic
+     * quality and FXAA, desktops stay at full quality (SPEC §3.6).
+     */
+    public setHighQuality(on: boolean, remember = true): void {
+        if (remember) saveHighQuality(on);
+        setFullQualityAntialiasing(this._pipeline, on || !this._isMobile);
+        const auto = this._isMobile && !on;
+        this._quality.setEnabled(auto);
+        this._store.set({ highQuality: on, autoQuality: auto, renderScale: this._quality.fraction });
+    }
+
+    /** Model loading drops the frame rate briefly; don't count that as a slow device. */
+    public holdQuality(): void {
+        this._quality.hold();
     }
 
     /** Settings a model would get with this override (used while it is still loading). */

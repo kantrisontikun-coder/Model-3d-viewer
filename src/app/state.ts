@@ -38,6 +38,11 @@ export interface AppState {
     lightPanelOpen: boolean;
     /** Effective look, the character's own look and whether this device has tweaks (SPEC §5). */
     light: { effective: RenderSettings; defaults: RenderSettings; hasTweaks: boolean };
+    /** "High quality" switch (SPEC §3.6) and the current render resolution fraction. */
+    highQuality: boolean;
+    /** Automatic quality is running (phones/tablets without "High quality"). */
+    autoQuality: boolean;
+    renderScale: number;
 }
 
 const emptyGames = <T>(make: () => T): Record<GameId, T> => ({
@@ -65,6 +70,9 @@ export function createInitialState(): AppState {
         textureReportOpen: false,
         toasts: [],
         lightPanelOpen: false,
-        light: { effective: { ...CLASSIC_SETTINGS }, defaults: { ...CLASSIC_SETTINGS }, hasTweaks: false }
+        light: { effective: { ...CLASSIC_SETTINGS }, defaults: { ...CLASSIC_SETTINGS }, hasTweaks: false },
+        highQuality: false,
+        autoQuality: false,
+        renderScale: 1
     };
 }

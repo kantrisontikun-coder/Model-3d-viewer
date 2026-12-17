@@ -27,4 +27,5 @@ export interface AppActions {
     resetLightTweaks(): void;
     /** Copies the `overrides.json` entry for the current look; resolves to the JSON text. */
     copyLightFix(): Promise<string>;
+    setHighQuality(on: boolean): void;
 }
