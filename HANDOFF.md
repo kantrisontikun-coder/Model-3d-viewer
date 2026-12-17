@@ -26,7 +26,6 @@
   - `upstream_*.png` (the original site, for comparison)
 - **Known notes:**
   - The main JS bundle is ~1.7 MB (similar to upstream). Lazy-loading can be done in Phase 3 if mobile first-load is slow.
-  - Some models show straight black "string" lines in the rest pose (e.g. Mint Swimsuit). They are part of the model; upstream shows the same.
 
 ## Open questions for the owner
 
@@ -51,3 +50,4 @@
 | 2026-12-17 | Claude Code | Session wrap-up: owner enabled GitHub Pages; Mint choice moved to the next chat; merge to `main` still pending approval. HANDOFF updated with branch instructions. | Docs only |
 | 2026-12-17 | Claude Code | Owner approved merging Phase 2 into `main`; owner rejected Mint presets B/C (still much too bright). Mint fix moved to the next chat. | Docs only |
 | 2026-12-17 | Claude Code | Merged to `main` (a5ccf6d); Pages deploy green; live site verified with a headless render of Lucielle. | Deploy workflow success; live render 0 missing textures |
+| 2026-12-17 | Claude Code | Mint Swimsuit hands missing → cause: `viewerScene.showModel` checked the root mesh's `.skeleton` (always null), so the MMD runtime was never attached to any model; Babylon's fallback skeleton update gives NaN for bones listed before their parent (swimsuit elbows 30/31 → 64/66). Fixed by checking `mesh.metadata.skeleton`. The black "string" lines were the same bug (upstream has none). The directional light now also follows the body as upstream does. | typecheck ✓ lint ✓ build ✓; screenshots: Mint ×3, Hu Tao, Lucielle render, hands present |

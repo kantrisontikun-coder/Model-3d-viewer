@@ -165,8 +165,12 @@ export class ViewerScene {
         this._shadow.addShadowCaster(mesh);
         for (const m of subMeshes) m.receiveShadows = true;
 
+        // The skeleton lives on the sub-meshes and in metadata; the root mesh's own `.skeleton` is
+        // always null, so checking that skipped the runtime for every model. Without the runtime,
+        // Babylon's default skeleton update breaks models whose bones list a child before its
+        // parent (Mint swimsuit: elbow 30/31 → parent 64/66 → NaN forearms, hands vanish).
         let mmdModel: MmdModel | null = null;
-        if (mesh.skeleton) {
+        if (mesh.metadata.skeleton) {
             try {
                 mmdModel = this._runtime.createMmdModel(mesh);
             } catch (err) {
