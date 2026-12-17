@@ -29,7 +29,7 @@ export async function refreshOutfitIcons(store: Store<AppState>, viewer: ViewerS
     const model = viewer.model;
     if (!isCurrent() || !model) return;
     try {
-        const url = await captureFace(viewer.scene, model);
+        const url = await captureFace(viewer, model);
         await saveSkinIcon(key, url);
         if (isCurrent()) store.set({ outfitIcons: { ...store.get().outfitIcons, [key]: url } });
     } catch (err) {

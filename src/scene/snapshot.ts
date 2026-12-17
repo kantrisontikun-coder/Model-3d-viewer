@@ -1,9 +1,10 @@
 import { FreeCamera } from "@babylonjs/core/Cameras/freeCamera";
 import { Matrix, Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { CreateScreenshotUsingRenderTargetAsync } from "@babylonjs/core/Misc/screenshotTools";
-import type { Scene } from "@babylonjs/core/scene";
+import { Color4 } from "@babylonjs/core/Maths/math.color";
+import type { Mesh } from "@babylonjs/core/Meshes/mesh";
 
-import type { LoadedModel } from "./viewerScene";
+import type { LoadedModel, ViewerScene } from "./viewerScene";
 
 /** Head bone names in MMD models (standard Japanese name first). */
 const HEAD_BONES = ["頭", "首"];
@@ -25,7 +26,8 @@ function headPosition(model: LoadedModel): Vector3 {
  * Uses a temporary camera in front of the head; the live camera is not touched.
  * Returns a data URL.
  */
-export async function captureFace(scene: Scene, model: LoadedModel, size = 128): Promise<string> {
+export async function captureFace(viewer: ViewerScene, model: LoadedModel, size = 128): Promise<string> {
+    const scene = viewer.scene;
     const head = headPosition(model);
     // The head bone sits at the base of the head; aim a bit above it so the face is centred
     // with the shoulders below. The model faces -Z. Frame height ≈ 5 units (MMD scale).
@@ -34,8 +36,12 @@ export async function captureFace(scene: Scene, model: LoadedModel, size = 128):
     cam.fov = 0.42;
     cam.minZ = 0.1;
     cam.setTarget(target);
+    // Only the model, on a plain dark-grey background (no stage sphere, ground, logo or particles).
+    const meshes = (model.mesh.metadata.meshes as Mesh[]).slice();
     try {
-        return await CreateScreenshotUsingRenderTargetAsync(scene.getEngine(), cam, { width: size, height: size }, "image/webp", 4, true, undefined, undefined, undefined, undefined, 0.85);
+        return await viewer.withPlainCapture(new Color4(0.16, 0.17, 0.19, 1), () =>
+            CreateScreenshotUsingRenderTargetAsync(scene.getEngine(), cam, { width: size, height: size }, "image/webp", 4, true,
+                undefined, undefined, undefined, undefined, 0.85, rtt => { rtt.renderList = meshes; }));
     } finally {
         cam.dispose();
     }

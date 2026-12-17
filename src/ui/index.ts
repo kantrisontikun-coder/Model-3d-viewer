@@ -4,6 +4,7 @@ import { mountCorners } from "./corners";
 import { mountDialogs } from "./dialogs";
 import { mountLightPanel } from "./lightPanel";
 import { mountNameOverlay } from "./nameOverlay";
+import { mountSheetDialogs } from "./sheetDialogs";
 import { mountToasts } from "./toasts";
 import { mountToolbar } from "./toolbar";
 
@@ -16,5 +17,6 @@ export function mountUi(root: HTMLElement, app: AppActions): void {
     mountToasts(root, app);
     mountCharacterPanel(root, app);
     mountLightPanel(root, app);
+    mountSheetDialogs(root, app);
     mountDialogs(root, app);
 }

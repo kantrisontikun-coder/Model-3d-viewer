@@ -1,3 +1,4 @@
+import type { SheetMode } from "../shared/sheetModes";
 import type { RenderSettings } from "../shared/renderSettings";
 import type { Character, GameId } from "../shared/types";
 import type { AppState, FilterEntry } from "./state";
@@ -30,4 +31,9 @@ export interface AppActions {
     setHighQuality(on: boolean): void;
     togglePoseMode(): void;
     resetPose(): void;
+    openSheetChooser(): void;
+    closeSheet(): void;
+    createSheet(mode: SheetMode): void;
+    saveSheet(): void;
+    shareSheet(): void;
 }

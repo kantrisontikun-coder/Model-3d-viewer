@@ -1,0 +1,131 @@
+import { generateReferenceSheet } from "../features/referenceSheet";
+import type { SheetMode } from "../features/referenceSheet";
+import type { ViewerScene } from "../scene/viewerScene";
+import { FILTERS } from "../shared/gameFilters";
+import type { GameId } from "../shared/types";
+import { GAME_IDS } from "../shared/types";
+import { upstreamRes } from "../shared/upstream";
+import type { AppState, SheetResultInfo } from "./state";
+import type { Store } from "./store";
+import type { Toaster } from "./toaster";
+
+/** Upstream header game names (sceneBuilder.ts:2079-2086). */
+const GAME_NAMES: Record<GameId, string> = {
+    Genshin: "Genshin Impact", HSR: "Honkai: Star Rail", ZZZ: "Zenless Zone Zero",
+    WuWa: "Wuthering Waves", HNA: "Honkai: Nexus Anima", NTE: "Neverness to Everness"
+};
+
+const isGame = (g: string): g is GameId => (GAME_IDS as readonly string[]).includes(g);
+
+/**
+ * 🖼 Reference sheet flow (SPEC §7): chooser → capture with progress → preview with Save / Share.
+ * Sharing happens from the preview's button, i.e. a fresh tap: browsers refuse `navigator.share`
+ * when it is not triggered by the user, and capturing takes longer than that permission lasts.
+ */
+export class ReferenceSheets {
+    private _blob: Blob | null = null;
+
+    public constructor(
+        private readonly _viewer: ViewerScene,
+        private readonly _store: Store<AppState>,
+        private readonly _toaster: Toaster,
+        private readonly _mobile: boolean
+    ) {}
+
+    public openChooser(): void {
+        if (!this._viewer.model || this._store.get().sheet.busy) return;
+        this._patch({ chooser: true });
+    }
+
+    public close(): void {
+        const r = this._store.get().sheet.result;
+        if (r) URL.revokeObjectURL(r.url);
+        this._blob = null;
+        this._patch({ chooser: false, result: null });
+    }
+
+    public async create(mode: SheetMode): Promise<void> {
+        const s = this._store.get();
+        const model = this._viewer.model;
+        const cur = s.current;
+        if (!model || !cur || s.sheet.busy) return;
+        this.close();
+        const outfit = cur.character.outfits[cur.outfitIndex] ?? cur.character.outfits[0];
+        const entry = outfit?.entry ?? cur.character.base;
+        const game = cur.character.game;
+        const filters = isGame(game) ? FILTERS[game] : null;
+        const elementIcon = filters?.element.find(f => f.value === entry.element)?.icon;
+        const weaponIcon = filters?.weapon.find(f => f.value === entry.weaponType)?.icon;
+        this._patch({ busy: true, done: 0, total: 0 });
+        try {
+            const res = await generateReferenceSheet({
+                viewer: this._viewer,
+                model,
+                mode,
+                info: {
+                    title: cur.character.base.name,
+                    subtitle: outfit && !outfit.isDefault ? outfit.label : "",
+                    element: entry.element,
+                    weaponType: entry.weaponType,
+                    rarity: entry.rarity,
+                    game: isGame(game) ? GAME_NAMES[game] : "",
+                    link: window.location.href,
+                    dark: s.darkMode
+                },
+                elementIconUrl: elementIcon ? upstreamRes(elementIcon) : "",
+                weaponIconUrl: weaponIcon ? upstreamRes(weaponIcon) : "",
+                mobile: this._mobile,
+                onProgress: (done, total) => this._patch({ done, total })
+            });
+            this._blob = res.blob;
+            const file = new File([res.blob], res.fileName, { type: "image/png" });
+            const result: SheetResultInfo = {
+                url: URL.createObjectURL(res.blob),
+                fileName: res.fileName,
+                width: res.width,
+                height: res.height,
+                canShare: typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })
+            };
+            this._patch({ busy: false, result });
+        } catch (err) {
+            console.error("Reference sheet failed:", err);
+            this._patch({ busy: false });
+            const reason = err instanceof Error ? err.message : String(err);
+            this._toaster.show("error", `Couldn't create the reference sheet. ${reason}`, { label: "Retry", run: () => void this.create(mode) });
+        }
+    }
+
+    /** Download (desktop) / save prompt (mobile browsers). */
+    public save(): void {
+        const r = this._store.get().sheet.result;
+        if (!r) return;
+        const a = document.createElement("a");
+        a.href = r.url;
+        a.download = r.fileName;
+        document.body.append(a);
+        a.click();
+        a.remove();
+    }
+
+    /** Share sheet on phones (Web Share API with a file), else falls back to saving. */
+    public async share(): Promise<void> {
+        const r = this._store.get().sheet.result;
+        if (!r || !this._blob) return;
+        if (!r.canShare) {
+            this.save();
+            return;
+        }
+        try {
+            await navigator.share({ files: [new File([this._blob], r.fileName, { type: "image/png" })], title: r.fileName });
+        } catch (err) {
+            if (err instanceof DOMException && err.name === "AbortError") return; // user closed the share sheet
+            console.warn("Share failed, saving instead:", err);
+            this._toaster.show("warning", "Sharing didn't work here — the image is being saved instead.");
+            this.save();
+        }
+    }
+
+    private _patch(p: Partial<AppState["sheet"]>): void {
+        this._store.set({ sheet: { ...this._store.get().sheet, ...p } });
+    }
+}

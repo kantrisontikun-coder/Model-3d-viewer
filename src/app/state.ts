@@ -1,9 +1,10 @@
+import type { FilterKey } from "../shared/gameFilters";
 import type { RenderSettings } from "../shared/renderSettings";
 import { CLASSIC_SETTINGS } from "../shared/renderSettings";
 import type { Character, GameId, MissingTexture } from "../shared/types";
 
 export interface FilterEntry {
-    key: "rarity" | "element" | "weaponType";
+    key: FilterKey;
     value: string;
 }
 
@@ -14,6 +15,15 @@ export interface Toast {
     kind: "info" | "warning" | "error";
     message: string;
     action?: { label: string; run: () => void };
+}
+
+/** A finished reference sheet waiting in the preview dialog. */
+export interface SheetResultInfo {
+    url: string;
+    fileName: string;
+    width: number;
+    height: number;
+    canShare: boolean;
 }
 
 export interface AppState {
@@ -48,6 +58,8 @@ export interface AppState {
     /** 🕴 Pose mode (SPEC §6): on/off, and whether the current model can be posed. */
     poseMode: boolean;
     canPose: boolean;
+    /** 🖼 Reference sheet (SPEC §7): chooser open, capture progress, finished result. */
+    sheet: { chooser: boolean; busy: boolean; done: number; total: number; result: SheetResultInfo | null };
 }
 
 const emptyGames = <T>(make: () => T): Record<GameId, T> => ({
@@ -81,6 +93,7 @@ export function createInitialState(): AppState {
         renderScale: 1,
         outfitIcons: {},
         poseMode: false,
-        canPose: false
+        canPose: false,
+        sheet: { chooser: false, busy: false, done: 0, total: 0, result: null }
     };
 }

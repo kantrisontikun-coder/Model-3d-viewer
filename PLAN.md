@@ -74,7 +74,7 @@ Verification
 ## Phase 4 — Pose, reference sheet, local models 🔶 (in progress)
 
 - [x] 🕴 Pose mode: port upstream `PoseController` + ⟲ reset pose; touch-friendly handles; disabled without skeleton; IK off while posing (`SPEC §6`)
-- [ ] 🖼 Reference sheet: port upstream Design Sheet + 4/8/16-view modes, one labelled PNG, plain themed background, save/share on mobile (`SPEC §7`)
+- [x] 🖼 Reference sheet: port upstream Design Sheet + 4/8/16-view modes, one labelled PNG, plain themed background, preview with Share/Download (`SPEC §7`). QR code not ported (needs a new dependency — owner to decide)
 - [ ] 📂 Local model: `.zip` (fflate) and `.bpmx` on all devices; folder drop/picker on desktop; multi-PMX chooser; large-file guard (`SPEC §8`)
 - [ ] Final device QA pass and performance check
 - [ ] README user guide (no copyrighted screenshots unless owner-approved); docs sync (`SPEC`, `AGENTS`, `HANDOFF`)

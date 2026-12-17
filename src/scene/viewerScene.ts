@@ -11,7 +11,7 @@ import { Matrix, Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { CreateGround } from "@babylonjs/core/Meshes/Builders/groundBuilder";
 import type { Mesh } from "@babylonjs/core/Meshes/mesh";
 import { TransformNode } from "@babylonjs/core/Meshes/transformNode";
-import { ParticleSystem } from "@babylonjs/core/Particles/particleSystem";
+import type { ParticleSystem } from "@babylonjs/core/Particles/particleSystem";
 import { Scene } from "@babylonjs/core/scene";
 import { ShadowOnlyMaterial } from "@babylonjs/materials/shadowOnly/shadowOnlyMaterial";
 import type { MmdStandardMaterial } from "babylon-mmd/esm/Loader/mmdStandardMaterial";
@@ -20,6 +20,7 @@ import type { MmdModel } from "babylon-mmd/esm/Runtime/mmdModel";
 import { MmdRuntime } from "babylon-mmd/esm/Runtime/mmdRuntime";
 
 import { upstreamRes } from "../shared/upstream";
+import { createStageParticles } from "./particles";
 
 /** Default orbit camera pose (upstream sceneBuilder.ts:219-238). */
 const CAMERA_TARGET = new Vector3(0, 10, 0);
@@ -54,6 +55,7 @@ export class ViewerScene {
     private _stage: AssetContainer | null = null;
     private _stageVisible = true;
     private _dark = true;
+    private _captureQueue: Promise<void> = Promise.resolve();
 
     public constructor(engine: AbstractEngine, private readonly _canvas: HTMLCanvasElement, private readonly _isMobile: boolean) {
         const scene = this.scene = new Scene(engine);
@@ -97,7 +99,7 @@ export class ViewerScene {
         shadow.filteringQuality = ShadowGenerator.QUALITY_MEDIUM;
         shadow.frustumEdgeFalloff = 0.1;
 
-        this._particles = this._createParticles(scene);
+        this._particles = createStageParticles(scene);
 
         const ground = CreateGround("ground1", { width: 50, height: 50, subdivisions: 2, updatable: false }, scene);
         const groundMat = new ShadowOnlyMaterial("shadowOnly", scene);
@@ -220,6 +222,32 @@ export class ViewerScene {
     }
 
     /** Runs `cb` once after the next frame was rendered (used to hide the loading screen). */
+    /**
+     * Runs a snapshot job (outfit picture, reference sheet) on a plain background: hides the
+     * background image and particles and sets a solid clear colour. Babylon's render-target
+     * screenshot renders the normal scene, so this must be done on the scene itself. Jobs run one
+     * at a time — two overlapping screenshots would fight over the scene and the engine size.
+     */
+    public withPlainCapture<T>(clear: Color4, job: () => Promise<T>): Promise<T> {
+        const run = async (): Promise<T> => {
+            const scene = this.scene;
+            const prev = { clear: scene.clearColor.clone(), layer: this._layer.isEnabled, particles: scene.particlesEnabled };
+            scene.clearColor = clear;
+            this._layer.isEnabled = false;
+            scene.particlesEnabled = false;
+            try {
+                return await job();
+            } finally {
+                scene.clearColor = prev.clear;
+                this._layer.isEnabled = prev.layer;
+                scene.particlesEnabled = prev.particles;
+            }
+        };
+        const result = this._captureQueue.then(run, run);
+        this._captureQueue = result.then(() => undefined, () => undefined);
+        return result;
+    }
+
     public afterNextRender(cb: () => void): void {
         this.scene.onAfterRenderObservable.addOnce(() => cb());
     }
@@ -271,33 +299,5 @@ export class ViewerScene {
                 tex.uOffset = (1 - tex.uScale) * 0.5; tex.vOffset = 0;
             }
         }
-    }
-
-    /** Upstream particle settings (sceneBuilder.ts:269-291). */
-    private _createParticles(scene: Scene): ParticleSystem {
-        const ps = new ParticleSystem("particles", 2000, scene);
-        ps.particleTexture = new Texture(upstreamRes("res/assets/flare.png"), scene);
-        ps.emitter = Vector3.Zero();
-        ps.minEmitBox = new Vector3(-25, -15, -25);
-        ps.maxEmitBox = new Vector3(25, 10, 25);
-        ps.color1 = new Color4(1, 1, 1, 0.9);
-        ps.color2 = new Color4(0.5, 0.5, 0.5, 0.9);
-        ps.colorDead = new Color4(0.1, 0.1, 0.1, 0);
-        ps.minSize = 0.1;
-        ps.maxSize = 0.4;
-        ps.minLifeTime = 0.3;
-        ps.maxLifeTime = 1.5;
-        ps.emitRate = 40;
-        ps.blendMode = ParticleSystem.BLENDMODE_ONEONE;
-        ps.gravity = new Vector3(0, -9.81, 0);
-        ps.direction1 = new Vector3(-7, 8, 3);
-        ps.direction2 = new Vector3(7, 8, -3);
-        ps.minAngularSpeed = 0;
-        ps.maxAngularSpeed = Math.PI;
-        ps.minEmitPower = 1;
-        ps.maxEmitPower = 3;
-        ps.updateSpeed = 0.005;
-        ps.renderingGroupId = 1;
-        return ps;
     }
 }

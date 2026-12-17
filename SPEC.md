@@ -255,7 +255,11 @@ Opening 🖼 shows a small chooser:
 - Output: **one PNG** containing all views, each labelled (view name) with the character (and skin) name in the header; download on desktop, share/save sheet on mobile (Web Share API with file when available, else download).
 - Background: plain colour following the light/dark theme (no logo, no stage, no UI).
 - Uses the current pose if pose mode changed it; framing from the model's bounding box/head bone as upstream.
-- Rendering at a fixed capture height (upstream `CAPTURE_H`), reduced automatically on devices whose max texture size is too small.
+- Rendering at a fixed capture height (upstream `CAPTURE_H` = 1800 px; 1200 px on phones/tablets for memory), reduced automatically on devices whose max texture size is too small. The composed canvas is scaled to stay under ~16 M pixels (Safari's canvas limit); upstream's 2× would fail on iPhone.
+- Implementation notes (Phase 4): only the model's own meshes are captured, with a temporary camera (the live camera never moves); stage sphere, ground, particles and the background image are left out, and tiles use the panel colour of the current theme. Light theme = upstream's sheet colours; dark theme is new. After capturing, a preview dialog offers **Share / Save to Photos** (Web Share with a file, from a tap — browsers block sharing that isn't started by the user) and **Download PNG**.
+- Snapshots (sheet and outfit pictures) run one at a time through `ViewerScene.withPlainCapture`.
+- Not ported: upstream's QR code in the header (needs the `qrcode` package, not in §1); the model link is printed in the footer instead. Ask the owner before adding it.
+- Code: `src/features/referenceSheet/` (views, capture, draw, compose), `src/app/referenceSheets.ts`, `src/ui/sheetDialogs.ts`.
 
 ## 8. Open local model (📂)
 

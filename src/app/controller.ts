@@ -5,6 +5,7 @@ import type { Overrides } from "../loaders/overrides";
 import { fetchUpstreamLists } from "../loaders/upstreamLists";
 import type { LoadingScreen } from "../scene/loadingScreen";
 import type { ViewerScene } from "../scene/viewerScene";
+import type { SheetMode } from "../shared/sheetModes";
 import type { RenderSettings } from "../shared/renderSettings";
 import { toSlug } from "../shared/slug";
 import type { Character, GameId } from "../shared/types";
@@ -16,6 +17,7 @@ import { parseHash } from "./router";
 import { CharacterSearch } from "./search";
 import { Look } from "./look";
 import { PoseMode } from "./poseMode";
+import { ReferenceSheets } from "./referenceSheets";
 import type { AppState, FilterEntry } from "./state";
 import { Store } from "./store";
 import { createInitialState } from "./state";
@@ -33,12 +35,14 @@ export class AppController implements AppActions {
     private readonly _toaster = new Toaster(this.store);
     private readonly _pose: PoseMode;
     private readonly _loader: CharacterLoader;
+    private readonly _sheets: ReferenceSheets;
 
     public constructor(private readonly _viewer: ViewerScene, private readonly _loading: LoadingScreen, isMobile: boolean) {
         this._look = new Look(_viewer, this.store, isMobile);
         this._pose = new PoseMode(_viewer, this.store, isMobile);
         this._loader = new CharacterLoader(_viewer, _loading, this._look, this.store, this._toaster,
             () => this._overrides, () => this._pose.attach(_viewer.model));
+        this._sheets = new ReferenceSheets(_viewer, this.store, this._toaster, isMobile);
         _viewer.onDoubleTap(() => {
             if (!this._pose.tappedHandleRecently()) _viewer.resetCamera();
         });
@@ -110,6 +114,28 @@ export class AppController implements AppActions {
 
     public resetPose(): void {
         this._pose.reset();
+    }
+
+    // ── Reference sheet (SPEC §7) ───────────────────────────────────────────
+
+    public openSheetChooser(): void {
+        this._sheets.openChooser();
+    }
+
+    public closeSheet(): void {
+        this._sheets.close();
+    }
+
+    public createSheet(mode: SheetMode): void {
+        void this._sheets.create(mode);
+    }
+
+    public saveSheet(): void {
+        this._sheets.save();
+    }
+
+    public shareSheet(): void {
+        void this._sheets.share();
     }
 
     // ── Light panel (SPEC §5) ───────────────────────────────────────────────
