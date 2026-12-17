@@ -1,0 +1,17 @@
+import type { Character } from "../shared/types";
+import type { FilterEntry, SortKey } from "./state";
+
+/**
+ * Filtering + sorting exactly like upstream (sceneBuilder.utils.ts:32-61):
+ * filters use substring matching; for numbers ascending = small→large, for strings the
+ * comparison is inverted (ascending=false gives A→Z). Default: id, descending (newest first).
+ */
+export function visibleCharacters(list: readonly Character[], filters: readonly FilterEntry[], key: SortKey, ascending: boolean): Character[] {
+    const filtered = list.filter(c => filters.every(f => String(c.base[f.key]).includes(f.value)));
+    return filtered.slice().sort((a, b) => {
+        if (key === "id") return ascending ? a.base.id - b.base.id : b.base.id - a.base.id;
+        const sa = a.base.name;
+        const sb = b.base.name;
+        return ascending ? sb.localeCompare(sa) : sa.localeCompare(sb);
+    });
+}

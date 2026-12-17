@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Model-3d-viewer overrides",
+  "description": "Per-character fixes for upstream models (SPEC.md §2.2). Keys of `models` are upstream model directories.",
+  "type": "object",
+  "required": ["version"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "const": 1 },
+    "models": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "textureRewrite": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["from", "to", "match"],
+              "properties": {
+                "from": { "type": "string" },
+                "to": { "type": "string" },
+                "match": { "enum": ["prefix", "prefix-ignore-case", "exact", "exact-ignore-case"] }
+              },
+              "additionalProperties": false
+            }
+          },
+          "render": {
+            "type": "object",
+            "properties": {
+              "lightPreset": { "enum": ["classic", "depth", "depth-strong"] },
+              "hemiIntensity": { "type": "number", "minimum": 0, "maximum": 1.5 },
+              "hemiGround": { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 3, "maxItems": 3 },
+              "dirIntensity": { "type": "number", "minimum": 0, "maximum": 1.5 },
+              "exposure": { "type": "number", "minimum": 0.3, "maximum": 2 },
+              "contrast": { "type": "number", "minimum": 0.5, "maximum": 2 },
+              "toneMapping": { "enum": ["none", "khr-pbr-neutral", "aces"] },
+              "chromaticAberration": { "type": "number", "minimum": 0, "maximum": 2 },
+              "diffuseScale": { "type": "number", "minimum": 0.3, "maximum": 1.2 },
+              "ambientScale": { "type": "number", "minimum": 0, "maximum": 1 },
+              "sphereAddStrength": { "type": "number", "minimum": 0, "maximum": 1 },
+              "toon": { "type": "boolean" },
+              "outline": { "type": "boolean" },
+              "outlineScale": { "type": "number", "minimum": 0, "maximum": 3 },
+              "alphaMode": { "enum": ["classic", "auto", "opaque", "blend", "test"] }
+            },
+            "additionalProperties": false
+          },
+          "skinName": { "type": "string" },
+          "note": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "characters": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": { "aliases": { "type": "array", "items": { "type": "string" } } },
+        "additionalProperties": false
+      }
+    },
+    "hidden": { "type": "array", "items": { "type": "string" } },
+    "extraEntries": { "type": "array", "maxItems": 0 }
+  },
+  "additionalProperties": false
+}

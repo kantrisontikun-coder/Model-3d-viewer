@@ -1,6 +1,6 @@
 # SPEC — Web 3D MMD Model Viewer
 
-> Version: **2.0** (2026-12-17) · Status: **Agreed with owner** (decision interview after Phase 1).
+> Version: **2.1** (2026-12-17, Phase 2: Babylon pin + UI icon notes) · Status: **Agreed with owner** (decision interview after Phase 1).
 >
 > This is the single functional/technical specification. Rules for *how* to work live in
 > [`AGENTS.md`](AGENTS.md); the evidence behind rendering decisions lives in
@@ -38,8 +38,8 @@
 | Build / dev server | Vite 8, static output in `dist/` (never committed) |
 | Language | TypeScript 5.9.x, `strict: true`, `noUncheckedIndexedAccess: true` |
 | Styling | Tailwind CSS v4 (`@tailwindcss/vite`) |
-| 3D engine | `@babylonjs/core` 9.x (+ `@babylonjs/materials` for `ShadowOnlyMaterial`) — **all `@babylonjs/*` pinned to one exact version** |
-| MMD | `babylon-mmd` 1.3.0 (exact; peer `@babylonjs/core ^9.15.0`). Fallback pair if blocked: `babylon-mmd 1.1.0` + `@babylonjs/* 8.45.3` (upstream's known-good pair) |
+| 3D engine | `@babylonjs/core` 8.45.3 (+ `@babylonjs/materials` 8.45.3 for `ShadowOnlyMaterial`) — **all `@babylonjs/*` pinned to one exact version** |
+| MMD | `babylon-mmd` **1.1.0** + `@babylonjs/*` **8.45.3** (exact; the original site's pair). 1.3.0 + 9.15.0 was tried first and breaks shadow-receiving materials — see `docs/adr/0001-pin-babylon-8-45-3.md` |
 | Zip reading (local loader) | `fflate` (small, no dependencies) |
 | Fuzzy search | `minisearch` (same as upstream) |
 | UI | Framework-free TS DOM modules + typed store (`src/app/store.ts`) |
@@ -74,7 +74,7 @@ Behaviour:
 - Lists are fetched in parallel at startup; each game loads independently (one failing list shows a warning and leaves the others usable).
 - Entries are validated with a type guard; malformed entries are skipped with a console warning (not shown to users unless all fail).
 - If upstream is unreachable: full-screen English message (“Character data could not be loaded from phoshco.github.io. Check your connection or try again later.”) with a Retry button. The owner accepted this dependency risk (§11).
-- Upstream UI art is referenced by URL only. Generic toolbar buttons (☰ menu, ☀ theme, etc.) are re-drawn as our own simple SVG icons in the original's style.
+- Upstream UI art (including the toolbar icons ☰, ☀, mascot, filter/sort/search icons) is referenced by URL only, so the UI looks identical. Buttons that are new in this project (light panel, open local model) get our own SVG icons in the same style.
 
 ### 2.2 Our overrides file — `public/overrides.json`
 
@@ -209,7 +209,7 @@ Top-left: ☰ (character panel), ☀ (theme), character name + skin strip (§4.3
 
 - One-finger orbit, pinch zoom, two-finger pan (upstream settings).
 - **Double click / double tap on the canvas resets the camera** to the front full-body view (upstream's double-tap switched to the dance camera; with no motions it now acts as reset).
-- Hint text (top-right): “Double click / tap to reset camera.”
+- Hint text: “Double click / tap to reset camera.” — top-right as upstream on tablets/desktop; bottom-left on phones (upstream's position overlaps the name and outfit buttons on narrow screens).
 
 ### 4.5 Routing & defaults
 

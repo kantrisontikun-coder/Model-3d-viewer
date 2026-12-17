@@ -1,0 +1,50 @@
+/** Games shown as tabs, in upstream order (SPEC §4.2). */
+export const GAME_IDS = ["Genshin", "HSR", "ZZZ", "WuWa", "HNA", "NTE"] as const;
+export type GameId = (typeof GAME_IDS)[number];
+
+/**
+ * One entry of an upstream character or skin list (`gi/genshin.json`, `gi/skins.json`, …).
+ * Shape documented in docs/UPSTREAM_AUDIT.md §1.3.
+ */
+export interface UpstreamEntry {
+    id: number;
+    name: string;
+    weaponType: string;
+    element: string;
+    gender: string;
+    rarity: number;
+    /** Model folder relative to the upstream host, e.g. "ww/chars/Lucielle". Unique per model. */
+    directory: string;
+    /** Portrait path relative to the upstream host. */
+    image: string;
+    /** PMX file name inside `directory`. */
+    pmx: string;
+    region?: string;
+    /** Upstream flag: load without skeleton/morph. */
+    exception?: boolean;
+}
+
+/** A selectable outfit of a character (the default outfit is the base entry). */
+export interface Outfit {
+    entry: UpstreamEntry;
+    /** Display label, e.g. "Default", "Swimsuit". */
+    label: string;
+    isDefault: boolean;
+}
+
+export interface Character {
+    /** Stable key "<game>/<name>", e.g. "WuWa/Lucielle". */
+    key: string;
+    game: GameId | "Extra";
+    base: UpstreamEntry;
+    /** Default outfit first, then skins in upstream order. */
+    outfits: Outfit[];
+    aliases: string[];
+}
+
+/** A texture that the PMX referenced but that could not be loaded. */
+export interface MissingTexture {
+    kind: "diffuse" | "sphere" | "toon";
+    material: string;
+    url: string;
+}

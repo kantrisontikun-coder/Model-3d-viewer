@@ -1,0 +1,23 @@
+import type { Character, GameId } from "../shared/types";
+import type { AppState, FilterEntry } from "./state";
+import type { Store } from "./store";
+
+/** Everything the UI may do. Implemented by the controller (AGENTS.md §2.2: ui → app). */
+export interface AppActions {
+    readonly store: Store<AppState>;
+    togglePanel(): void;
+    closePanel(): void;
+    setTab(tab: GameId): void;
+    setSearch(q: string): void;
+    toggleFilter(tab: GameId, key: FilterEntry["key"], value: string): void;
+    toggleSortAscending(): void;
+    toggleSortKey(): void;
+    /** Characters to show in the panel for the current tab/filters/search. */
+    visibleCharacters(): Character[];
+    selectCharacter(c: Character): void;
+    selectOutfit(index: number): void;
+    toggleDarkMode(): void;
+    toggleStage(): void;
+    setTextureReportOpen(open: boolean): void;
+    dismissToast(id: number): void;
+}

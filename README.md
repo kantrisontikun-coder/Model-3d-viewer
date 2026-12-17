@@ -4,7 +4,7 @@ A clean, modular web viewer for MMD models (`.pmx` / `.pmd` / `.bpmx`) that work
 tablets and desktop, built on [Babylon.js](https://www.babylonjs.com/) and
 [babylon-mmd](https://github.com/noname0310/babylon-mmd).
 
-> **Status: Phase 1 done — specification agreed (SPEC v2.0).** No application code yet. See [`PLAN.md`](PLAN.md).
+> **Status: Phase 2 — core viewer built.** Live site: enabled after the first deploy to `main` (see below). See [`PLAN.md`](PLAN.md).
 
 เว็บดูโมเดล MMD แบบ 3 มิติ ที่เขียนใหม่ให้เป็นโมดูล แก้ปัญหาการเรนเดอร์ (แสงล้น / โมเดลขาวล้วน)
 ใช้ได้ทั้งมือถือ แท็บเล็ต และคอมพิวเตอร์ หน้าตาเหมือนเว็บต้นฉบับ รายชื่อตัวละครอัปเดตตามต้นฉบับอัตโนมัติ และซ่อมตัวที่พังผ่าน `public/overrides.json`
@@ -37,14 +37,30 @@ Not in version 1: dance motions, music, physics, second character.
 
 ## Development
 
-Coming in Phase 2 (Vite + TypeScript + Tailwind CSS). Planned commands:
+Requires Node ≥ 22.12.
 
 ```bash
 npm ci
-npm run dev        # local dev server
-npm run typecheck  # tsc --noEmit
-npm run build      # production build to dist/
+npm run dev                  # local dev server (http://localhost:5173)
+npm run typecheck            # tsc --noEmit
+npm run lint
+npm run validate:overrides   # checks public/overrides.json (add -- --online to check upstream too)
+npm run build                # production build to dist/
+npx vite preview             # serve dist/ (http://localhost:4173)
+node scripts/screenshot.mjs http://localhost:4173/ hutao=#/hutao   # headless screenshots → local-assets/
 ```
+
+Links: `#/<character>` opens a character (fuzzy: `#/kazuha`), `#/<character>/<outfit>` an outfit (`#/mint/swimsuit`).
+
+### Deploy (GitHub Pages)
+
+Pushing to `main` runs `.github/workflows/deploy.yml`. One-time setup by the repository owner:
+**Settings → Pages → Build and deployment → Source: GitHub Actions**.
+The site is then served at `https://kantrisontikun-coder.github.io/Model-3d-viewer/`.
+
+### Fixing a character
+
+Edit `public/overrides.json` — see `AGENTS.md §4` (texture path rewrites, per-character lighting, outfit names).
 
 ## Assets & copyright
 

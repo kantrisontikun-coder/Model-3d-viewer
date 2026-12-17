@@ -1,0 +1,28 @@
+{
+  "$schema": "./overrides.schema.json",
+  "version": 1,
+  "models": {
+    "ww/chars/Lucielle": {
+      "textureRewrite": [
+        {
+          "from": "tex/",
+          "to": "TEX/",
+          "match": "prefix-ignore-case"
+        }
+      ],
+      "note": "Upstream GitHub Pages serves TEX/ but the PMX references tex/ (docs/UPSTREAM_AUDIT.md §3). Remove once upstream redeploys."
+    },
+    "ww/chars/Jinhsi/Jinhsi": {
+      "textureRewrite": [
+        {
+          "from": "Tex/cheek_00.tga",
+          "to": "tex/cheek_00.tga",
+          "match": "exact"
+        }
+      ],
+      "note": "PMX references Tex\\cheek_00.tga but the folder is tex/ (case-sensitive host). Found by the Phase 2 spot check."
+    }
+  },
+  "characters": {},
+  "hidden": []
+}
