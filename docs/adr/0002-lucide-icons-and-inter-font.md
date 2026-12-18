@@ -25,5 +25,4 @@
 
 - +2 runtime dependencies (both small, no dependencies of their own).
 - The font adds roughly 50 KB per script subset actually used (latin only for our English UI).
-- `public/icons/light.svg` and `public/icons/open.svg` are no longer used once Phase 5 is done and
-  can be deleted then.
+- `public/icons/light.svg` and `public/icons/open.svg` became unused in Phase 5 and were deleted.

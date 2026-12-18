@@ -41,6 +41,70 @@
         "diffuseScale": 0.95
       },
       "note": "PMX specular is white (1,1,1) with power 1, a highlight over the whole body that washes skin and clothes to pure white; other models use specular 0. diffuseScale 0.95 puts skin brightness level with the other Mint outfits."
+    },
+    "gi/chars/Sangonomiya Kokomi/脉动": {
+      "skinName": "Mizone Collab",
+      "note": "Upstream folder name is Chinese; English label for the outfit pills (D23, owner decision 2026-12-18). Translated by meaning; replace with the official English name if one is published."
+    },
+    "gi/chars/Yae Miko/脉动": {
+      "skinName": "Mizone Collab",
+      "note": "Upstream folder name is Chinese; English label for the outfit pills (D23, owner decision 2026-12-18). Translated by meaning; replace with the official English name if one is published."
+    },
+    "hsr/chars/Anaxa/Anaxa大白兔奶糖联动": {
+      "skinName": "White Rabbit Collab",
+      "note": "Upstream folder name is Chinese; English label for the outfit pills (D23, owner decision 2026-12-18). Translated by meaning; replace with the official English name if one is published."
+    },
+    "hsr/chars/Hyacine/Hyacine大白兔奶糖联动": {
+      "skinName": "White Rabbit Collab",
+      "note": "Upstream folder name is Chinese; English label for the outfit pills (D23, owner decision 2026-12-18). Translated by meaning; replace with the official English name if one is published."
+    },
+    "ww/chars/Hsin/心_二阶段": {
+      "skinName": "Phase 2",
+      "note": "Upstream folder name is Chinese; English label for the outfit pills (D23, owner decision 2026-12-18). Translated by meaning; replace with the official English name if one is published."
+    },
+    "ww/chars/Lily/Lily_护士服": {
+      "skinName": "Nurse Outfit",
+      "note": "Upstream folder name is Chinese; English label for the outfit pills (D23, owner decision 2026-12-18). Translated by meaning; replace with the official English name if one is published."
+    },
+    "nte/chars/Zero (Female)/Zero-夏日澄空": {
+      "skinName": "Clear Summer Sky",
+      "note": "Upstream folder name is Chinese; English label for the outfit pills (D23, owner decision 2026-12-18). Translated by meaning; replace with the official English name if one is published."
+    },
+    "nte/chars/Zero (Male)/Zero_夏日澄空": {
+      "skinName": "Clear Summer Sky",
+      "note": "Upstream folder name is Chinese; English label for the outfit pills (D23, owner decision 2026-12-18). Translated by meaning; replace with the official English name if one is published."
+    },
+    "nte/chars/Chaos/Chaos_放晴日": {
+      "skinName": "Sunny Day",
+      "note": "Upstream folder name is Chinese; English label for the outfit pills (D23, owner decision 2026-12-18). Translated by meaning; replace with the official English name if one is published."
+    },
+    "nte/chars/Lacrimosa/Lacrimosa_旧忆挽歌": {
+      "skinName": "Elegy of Memories",
+      "note": "Upstream folder name is Chinese; English label for the outfit pills (D23, owner decision 2026-12-18). Translated by meaning; replace with the official English name if one is published."
+    },
+    "nte/chars/Lacrimosa/Lacrimosa_鎏金交响诗": {
+      "skinName": "Gilded Symphony",
+      "note": "Upstream folder name is Chinese; English label for the outfit pills (D23, owner decision 2026-12-18). Translated by meaning; replace with the official English name if one is published."
+    },
+    "nte/chars/Iroi/Iroi_夏日梦": {
+      "skinName": "Summer Dream",
+      "note": "Upstream folder name is Chinese; English label for the outfit pills (D23, owner decision 2026-12-18). Translated by meaning; replace with the official English name if one is published."
+    },
+    "nte/chars/Linko/Linko_暮春物语": {
+      "skinName": "Late Spring Tale",
+      "note": "Upstream folder name is Chinese; English label for the outfit pills (D23, owner decision 2026-12-18). Translated by meaning; replace with the official English name if one is published."
+    },
+    "nte/chars/Elyms/Elyms_商城皮": {
+      "skinName": "Shop Outfit",
+      "note": "Upstream folder name is Chinese; English label for the outfit pills (D23, owner decision 2026-12-18). Translated by meaning; replace with the official English name if one is published."
+    },
+    "nte/chars/Elyms/Elyms_家居皮": {
+      "skinName": "Homewear",
+      "note": "Upstream folder name is Chinese; English label for the outfit pills (D23, owner decision 2026-12-18). Translated by meaning; replace with the official English name if one is published."
+    },
+    "nte/chars/Elyms/Elyms_累抽皮": {
+      "skinName": "Gacha Reward",
+      "note": "Upstream folder name is Chinese; English label for the outfit pills (D23, owner decision 2026-12-18). Translated by meaning; replace with the official English name if one is published."
     }
   },
   "characters": {},

@@ -3,7 +3,7 @@ import { filesFromDataTransfer, filesFromList, isZip, modelFolder } from "../loa
 import { loadLocalModelContainer } from "../loaders/modelLoader";
 import { ViewerMaterialBuilder } from "../loaders/viewerMaterialBuilder";
 import { createCharacterMaterialCallback } from "../rendering/materials";
-import type { LoadingScreen } from "../scene/loadingScreen";
+import type { LoadingStatus } from "./loadingStatus";
 import type { ViewerScene } from "../scene/viewerScene";
 import type { Character } from "../shared/types";
 import type { CharacterLoader } from "./characterLoader";
@@ -35,7 +35,7 @@ export class LocalModels {
 
     public constructor(
         private readonly _viewer: ViewerScene,
-        private readonly _loading: LoadingScreen,
+        private readonly _loading: LoadingStatus,
         private readonly _look: Look,
         private readonly _store: Store<AppState>,
         private readonly _toaster: Toaster,
@@ -88,6 +88,7 @@ export class LocalModels {
                 if (size > MOBILE_WARN_BYTES && !window.confirm(`${zip.name} is ${mb(size)} when unpacked. Large models can crash the browser on phones and tablets. Open it anyway?`)) return null;
             }
             this._loading.displayLoadingUI();
+            this._loading.setSubject(zip.name, "");
             this._loading.setProgress("Unpacking zip…", 5);
             try {
                 return await filesFromZip(zip.name, data);
@@ -125,6 +126,7 @@ export class LocalModels {
 
         this._store.set({ isLoading: true, panelOpen: false });
         this._loading.displayLoadingUI();
+        this._loading.setSubject(character.base.name, "");
         this._loading.setAccentColor("Universal");
         this._loading.setProgress("Loading local model…", 0);
         this._look.holdQuality();

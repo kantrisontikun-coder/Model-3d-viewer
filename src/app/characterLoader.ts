@@ -6,7 +6,7 @@ import { loadModelContainer } from "../loaders/modelLoader";
 import type { Overrides } from "../loaders/overrides";
 import { ViewerMaterialBuilder } from "../loaders/viewerMaterialBuilder";
 import { createCharacterMaterialCallback, stageMaterialCallback } from "../rendering/materials";
-import type { LoadingScreen } from "../scene/loadingScreen";
+import type { LoadingStatus } from "./loadingStatus";
 import type { ViewerScene } from "../scene/viewerScene";
 import type { Character } from "../shared/types";
 import { upstreamRes, upstreamUrl } from "../shared/upstream";
@@ -28,7 +28,7 @@ export class CharacterLoader {
 
     public constructor(
         private readonly _viewer: ViewerScene,
-        private readonly _loading: LoadingScreen,
+        private readonly _loading: LoadingStatus,
         private readonly _look: Look,
         private readonly _store: Store<AppState>,
         private readonly _toaster: Toaster,
@@ -55,6 +55,7 @@ export class CharacterLoader {
 
         this._store.set({ isLoading: true, tab: gameOf(character) });
         this._loading.displayLoadingUI();
+        this._loading.setSubject(character.base.name, character.base.image ? upstreamUrl(character.base.image) : "");
         this._loading.setAccentColor(element);
         this._look.holdQuality();
 

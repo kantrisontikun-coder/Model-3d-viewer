@@ -3,7 +3,6 @@ import type { Catalog } from "../loaders/catalog";
 import { fetchOverrides } from "../loaders/overrides";
 import type { Overrides } from "../loaders/overrides";
 import { fetchUpstreamLists } from "../loaders/upstreamLists";
-import type { LoadingScreen } from "../scene/loadingScreen";
 import type { ViewerScene } from "../scene/viewerScene";
 import type { SheetMode } from "../shared/sheetModes";
 import type { RenderSettings } from "../shared/renderSettings";
@@ -12,9 +11,10 @@ import type { Backdrop, CameraView, Character, GameId } from "../shared/types";
 import { GAME_IDS } from "../shared/types";
 import type { AppActions } from "./actions";
 import { CharacterLoader } from "./characterLoader";
-import { matchesRarity, toggleFilterIn, visibleCharacters } from "./panelList";
+import { catalogList, matchesRarity, toggleFilterIn } from "./panelList";
 import { parseHash } from "./router";
 import { CharacterSearch } from "./search";
+import { LoadingStatus } from "./loadingStatus";
 import { LocalModels } from "./localModels";
 import { Look } from "./look";
 import { PoseMode } from "./poseMode";
@@ -40,13 +40,18 @@ export class AppController implements AppActions {
     private readonly _sheets: ReferenceSheets;
     private readonly _local: LocalModels;
 
-    public constructor(private readonly _viewer: ViewerScene, private readonly _loading: LoadingScreen, isMobile: boolean) {
+    /** Engine loading screen + overlay state (SPEC §12.5); main.ts gives it to Babylon. */
+    public readonly loading: LoadingStatus;
+    private readonly _loading: LoadingStatus;
+
+    public constructor(private readonly _viewer: ViewerScene, isMobile: boolean) {
+        this.loading = this._loading = new LoadingStatus(this.store);
         this._look = new Look(_viewer, this.store, isMobile);
         this._pose = new PoseMode(_viewer, this.store, isMobile);
-        this._loader = new CharacterLoader(_viewer, _loading, this._look, this.store, this._toaster,
+        this._loader = new CharacterLoader(_viewer, this._loading, this._look, this.store, this._toaster,
             () => this._overrides, () => this._pose.attach(_viewer.model));
         this._sheets = new ReferenceSheets(_viewer, this.store, this._toaster, isMobile);
-        this._local = new LocalModels(_viewer, _loading, this._look, this.store, this._toaster, this._loader, isMobile,
+        this._local = new LocalModels(_viewer, this._loading, this._look, this.store, this._toaster, this._loader, isMobile,
             () => this._pose.attach(_viewer.model));
         _viewer.onDoubleTap(() => {
             if (!this._pose.tappedHandleRecently()) _viewer.resetCamera();
@@ -63,6 +68,7 @@ export class AppController implements AppActions {
 
     public async start(): Promise<void> {
         this._loading.displayLoadingUI();
+        this._loading.setSubject("Model 3D Viewer", "");
         this._loading.setProgress("Loading character lists…", 10);
         const [lists, overrides] = await Promise.all([
             fetchUpstreamLists(),
@@ -254,14 +260,7 @@ export class AppController implements AppActions {
     public visibleCharacters(): Character[] {
         const s = this.store.get();
         if (s.search.trim() && this._search) return this._search.search(s.search).filter(c => matchesRarity(c, s.rarity));
-        // Extras (Paimon, Pom-Pom…) close their game's list, as upstream; hidden while a rarity filter is on.
-        if (s.tab === "All") {
-            const all = GAME_IDS.flatMap(g => s.byGame[g]);
-            const extras = s.rarity ? [] : GAME_IDS.flatMap(g => s.extraByTab[g] ?? []);
-            return [...visibleCharacters(all, [], s.sortKey, s.sortAscending, s.rarity), ...extras];
-        }
-        const extra = s.rarity || s.filters[s.tab].length ? undefined : s.extraByTab[s.tab];
-        return [...visibleCharacters(s.byGame[s.tab], s.filters[s.tab], s.sortKey, s.sortAscending, s.rarity), ...(extra ? [extra] : [])];
+        return catalogList(s);
     }
 
     public selectCharacter(c: Character): void {

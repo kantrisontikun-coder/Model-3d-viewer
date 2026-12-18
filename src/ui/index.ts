@@ -4,6 +4,7 @@ import { mountCatalog } from "./catalog/catalogPanel";
 import { mountTopHud } from "./hud/topHud";
 import { mountInspector } from "./inspector/inspector";
 import { mountDialogs } from "./overlay/dialogs";
+import { mountLoadingOverlay } from "./overlay/loadingOverlay";
 import { mountLocalDialogs } from "./overlay/localDialogs";
 import { mountSheetDialogs } from "./overlay/sheetDialogs";
 import { mountToasts } from "./overlay/toasts";
@@ -22,4 +23,5 @@ export function mountUi(root: HTMLElement, app: AppActions): void {
     mountSheetDialogs(root, app);
     mountLocalDialogs(root, app);
     mountDialogs(root, app);
+    mountLoadingOverlay(root, app);
 }

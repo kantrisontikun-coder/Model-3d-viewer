@@ -190,7 +190,7 @@ When a model is loaded, the effective settings are: `classic` → per-model `ren
 
 ## 4. UI (original layout, English)
 
-> **Phase 5 replaces this layout** with the “Dark Glass Studio” UI in §12 (owner decision D17). Until Phase 5 is merged, §4 describes the live site; after it, §12 is the layout and §4 keeps only what §12 does not change (routing, outfit labels, outfit pictures, camera gestures).
+> **Phase 5 replaced the layout** with the “Dark Glass Studio” UI in §12 (owner decision D17). §4.1, §4.2 and §4.6 below describe the Phase 2–4 layout and are kept for history; what still holds from §4: outfit labels and pictures (§4.3), camera gestures (§4.4, the hint text is now a one-time toast), routing (§4.5).
 
 ### 4.1 Layout — as upstream
 
@@ -228,7 +228,7 @@ Small, low-contrast text in a bottom corner: “Based on Phoshco/model-viewer ·
 
 ## 5. Light panel (💡)
 
-Bottom sheet on phones, side panel on desktop; applies changes live.
+Since Phase 5 this is the **Light** tab of the inspector (§12.3). Bottom sheet on phones, side panel on desktop; applies changes live.
 
 - **Simple (default view):** three sliders — **Brightness** (exposure, 0.5–1.5), **Depth** (blends from `classic` towards `depth-strong`: lowers hemispheric light / darkens ground colour, 0–1), **Outline** (width 0–3, 0 = off).
 - **Advanced (collapsed):** light preset, hemispheric intensity + ground colour, directional intensity, contrast, tone mapping, chromatic aberration, `diffuseScale`, `ambientScale`, `sphereAddStrength`, `specularScale`, toon on/off, alpha mode, **High quality** switch.
@@ -247,7 +247,7 @@ Bottom sheet on phones, side panel on desktop; applies changes live.
 
 ## 7. Reference sheet (🖼)
 
-Opening 🖼 shows a small chooser:
+Since Phase 5 the layouts are listed in the inspector's **Reference sheet** tab (§12.3); progress and the preview open as a dialog. With the **Cutout** background the sheet has no page or panel fills and the PNG is transparent around the model (D24). Layouts:
 
 | Mode | Content |
 |---|---|
@@ -263,9 +263,11 @@ Opening 🖼 shows a small chooser:
 - Implementation notes (Phase 4): only the model's own meshes are captured, with a temporary camera (the live camera never moves); stage sphere, ground, particles and the background image are left out, and tiles use the panel colour of the current theme. Light theme = upstream's sheet colours; dark theme is new. After capturing, a preview dialog offers **Share / Save to Photos** (Web Share with a file, from a tap — browsers block sharing that isn't started by the user) and **Download PNG**.
 - Snapshots (sheet and outfit pictures) run one at a time through `ViewerScene.withPlainCapture`.
 - Not ported: upstream's QR code in the header (needs the `qrcode` package, not in §1); the model link is printed in the footer instead. Ask the owner before adding it.
-- Code: `src/features/referenceSheet/` (views, capture, draw, compose), `src/app/referenceSheets.ts`, `src/ui/sheetDialogs.ts`.
+- Code: `src/features/referenceSheet/` (views, capture, draw, compose), `src/app/referenceSheets.ts`, `src/ui/inspector/sheetTab.ts`, `src/ui/overlay/sheetDialogs.ts`.
 
 ## 8. Open local model (📂)
+
+Since Phase 5: the **Open model** button in the HUD and the inspector's **Open model** tab (§12.3); page-wide drop and the several-models chooser are unchanged.
 
 Everything stays on the device; nothing is uploaded.
 
@@ -278,7 +280,7 @@ Everything stays on the device; nothing is uploaded.
 - Zip is unpacked in memory with `fflate`; files are passed to babylon-mmd as reference files (paths preserved). If several `.pmx` files are inside, the user picks one.
 - Local models get the same features (lighting panel, pose, reference sheet, texture diagnostics). They are listed as “Local model” and disappear on reload; object URLs are revoked on dispose.
 - Large-file guard: warn above ~300 MB uncompressed on mobile.
-- Implementation notes (Phase 4): files are handed to babylon-mmd with `webkitRelativePath` set to their path in the zip/folder (texture lookup is case-insensitive there). Zip file names that are not flagged UTF-8 (zips made on Japanese/Chinese/Korean Windows) are decoded as UTF-8, Shift_JIS, GBK, Big5 or EUC-KR — whichever makes the most PMX/PMD texture paths resolvable. `__MACOSX/`, `._*`, `.DS_Store`, `Thumbs.db` are ignored. On touch devices the picker has no type filter (iOS greys out unknown types such as `.bpmx`); the folder picker and page-wide drop are offered on desktop (fine pointer). A local model shows a “Local model” badge, clears the page link, and keeps the current stage. Code: `src/loaders/localFiles.ts`, `loadLocalModelContainer` in `src/loaders/modelLoader.ts`, `src/app/localModels.ts`, `src/ui/openDialogs.ts`.
+- Implementation notes (Phase 4): files are handed to babylon-mmd with `webkitRelativePath` set to their path in the zip/folder (texture lookup is case-insensitive there). Zip file names that are not flagged UTF-8 (zips made on Japanese/Chinese/Korean Windows) are decoded as UTF-8, Shift_JIS, GBK, Big5 or EUC-KR — whichever makes the most PMX/PMD texture paths resolvable. `__MACOSX/`, `._*`, `.DS_Store`, `Thumbs.db` are ignored. On touch devices the picker has no type filter (iOS greys out unknown types such as `.bpmx`); the folder picker and page-wide drop are offered on desktop (fine pointer). A local model shows a “Local model” badge, clears the page link, and keeps the current stage. Code: `src/loaders/localFiles.ts`, `loadLocalModelContainer` in `src/loaders/modelLoader.ts`, `src/app/localModels.ts`, `src/ui/inspector/localTab.ts`, `src/ui/overlay/localDialogs.ts`.
 
 ## 9. Deployment & quality gates
 
@@ -341,16 +343,18 @@ Everything stays on the device; nothing is uploaded.
 
 Audience: artists, cosplayers and 3D hobbyists using the viewer as a reference. English UI.
 
+**Status.** Built in Phase 5 steps 1–4 (2026-12-18), on branch `claude/laughing-sagan-942y3q` until the owner approves the merge.
+
 **Look.** Glass panels `rgba(15,17,23,.72)` + `backdrop-filter: blur(16px)` + 1 px `rgba(255,255,255,.08)` border; indigo/cyan accent; Inter; Lucide icons (stroke 1.75). Tokens live in `src/ui/theme.css`. Panels stay dark on every background. Motion only answers an action (panels slide, pills highlight) and is turned off for `prefers-reduced-motion`.
 
 **1. Top HUD.** Left: catalog button · character name + game badge · texture warning chip · outfit pills (round outfit picture + label, scrollable, only when there are several outfits; `Local model` badge for local files). Right: **Open model** button (Local) · **Info** popover (gestures how-to + required credits, D21).
 
 **2. Catalog.** Desktop: 400 px drawer from the left, the 3D view stays visible. Phone: bottom sheet ≈ ¾ height, swipe down or ✕ to close. Pill bar `All` + games with entries, opens on the current character's game. Row: search · sort (Newest / Name, order toggle) · rarity quick filter (`5★ · 4★ · NPC` or `S · A · NPC`; on `All`: `5★/S · 4★/A · NPC`) · **Filters** toggle (element/weapon icons from upstream; game tabs only). Card: portrait, bottom gradient, name, 3 px rarity bar (5★/S gold, 4★/A purple, NPC red, none grey), outfit marker. Footer: credits.
 
-**3. Inspector.** Slim icon rail on the right edge, collapsed by default. A rail icon opens a 300 px glass panel (phone: bottom sheet ≈ ½ height). Tabs: **Pose** (pose mode on/off, reset pose; disabled without skeleton) · **Light** (§5 controls) · **Background** (Hoyo light / Hoyo dark, stage on/off, Studio Dark / Studio Light / Cutout) · **Reference sheet** (§7 modes; transparent when Cutout is on) · **Local** (§8). A hidden slot is reserved for a future **Parts** tab.
+**3. Inspector.** Slim icon rail on the right edge, collapsed by default. A rail icon opens a 300 px glass panel (phone: bottom sheet up to 60 % height, the tab icons repeat in its header, swipe down closes). Tabs: **Pose** (pose mode switch, reset pose; disabled without skeleton) · **Light** (§5 controls) · **Background** — one choice of Stage (element sphere + particles, the upstream default), Hoyo dark, Hoyo light, Studio dark, Studio light, Cutout (checkerboard on screen); stored on the device (`mv.backdrop.v1`) and kept across characters (upstream turned the stage back on for every character) · **Reference sheet** (§7 modes; transparent when Cutout is on) · **Open model** (§8). A future **Parts** tab is one more entry in `ui/inspector/inspector.ts` `TABS`. Scene side: `scene/backdrop.ts`.
 
 **4. Camera pill.** Bottom centre: `Front · Side · Back · Ortho`. Front/Side/Back turn the camera to that side at the current zoom; Ortho toggles an orthographic (no perspective) view. Hidden while a phone sheet is open. The permanent hint text is removed; a one-time toast says “Double click or double tap to reset the camera.” on the first visit (stored on the device).
 
-**5. Loading overlay.** Blurred dark glass over the scene; the character's portrait in a circle with an element-coloured progress ring; progress bar, percentage and status text. The random upstream GIFs are dropped.
+**5. Loading overlay.** Blurred dark glass over the scene; the character's portrait in a circle with an element-coloured progress ring; progress bar, percentage and status text. The random upstream GIFs are dropped. `app/loadingStatus.ts` keeps the state in the store and is also given to Babylon as the engine's loading screen, so Babylon never draws its own; `ui/overlay/loadingOverlay.ts` draws it.
 
-**Code layout.** `src/ui/kit/` (DOM helper, icon helper, glass building blocks), `src/ui/hud/`, `src/ui/catalog/`, `src/ui/inspector/`, `src/ui/camera/`, `src/ui/overlay/` (loading, toasts, dialogs). The UI reads the store and calls `AppActions` only; camera views and ortho are new `ViewerScene` methods reached through `AppActions`. The loading screen moves from `scene/` to `ui/overlay/`, driven by store state.
+**Code layout.** `src/ui/kit/` (DOM helper, icon helper, glass building blocks), `src/ui/hud/`, `src/ui/catalog/`, `src/ui/inspector/`, `src/ui/camera/`, `src/ui/overlay/` (loading, toasts, dialogs). The UI reads the store and calls `AppActions` only; camera views and ortho are new `ViewerScene` methods reached through `AppActions`. The loading screen moved from `scene/` to `app/loadingStatus.ts` + `ui/overlay/loadingOverlay.ts`.

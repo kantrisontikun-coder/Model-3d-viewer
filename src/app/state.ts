@@ -78,6 +78,8 @@ export interface AppState {
     localChoice: { label: string; paths: string[] } | null;
     /** Camera pill: orthographic view on (SPEC §12.4). */
     ortho: boolean;
+    /** Loading overlay (SPEC §12.5): who is loading, progress 0–100, status text, ring colour. */
+    loading: { visible: boolean; name: string; portrait: string; label: string; percent: number; accent: string };
 }
 
 const emptyGames = <T>(make: () => T): Record<GameId, T> => ({
@@ -116,6 +118,7 @@ export function createInitialState(): AppState {
         canPose: false,
         sheet: { busy: false, done: 0, total: 0, result: null },
         localChoice: null,
-        ortho: false
+        ortho: false,
+        loading: { visible: false, name: "", portrait: "", label: "", percent: 0, accent: "#8f96ff" }
     };
 }

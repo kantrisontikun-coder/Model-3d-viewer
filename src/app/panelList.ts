@@ -1,5 +1,6 @@
 import type { Character, GameId } from "../shared/types";
-import type { FilterEntry, RarityFilter, SortKey } from "./state";
+import { GAME_IDS } from "../shared/types";
+import type { AppState, FilterEntry, RarityFilter, SortKey } from "./state";
 
 /**
  * Filtering + sorting exactly like upstream (sceneBuilder.utils.ts:32-61):
@@ -14,6 +15,20 @@ export function visibleCharacters(list: readonly Character[], filters: readonly 
         const sb = b.base.name;
         return ascending ? sb.localeCompare(sa) : sa.localeCompare(sb);
     });
+}
+
+/**
+ * Catalog grid for the current tab (no search): filtered and sorted characters, then the extras
+ * (Paimon, Pom-Pom…) that close their game's list as upstream; extras are hidden while filtering.
+ */
+export function catalogList(s: AppState): Character[] {
+    if (s.tab === "All") {
+        const all = GAME_IDS.flatMap(g => s.byGame[g]);
+        const extras = s.rarity ? [] : GAME_IDS.flatMap(g => s.extraByTab[g] ?? []);
+        return [...visibleCharacters(all, [], s.sortKey, s.sortAscending, s.rarity), ...extras];
+    }
+    const extra = s.rarity || s.filters[s.tab].length ? undefined : s.extraByTab[s.tab];
+    return [...visibleCharacters(s.byGame[s.tab], s.filters[s.tab], s.sortKey, s.sortAscending, s.rarity), ...(extra ? [extra] : [])];
 }
 
 /** Quick rarity filter (D22): exact match on the upstream rarity number. */

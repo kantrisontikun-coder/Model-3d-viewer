@@ -3,7 +3,6 @@ import "./scene/sideEffects";
 
 import { AppController } from "./app/controller";
 import { createEngine, isMobileDevice } from "./scene/engine";
-import { LoadingScreen } from "./scene/loadingScreen";
 import { ViewerScene } from "./scene/viewerScene";
 import { mountUi } from "./ui";
 
@@ -23,11 +22,10 @@ function boot(): void {
 
     const isMobile = isMobileDevice();
     const engine = createEngine(canvas);
-    const loading = new LoadingScreen();
-    engine.loadingScreen = loading;
-
     const viewer = new ViewerScene(engine, canvas, isMobile);
-    const app = new AppController(viewer, loading, isMobile);
+    const app = new AppController(viewer, isMobile);
+    // Babylon calls these while loading files; the UI draws the overlay from the store (SPEC §12.5).
+    engine.loadingScreen = app.loading;
     mountUi(appRoot, app);
     // Plain status flags for automated screenshots/tests (scripts/screenshot.mjs).
     app.store.subscribe(s => {

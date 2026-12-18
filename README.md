@@ -4,21 +4,21 @@ A clean, modular web viewer for MMD models (`.pmx` / `.pmd` / `.bpmx`) that work
 tablets and desktop, built on [Babylon.js](https://www.babylonjs.com/) and
 [babylon-mmd](https://github.com/noname0310/babylon-mmd).
 
-> **Status: Phase 4 — pose mode, reference sheets and local models.** Live: https://kantrisontikun-coder.github.io/Model-3d-viewer/ · See [`PLAN.md`](PLAN.md).
+> **Status: Phase 5 — “Dark Glass Studio” interface (on a branch, waiting for the owner's review).** Live: https://kantrisontikun-coder.github.io/Model-3d-viewer/ · See [`PLAN.md`](PLAN.md).
 
 เว็บดูโมเดล MMD แบบ 3 มิติ ที่เขียนใหม่ให้เป็นโมดูล แก้ปัญหาการเรนเดอร์ (แสงล้น / โมเดลขาวล้วน)
-ใช้ได้ทั้งมือถือ แท็บเล็ต และคอมพิวเตอร์ หน้าตาเหมือนเว็บต้นฉบับ รายชื่อตัวละครอัปเดตตามต้นฉบับอัตโนมัติ และซ่อมตัวที่พังผ่าน `public/overrides.json`
+ใช้ได้ทั้งมือถือ แท็บเล็ต และคอมพิวเตอร์ ภาพ 3D เหมือนเว็บต้นฉบับ (หน้าตาเมนูเป็นแบบกระจกมืดของเราเอง) รายชื่อตัวละครอัปเดตตามต้นฉบับอัตโนมัติ และซ่อมตัวที่พังผ่าน `public/overrides.json`
 
 ## Features
 
-- Same look and layout as the original site (background, element stage, classic lighting, character panel with game tabs, filters and search)
+- “Dark Glass Studio” interface: floating glass panels around a full-screen 3D view; the 3D look of the original site stays (background, element stage, classic lighting)
 - Character lists, models and art are read live from the original host, so new characters appear automatically
-- Per-character fixes in `public/overrides.json` (e.g. Lucielle's missing textures, Mint's brightness)
+- Per-character fixes in `public/overrides.json` (e.g. Lucielle's missing textures, Mint's brightness, English outfit names)
 - Visible English warning when textures are missing (no more silent “all-white” models)
-- Pick any outfit directly from a strip under the character name, with a small picture of each outfit
-- 💡 Light panel: Brightness / Depth / Outline + Advanced options (saved on your device only)
-- 🕴 Pose mode and 🖼 reference sheets (Design Sheet, 4 / 8 / 16 views) as one PNG
-- 📂 Open your own model from your device: `.zip` or `.bpmx` on any device, folders on desktop
+- Character catalog with All + one pill per game, search, sort, rarity filter (incl. NPC) and element/weapon filters
+- Outfit pills next to the name, with a small picture of each outfit
+- Camera pill: Front, Side, Back and an orthographic (no perspective) view for proportion-true references
+- Tools on the right: Pose, Light, Background (stage, Hoyo images, studio dark/light, transparent Cutout), Reference sheet (Design Sheet, 4 / 8 / 16 views; transparent PNG with Cutout), Open model (`.zip` / `.bpmx`, folders on desktop)
 - Automatic quality on slower phones, “High quality” switch
 
 Not in version 1: dance motions, music, physics, second character.
@@ -27,25 +27,28 @@ Not in version 1: dance motions, music, physics, second character.
 
 | To… | Do this |
 |---|---|
-| Pick a character | ☰ (top left) → game tab → tap a portrait. Use the filters or type in **Find…** |
-| Change outfit | Tap an outfit under the name. The picture appears after you have opened that outfit once |
-| Move the camera | Drag to turn, pinch or scroll to zoom, two fingers (right mouse button) to pan. **Double tap / double click** to go back to the front view |
+| Pick a character | Grid button (top left) → game pill or **All** → tap a portrait. Search, sort, rarity and **Filters** are above the grid. On phones the list slides up from the bottom; swipe it down to close |
+| Change outfit | Tap an outfit pill next to the name. The picture appears after you have opened that outfit once |
+| Move the camera | Drag to turn, pinch or scroll to zoom, two fingers (right mouse button) to pan. **Double tap / double click** to go back to the front view. The **Info** button (top right) shows this too |
+| Look from a fixed side | Bottom pill: **Front**, **Side**, **Back**. **Ortho** removes perspective so proportions stay true |
 | Share a character | Copy the address: `…/#/hutao` or `…/#/mint/swimsuit` |
-| Adjust the light | 💡 → Brightness, Depth, Outline. **Advanced** has everything else, including **High quality**. **Reset** goes back to normal. Your settings stay on this device only — a yellow dot on 💡 means they are on |
-| Pose | 🕴 → tap a blue dot on a joint → drag a coloured ring. Tap empty space to deselect. ✕ next to 🕴 resets the pose |
-| Make a reference sheet | 🖼 → choose Design Sheet or 4 / 8 / 16 views → wait → **Share / Save to Photos** (phones) or **Download PNG**. Uses the current pose |
-| Open your own model | 📂 → **Open .zip or .bpmx** (a zip of the model folder: `.pmx`/`.pmd` + textures). On a computer you can also open a folder or drop files onto the page. Nothing is uploaded |
-| Missing textures | An orange “⚠ N textures missing” chip appears next to the name; tap it to see which files |
+| Adjust the light | Sun icon on the right → Brightness, Depth, Outline. **Advanced** has everything else, including **High quality**. **Reset** goes back to normal. Your settings stay on this device only — a yellow dot on the icon means they are on |
+| Change the background | Picture icon on the right → Stage, Hoyo dark/light, Studio dark/light or **Cutout** (transparent). Your choice is kept when you change character |
+| Pose | Figure icon on the right → turn on **Pose mode** → tap a blue dot on a joint → drag a coloured ring. **Reset pose** goes back to the standing pose |
+| Make a reference sheet | Frame icon on the right → Design Sheet or 4 / 8 / 16 views → wait → **Share or save to Photos** (phones) or **Download PNG**. Uses the current pose; with **Cutout** the PNG is transparent |
+| Open your own model | **Open model** (top right) → **Open .zip or .bpmx** (a zip of the model folder: `.pmx`/`.pmd` + textures). On a computer you can also open a folder or drop files onto the page. Nothing is uploaded |
+| Missing textures | An amber “N missing” chip appears next to the name; tap it to see which files |
 
 ### คู่มือภาษาไทยแบบย่อ
 
-- **เลือกตัวละคร:** กด ☰ มุมซ้ายบน → เลือกแท็บเกม → แตะรูปตัวละคร (ค้นหาได้ในช่อง Find…)
-- **เปลี่ยนชุด:** แตะปุ่มชุดใต้ชื่อ (รูปชุดจะขึ้นหลังจากเคยเปิดชุดนั้นครั้งแรก)
-- **กล้อง:** ลากเพื่อหมุน, จีบนิ้ว/เลื่อนลูกกลิ้งเพื่อซูม, **แตะสองครั้ง** เพื่อกลับมุมหน้าตรง
-- **แสง 💡:** ปรับ Brightness / Depth / Outline, ในหัวข้อ Advanced มีตัวเลือกเพิ่มและสวิตช์ High quality, กด Reset เพื่อกลับค่าเดิม (ค่าที่ปรับเก็บเฉพาะเครื่องนี้)
-- **จัดท่า 🕴:** กด 🕴 → แตะจุดสีฟ้าที่ข้อต่อ → ลากวงแหวนสี เพื่อหมุน, ปุ่ม ✕ ข้าง 🕴 คืนท่าเดิม
-- **ภาพ reference sheet 🖼:** เลือกแบบ Design Sheet หรือ 4/8/16 มุม → รอสักครู่ → กด Share / Save to Photos (มือถือ) หรือ Download PNG
-- **เปิดโมเดลของตัวเอง 📂:** เลือกไฟล์ .zip (โฟลเดอร์โมเดลที่มี .pmx + รูปพื้นผิว) หรือ .bpmx, บนคอมลากไฟล์/โฟลเดอร์มาวางบนหน้าเว็บได้เลย ไฟล์ไม่ถูกอัปโหลดไปไหน
+- **เลือกตัวละคร:** กดปุ่มตาราง (มุมซ้ายบน) → เลือกเกมหรือ All → แตะรูปตัวละคร (มีช่องค้นหา, เรียงลำดับ, กรองระดับดาว/NPC และปุ่ม Filters) บนมือถือรายชื่อจะเลื่อนขึ้นจากด้านล่าง ปัดลงเพื่อปิด
+- **เปลี่ยนชุด:** แตะปุ่มชุดข้างชื่อ (รูปชุดจะขึ้นหลังจากเคยเปิดชุดนั้นครั้งแรก)
+- **กล้อง:** ลากเพื่อหมุน, จีบนิ้ว/เลื่อนลูกกลิ้งเพื่อซูม, **แตะสองครั้ง** เพื่อกลับมุมหน้าตรง ปุ่มด้านล่าง Front / Side / Back หมุนไปมุมนั้น, Ortho ดูแบบไม่มีระยะลึก (สัดส่วนตรง)
+- **แสง (ไอคอนพระอาทิตย์ด้านขวา):** ปรับ Brightness / Depth / Outline, ในหัวข้อ Advanced มีตัวเลือกเพิ่มและสวิตช์ High quality, กด Reset เพื่อกลับค่าเดิม (ค่าที่ปรับเก็บเฉพาะเครื่องนี้)
+- **พื้นหลัง (ไอคอนรูปภาพด้านขวา):** Stage, Hoyo มืด/สว่าง, Studio มืด/สว่าง หรือ Cutout (พื้นใส) เลือกแล้วจำไว้แม้เปลี่ยนตัวละคร
+- **จัดท่า (ไอคอนรูปคนด้านขวา):** เปิด Pose mode → แตะจุดสีฟ้าที่ข้อต่อ → ลากวงแหวนสีเพื่อหมุน, ปุ่ม Reset pose คืนท่าเดิม
+- **ภาพ reference sheet (ไอคอนกรอบด้านขวา):** เลือก Design Sheet หรือ 4/8/16 มุม → รอสักครู่ → กด Share / Download PNG ถ้าเปิด Cutout ไว้ ภาพจะเป็นพื้นใส
+- **เปิดโมเดลของตัวเอง:** กด Open model (มุมขวาบน) → เลือกไฟล์ .zip (โฟลเดอร์โมเดลที่มี .pmx + รูปพื้นผิว) หรือ .bpmx, บนคอมลากไฟล์/โฟลเดอร์มาวางบนหน้าเว็บได้เลย ไฟล์ไม่ถูกอัปโหลดไปไหน
 
 ## Documentation map
 
