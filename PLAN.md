@@ -88,9 +88,9 @@ Verification
 
 ## Phase 5 — UI redesign “Dark Glass Studio” (decisions agreed with owner, plan awaiting final OK)
 
-- [ ] Owner confirms the full plan (summary in `HANDOFF.md`)
-- [ ] Step 0: record decisions in `SPEC.md` (D17+), ADR for `lucide` + self-hosted Inter
-- [ ] Step 1: design tokens, font, icons, top HUD, camera pill
+- [x] Owner confirms the full plan (2026-12-18)
+- [x] Step 0: record decisions in `SPEC.md` (D17–D25, §12), ADR 0002 for `lucide` + self-hosted Inter
+- [~] Step 1: design tokens (`ui/theme.css`), Inter, Lucide, top HUD, camera pill (Front/Side/Back/Ortho), one-time camera hint, glass toasts; interim tool rail (step 3 turns it into tabs) — waiting for owner review
 - [ ] Step 2: character catalog drawer / bottom sheet
 - [ ] Step 3: inspector rail + tabs
 - [ ] Step 4: loading overlay, first-visit hint, polish; English names for 14 Chinese outfit folders (`overrides.json` `skinName`)

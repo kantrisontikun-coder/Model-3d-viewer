@@ -27,6 +27,19 @@ export function resolveSettings(modelOverride: Partial<RenderSettings> | undefin
     return { ...CLASSIC_SETTINGS, ...(modelOverride ?? {}), ...device };
 }
 
+const HINT_KEY = "mv.cameraHintSeen.v1";
+
+/** True only on the first visit on this device (one-time camera hint, SPEC §12.4). */
+export function takeFirstVisitHint(): boolean {
+    try {
+        if (localStorage.getItem(HINT_KEY) === "1") return false;
+        localStorage.setItem(HINT_KEY, "1");
+        return true;
+    } catch {
+        return false; // reason: storage disabled — better no hint than the hint on every visit
+    }
+}
+
 const HQ_KEY = "mv.highQuality.v1";
 
 /** "High quality" switch (SPEC §3.6), stored on this device only. */

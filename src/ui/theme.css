@@ -1,0 +1,69 @@
+/*
+ * Design tokens for the "Dark Glass Studio" UI (SPEC §12). Every colour, radius and the font
+ * used by the UI comes from here, so the look can be tuned in one place.
+ * Tailwind v4 turns each token into utilities: --color-ink → text-ink / bg-ink, --radius-panel → rounded-panel.
+ */
+@theme {
+    --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+    /* Glass surfaces: panels stay dark on every background (D20). */
+    --color-glass: rgb(15 17 23 / 0.72);
+    --color-glass-strong: rgb(15 17 23 / 0.9);
+    --color-line: rgb(255 255 255 / 0.08);
+    --color-line-strong: rgb(255 255 255 / 0.16);
+    --color-hover: rgb(255 255 255 / 0.07);
+
+    /* Text: primary, secondary, quiet. */
+    --color-ink: #eceef4;
+    --color-ink-2: #a5abba;
+    --color-ink-3: #707788;
+
+    /* Accent: indigo marks what is selected/on, cyan marks keyboard focus and live states. */
+    --color-accent: #8f96ff;
+    --color-accent-soft: rgb(143 150 255 / 0.16);
+    --color-signal: #63dcef;
+    --color-warn: #f2b84b;
+
+    /* Rarity bars (D22): 5★/S, 4★/A, NPC (upstream rarity 6), none (extras, local files). */
+    --color-rar-5: #e4b452;
+    --color-rar-4: #a77ee8;
+    --color-rar-npc: #e2646d;
+    --color-rar-none: #5b6170;
+
+    /* Radii follow hierarchy: floating controls are capsules, panels are soft rectangles. */
+    --radius-panel: 16px;
+    --radius-card: 10px;
+}
+
+@utility glass {
+    background: var(--color-glass);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid var(--color-line);
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.28);
+}
+
+/* Browsers without backdrop-filter get a more opaque panel so text stays readable. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass {
+        background: var(--color-glass-strong);
+    }
+}
+
+/* One focus style everywhere: a cyan ring that is visible on glass and on the light background. */
+@utility focus-ring {
+    &:focus-visible {
+        outline: 2px solid var(--color-signal);
+        outline-offset: 2px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}

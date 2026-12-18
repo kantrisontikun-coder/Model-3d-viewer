@@ -20,6 +20,7 @@ import type { MmdModel } from "babylon-mmd/esm/Runtime/mmdModel";
 import { MmdRuntime } from "babylon-mmd/esm/Runtime/mmdRuntime";
 
 import { upstreamRes } from "../shared/upstream";
+import { CameraViews } from "./cameraViews";
 import { createStageParticles } from "./particles";
 
 /** Default orbit camera pose (upstream sceneBuilder.ts:219-238). */
@@ -43,6 +44,8 @@ export class ViewerScene {
     public readonly camera: ArcRotateCamera;
     public readonly hemiLight: HemisphericLight;
     public readonly dirLight: DirectionalLight;
+    /** Camera pill: fixed sides + orthographic mode (SPEC §12.4). */
+    public readonly views: CameraViews;
     private readonly _shadow: ShadowGenerator;
     private readonly _root: TransformNode;
     private readonly _runtime: MmdRuntime;
@@ -77,6 +80,7 @@ export class ViewerScene {
         cam.lowerRadiusLimit = 1;
         if (_isMobile) cam.pinchDeltaPercentage = 0.002;
         scene.activeCamera = cam;
+        this.views = new CameraViews(scene, cam);
 
         // Lights (intensities are set by rendering/lighting.ts from the settings chain).
         const hemi = this.hemiLight = new HemisphericLight("HemisphericLight", new Vector3(0, 1, 0), scene);

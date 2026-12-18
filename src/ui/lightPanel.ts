@@ -3,7 +3,7 @@ import { depthToLight, lightToDepth } from "../app/lightSettings";
 import type { AppState } from "../app/state";
 import type { AlphaMode, LightPreset, RenderSettings, ToneMapping } from "../shared/renderSettings";
 import { resolveLightValues } from "../shared/renderSettings";
-import { h } from "./dom";
+import { h } from "./kit/dom";
 
 type Settings = AppState["light"]["effective"];
 
@@ -120,9 +120,9 @@ export function mountLightPanel(root: HTMLElement, app: AppActions): void {
     const custom = h("p", { class: "text-xs text-amber-300" }, "Your own settings are active on this device.");
 
     const panel = h("div", {
-        class: "pointer-events-auto fixed z-30 bg-[rgb(44,48,50)]/95 text-white shadow-2xl flex flex-col gap-3 p-4 overflow-y-auto "
-            + "inset-x-0 bottom-0 max-h-[55vh] rounded-t-2xl "
-            + "sm:inset-x-auto sm:bottom-auto sm:right-3 sm:top-14 sm:w-[340px] sm:max-h-[80vh] sm:rounded-2xl hidden",
+        class: "glass pointer-events-auto fixed z-30 text-ink flex flex-col gap-3 p-4 overflow-y-auto "
+            + "inset-x-0 bottom-0 max-h-[55vh] rounded-t-panel "
+            + "sm:inset-x-auto sm:bottom-auto sm:right-[76px] sm:top-1/2 sm:-translate-y-1/2 sm:w-[320px] sm:max-h-[80vh] sm:rounded-panel hidden",
         role: "dialog", "aria-label": "Light",
         style: "padding-bottom:calc(1rem + env(safe-area-inset-bottom));"
     },

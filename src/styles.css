@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter/wght.css";
+@import "./ui/theme.css";
 
 /* Upstream index.css */
 html,
@@ -10,7 +12,10 @@ body {
     padding: 0;
     box-sizing: border-box;
     background-color: black;
-    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01"; /* Inter: single-storey a, open digits */
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
 }
 

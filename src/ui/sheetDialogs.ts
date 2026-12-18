@@ -1,7 +1,7 @@
 import type { AppActions } from "../app/actions";
 import type { AppState } from "../app/state";
 import { SHEET_MODES } from "../shared/sheetModes";
-import { clear, h } from "./dom";
+import { clear, h } from "./kit/dom";
 
 const CARD = "bg-[rgb(44,48,50)] text-white rounded-2xl shadow-2xl w-full p-4 flex flex-col gap-3";
 const BTN = "px-4 py-2 rounded-xl text-sm font-semibold";

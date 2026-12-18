@@ -8,7 +8,7 @@ import type { ViewerScene } from "../scene/viewerScene";
 import type { SheetMode } from "../shared/sheetModes";
 import type { RenderSettings } from "../shared/renderSettings";
 import { toSlug } from "../shared/slug";
-import type { Character, GameId } from "../shared/types";
+import type { CameraView, Character, GameId } from "../shared/types";
 import { GAME_IDS } from "../shared/types";
 import type { AppActions } from "./actions";
 import { CharacterLoader } from "./characterLoader";
@@ -18,6 +18,7 @@ import { CharacterSearch } from "./search";
 import { LocalModels } from "./localModels";
 import { Look } from "./look";
 import { PoseMode } from "./poseMode";
+import { takeFirstVisitHint } from "./settings";
 import { ReferenceSheets } from "./referenceSheets";
 import type { AppState, FilterEntry } from "./state";
 import { Store } from "./store";
@@ -90,6 +91,7 @@ export class AppController implements AppActions {
         }
         this.store.set({ phase: "ready", byGame: this._catalog.byGame, extraByTab });
         this._openFromHash();
+        if (takeFirstVisitHint()) this._toaster.show("info", "Double click or double tap to reset the camera.");
     }
 
     private _openFromHash(): void {
@@ -167,6 +169,18 @@ export class AppController implements AppActions {
 
     public cancelLocalChoice(): void {
         this._local.cancelChoice();
+    }
+
+    // ── Camera pill (SPEC §12.4) ────────────────────────────────────────────
+
+    public setCameraView(view: CameraView): void {
+        this._viewer.views.turnTo(view);
+    }
+
+    public toggleOrtho(): void {
+        const on = !this.store.get().ortho;
+        this._viewer.views.setOrtho(on);
+        this.store.set({ ortho: on });
     }
 
     // ── Light panel (SPEC §5) ───────────────────────────────────────────────

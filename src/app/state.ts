@@ -64,6 +64,8 @@ export interface AppState {
     localChoice: { label: string; paths: string[] } | null;
     /** 📂 Open dialog visible. */
     openDialog: boolean;
+    /** Camera pill: orthographic view on (SPEC §12.4). */
+    ortho: boolean;
 }
 
 const emptyGames = <T>(make: () => T): Record<GameId, T> => ({
@@ -100,6 +102,7 @@ export function createInitialState(): AppState {
         canPose: false,
         sheet: { chooser: false, busy: false, done: 0, total: 0, result: null },
         localChoice: null,
-        openDialog: false
+        openDialog: false,
+        ortho: false
     };
 }

@@ -1,6 +1,6 @@
 import type { SheetMode } from "../shared/sheetModes";
 import type { RenderSettings } from "../shared/renderSettings";
-import type { Character, GameId } from "../shared/types";
+import type { CameraView, Character, GameId } from "../shared/types";
 import type { AppState, FilterEntry } from "./state";
 import type { Store } from "./store";
 
@@ -43,4 +43,7 @@ export interface AppActions {
     openLocalDrop(dt: DataTransfer): void;
     chooseLocalModel(path: string): void;
     cancelLocalChoice(): void;
+    /** Camera pill (SPEC §12.4): turn to a fixed side at the current zoom. */
+    setCameraView(view: CameraView): void;
+    toggleOrtho(): void;
 }

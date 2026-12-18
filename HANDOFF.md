@@ -5,9 +5,10 @@
 
 ## Current state
 
-- **Phase:** 4 ✅ closed. Bug fix after Phase 4 on branch `claude/laughing-sagan-942y3q` (not merged yet). **Phase 5 (UI redesign) planned, waiting for the owner's final OK on the plan below.**
+- **Phase:** 5 (UI redesign) in progress on `claude/laughing-sagan-942y3q`. Step 0 done; **step 1 built, waiting for owner review** (screenshots in `local-assets/review-step1/`). The IK fix is merged and live (`main` a7b8683).
 - **Environment:** the cloud environment "Model-3d-viewer" allows `phoshco.github.io` and `kantrisontikun-coder.github.io`. The GitHub API for Phoshco's own repos is *not* reachable from this session.
 - **Last update:** 2026-12-18 by Claude Code.
+- **Step 1 notes:** new UI files `ui/theme.css`, `ui/kit/{dom,icon,controls}.ts`, `ui/hud/{topHud,outfitPills,infoPopover}.ts`, `ui/inspector/rail.ts` (interim: icons open the old light panel / sheet chooser directly), `ui/camera/cameraPill.ts`; `scene/cameraViews.ts` (turn to side, ortho sized from the orbit radius). Removed `ui/toolbar.ts`, `ui/nameOverlay.ts`, `ui/corners.ts`. The old character panel, light panel, dialogs and loading screen are still the Phase 4 ones (steps 2–4). In Ortho mode the element stage sphere behind the model looks like a flat colour (expected; studio backgrounds come in step 3).
 - **Fix (2026-12-18):** local models from aplaybox (owner's 红蔷薇) showed the knees folded backwards through the dress; turning pose mode on fixed it (pose mode turns IK off). IK is now off as soon as a model is shown (`scene/viewerScene.ts`). Upstream characters unchanged (pixel diff ≤ 0.08 % in the character area). Owner should re-check with their local model on the preview/live site.
 - **Versions:** `@babylonjs/* 8.45.3` + `babylon-mmd 1.1.0` (exact, ADR 0001); `fflate 0.8.4`.
 - **Local test files (git-ignored, not present in a fresh cloud container):** `local-assets/test-models/`, `local-assets/test-zips/`, screenshots in `local-assets/screenshots/`.
@@ -27,13 +28,13 @@ Decisions D17–D25 and the target layout are in `SPEC.md §11–§12` (owner in
 
 ## Open questions for the owner
 
-1. Final OK on the Phase 5 plan above.
-2. Merge the IK fix to `main` after the owner re-checks their local model.
+1. Review of Phase 5 step 1.
+2. Re-check of the owner's aplaybox local models on the live site (IK fix).
 3. Optional: QR code on the reference sheet (needs `qrcode`).
 
 ## Next step (for the next agent / chat)
 
-1. Get the owner's OK on the Phase 5 plan (and the IK-fix merge), then start Phase 5 step 0.
+1. Owner reviews step 1 screenshots; then step 2 (catalog drawer / bottom sheet).
 
 ## Log
 
@@ -65,3 +66,4 @@ Decisions D17–D25 and the target layout are in `SPEC.md §11–§12` (owner in
 | 2026-12-17 | Claude Code | Phase 4 live: `main` = 18e5597, Pages deploy green. | Live headless check: Mint Swimsuit 0 missing; Pose / Reference sheet / Light / Open buttons enabled; pose mode turns on; 4-view sheet 4800×2714 created; open dialog shows; no page errors |
 | 2026-12-17 | Claude Code | Owner confirmed Phase 4 on real devices; Phase 4 closed. | Docs only |
 | 2026-12-18 | Claude Code | Owner interview for the UI redesign (Q1–Q30, recorded above). Fix: IK off as soon as a model is shown (`scene/viewerScene.ts`) — owner's aplaybox local model had knees folded backwards through the dress until pose mode was used. | typecheck+build ✓ lint ✓; before/after screenshots of Hu Tao, Lucielle, Mint Swimsuit, Acheron, Ellen, Jinhsi, Furina, Nahida: character-area diff ≤ 0.08 % (particles only), 0 missing textures; pose mode turns on, no page errors. Local model itself not available here (owner's file) |
+| 2026-12-18 | Claude Code | IK fix merged to `main` (a7b8683), Pages deploy green. Phase 5 step 0 (SPEC v2.2 D17–D25 + §12, ADR 0002, `lucide` 1.94.0 + `@fontsource-variable/inter` 5.3.2, lint rule for nested ui folders) and step 1 (tokens, top HUD, outfit capsule, Info popover, interim tool rail, camera pill + `scene/cameraViews.ts`, one-time hint, glass toasts). | Live bundle contains the fix; typecheck+build ✓ lint ✓; Playwright desktop 1440×900, iPhone 13, iPad Pro 11: Hu Tao/Mint/Furina render, Info popover, Side + Ortho, light panel (side panel / bottom sheet), catalog opens, pose on/reset, sheet chooser, open dialog, stage/theme toggles — no page errors |

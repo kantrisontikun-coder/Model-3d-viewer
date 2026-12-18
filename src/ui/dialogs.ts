@@ -1,6 +1,6 @@
 import type { AppActions } from "../app/actions";
 import type { AppState } from "../app/state";
-import { clear, h } from "./dom";
+import { clear, h } from "./kit/dom";
 
 /** Missing-texture report (SPEC §3.5) and the full-screen fatal error (SPEC §2.1). */
 export function mountDialogs(root: HTMLElement, app: AppActions): void {

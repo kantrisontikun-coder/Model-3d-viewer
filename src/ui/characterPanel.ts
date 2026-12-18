@@ -2,7 +2,7 @@ import type { AppActions } from "../app/actions";
 import type { AppState } from "../app/state";
 import type { Character, GameId } from "../shared/types";
 import { upstreamRes, upstreamUrl } from "../shared/upstream";
-import { clear, h } from "./dom";
+import { clear, h } from "./kit/dom";
 import type { FilterButtonDef } from "./filterDefs";
 import { FILTERS, MASCOT_TILES, TEXT_TABS } from "./filterDefs";
 
