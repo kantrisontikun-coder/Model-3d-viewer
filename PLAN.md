@@ -82,6 +82,19 @@ Verification
 - [x] Owner: real-device check of pose / reference sheet / local model — OK (2026-12-17)
 - [ ] Optional (owner decision): QR code in the reference sheet header (needs `qrcode` dependency)
 
+## Fixes after Phase 4
+
+- [x] Local models (aplaybox 红蔷薇) had knees folded backwards through the dress until pose mode was turned on → IK is now off from the moment a model is shown (upstream characters unchanged)
+
+## Phase 5 — UI redesign “Dark Glass Studio” (decisions agreed with owner, plan awaiting final OK)
+
+- [ ] Owner confirms the full plan (summary in `HANDOFF.md`)
+- [ ] Step 0: record decisions in `SPEC.md` (D17+), ADR for `lucide` + self-hosted Inter
+- [ ] Step 1: design tokens, font, icons, top HUD, camera pill
+- [ ] Step 2: character catalog drawer / bottom sheet
+- [ ] Step 3: inspector rail + tabs
+- [ ] Step 4: loading overlay, first-visit hint, polish; English names for 14 Chinese outfit folders (`overrides.json` `skinName`)
+
 ## Backlog (not scheduled — owner must re-enable)
 
 - [ ] Dance motions + music + playback bar (removed in v1, D1)

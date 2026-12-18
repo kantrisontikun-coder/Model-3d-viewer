@@ -175,6 +175,10 @@ export class ViewerScene {
         if (mesh.metadata.skeleton) {
             try {
                 mmdModel = this._runtime.createMmdModel(mesh);
+                // IK off from the start: v1 has no motions, so IK only re-solves the rest pose, and
+                // for some models it folds the knees backwards through the clothes (local model
+                // 红蔷薇 from aplaybox; pose mode, which already turned IK off, showed it correctly).
+                mmdModel.ikSolverStates.fill(0);
             } catch (err) {
                 console.error("Failed to create MMD model (continuing without runtime):", err);
             }

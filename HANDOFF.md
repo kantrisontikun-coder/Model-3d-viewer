@@ -5,31 +5,46 @@
 
 ## Current state
 
-- **Phase:** 4 ✅ closed (owner confirmed on real devices, 2026-12-17); live at https://kantrisontikun-coder.github.io/Model-3d-viewer/. All planned phases (1–4) are done.
+- **Phase:** 4 ✅ closed. Bug fix after Phase 4 on branch `claude/laughing-sagan-942y3q` (not merged yet). **Phase 5 (UI redesign) planned, waiting for the owner's final OK on the plan below.**
 - **Environment:** the cloud environment "Model-3d-viewer" allows `phoshco.github.io` and `kantrisontikun-coder.github.io`. The GitHub API for Phoshco's own repos is *not* reachable from this session.
-- **Last update:** 2026-12-17 by Claude Code.
-- **Done in Phase 4:**
-  - 🕴 **Pose mode** — port of upstream PoseController; touch-friendly picking; IK off while posing (knee/leg handles work); ✕ reset; disabled for models without a skeleton.
-  - 🖼 **Reference sheet** — upstream Design Sheet + 4/8/16 views, light/dark theme, plain background, current pose, preview with Share / Download PNG; canvas kept under Safari's size limit.
-  - 📂 **Local models** — `.zip` (fflate; Shift_JIS/GBK/Big5/EUC-KR file names detected), `.bpmx`, loose files, folder picker and drop (desktop); chooser for several models; 300 MB warning on mobile.
-  - Performance: pose / sheet / zip code load on first use (main JS 1.85 MB).
-  - README user guide (English + Thai).
+- **Last update:** 2026-12-18 by Claude Code.
+- **Fix (2026-12-18):** local models from aplaybox (owner's 红蔷薇) showed the knees folded backwards through the dress; turning pose mode on fixed it (pose mode turns IK off). IK is now off as soon as a model is shown (`scene/viewerScene.ts`). Upstream characters unchanged (pixel diff ≤ 0.08 % in the character area). Owner should re-check with their local model on the preview/live site.
 - **Versions:** `@babylonjs/* 8.45.3` + `babylon-mmd 1.1.0` (exact, ADR 0001); `fflate 0.8.4`.
-- **Verification:** see the log rows for Phase 4 (typecheck, lint, build, validate:overrides, Playwright checks on desktop + iPhone/iPad/Android emulation).
-- **Local test files (git-ignored):** `local-assets/test-models/` (Mint, Mint loungewear, Hu Tao from upstream), `local-assets/test-zips/` (mint.zip, hutao_gbk.zip, hutao_utf8.zip, two_models.zip, mint_case_junk.zip, no_model.zip, big_mobile.zip, Mint.bpmx), screenshots in `local-assets/screenshots/`.
+- **Local test files (git-ignored, not present in a fresh cloud container):** `local-assets/test-models/`, `local-assets/test-zips/`, screenshots in `local-assets/screenshots/`.
 - **Known notes:**
   - `overrides.json` keys are model directories; Furina's default and 荒 skin share one directory (different PMX) — open item in PLAN.
-  - Upstream's QR code on the reference sheet is not ported (needs the `qrcode` package, not in SPEC §1).
-  - Local models use the classic look (no override) and keep the current stage sphere.
+  - Upstream's QR code on the reference sheet is not ported (needs the `qrcode` package).
+  - Upstream rarity values: 4, 5 and **6 = NPC/boss** (81 entries across all games); extras and local models have none.
+  - 14 outfit folders upstream have Chinese names (gi Kokomi/Yae 脉动; hsr Anaxa/Hyacine 大白兔奶糖联动; ww Hsin 心_二阶段, Lily 护士服; nte Zero ×2, Chaos, Lacrimosa ×2, Iroi, Linko, Elyms ×3).
+  - No HI3 / Ananta lists exist upstream (checked 2026-12-18).
+
+## Phase 5 — UI redesign decisions (owner interview 2026-12-18, Q1–Q30)
+
+Goal: “Dark Glass 3D Reference Studio” look (Blender/Figma/Sketchfab-like) for artists, cosplayers, hobbyists. **UI only; the 3D scene look stays** (hoyo background, stage sphere, particles, classic lighting default). All existing features keep working. English UI.
+
+- **Overrides earlier decisions:** D6 only for the UI layout/look (scene look stays). D10 stays: **no** Zen mode, **no** camera reset button (double click/tap only). Physics stays out. No .BPMX converter (zip already loads directly).
+- **Stack:** keep Tailwind v4 + one tokens file; framework-free TS DOM stays; add `lucide` icons and self-hosted Inter (owner approved; ADR + SPEC §1 in step 0). Game-art filter icons (element/weapon/rarity) stay upstream URLs; all other buttons use Lucide (incl. the mascot/stage button).
+- **Panels:** always dark glass (`rgba(15,17,23,.72)`, blur 16 px, 1 px `rgba(255,255,255,.08)` border), indigo/cyan accent, even on light backgrounds.
+- **Top HUD:** left = catalog button, name + game badge, texture warning chip, outfit pills (round face picture + name, scrollable; only with several outfits). Right = “Local” button, Info popover (required credits + short how-to; **no donate link, no GitHub link**).
+- **Catalog:** desktop 400 px left drawer, phone bottom sheet ~3/4 height (swipe down closes). Pill bar `All` + games that have entries (6 today; a new game = one config line). Opens on the current character's game. Search + sort (newest/name) + quick rarity filter; element/weapon behind a collapsible “Filters” button (game tabs only; `All` = search + rarity). Rarity: 5★/S gold, 4★/A purple, NPC (rarity 6) red with a new “NPC” filter, extras/local grey; labels per game (GI/HSR/WuWa/HNA = 5★/4★, ZZZ/NTE = S/A, `All` = 5★/S · 4★/A · NPC). Card = portrait, bottom gradient, name, thin rarity bar; outfit marker kept. Footer = small credits.
+- **Inspector:** slim icon rail on the right, collapsed by default; 300 px glass panel (phone: bottom sheet ~½ height). Tabs: Pose (on/off + reset pose — keep reset pose), Light (same controls, restyled), Background (Hoyo light/dark, stage on/off, Studio Dark / Light / Cutout), Reference Sheet, Local (open .zip/.bpmx, drop on desktop), hidden slot for a future Parts tab.
+- **Cutout:** no extra button; checkerboard on screen; reference sheet PNG gets a transparent background (dialog says “Transparent background”).
+- **Camera pill (bottom centre):** Front · Side · Back (keep zoom) · Ortho (on/off). Hidden while a phone sheet is open. Hint text removed; first-visit-only toast “Double click / tap to reset camera.”
+- **Loading overlay:** character portrait in a circle, element-coloured progress ring, % bar + status text, blurred dark glass backdrop; random upstream GIFs dropped.
+- **Outfit pictures:** stay as now (portrait + name until opened once; no background preloading).
+- **Outfit names:** add English `skinName` overrides for the 14 Chinese folders (official English names where found).
+- **Code layout:** `src/ui/{hud,catalog,inspector,cameraPill,overlay,kit}/` + `ui/theme.css`; loading screen moves from `scene/` to `ui/overlay/` driven by store state; new camera actions (view presets, ortho) in `scene/` behind `AppActions`.
+- **Delivery:** step 0 docs → 1 tokens/HUD/camera pill → 2 catalog → 3 inspector → 4 loading/polish. Screenshots (desktop, iPhone, iPad) after every step; merge to `main` only after the owner approves all steps.
 
 ## Open questions for the owner
 
-1. ~~Merge Phase 4 into `main`~~ — approved 2026-12-17. ~~Real-device check~~ — owner: OK (2026-12-17). Was: pose on a phone, a reference sheet saved to Photos on iPhone, a `.zip` model opened on a phone.
-2. Optional: add a **QR code** to the reference sheet header like the original (needs one small extra package, `qrcode`).
+1. Final OK on the Phase 5 plan above.
+2. Merge the IK fix to `main` after the owner re-checks their local model.
+3. Optional: QR code on the reference sheet (needs `qrcode`).
 
 ## Next step (for the next agent / chat)
 
-1. No phase is scheduled after Phase 4. Ask the owner what's next; open items: QR code on the reference sheet (needs `qrcode`), override keys for outfits sharing a folder (Furina), backlog in `PLAN.md`.
+1. Get the owner's OK on the Phase 5 plan (and the IK-fix merge), then start Phase 5 step 0.
 
 ## Log
 
@@ -60,3 +75,4 @@
 | 2026-12-17 | Claude Code | Owner approved the Phase 4 merge; fast-forward merged into `main`. | Docs only; deploy result in the next row |
 | 2026-12-17 | Claude Code | Phase 4 live: `main` = 18e5597, Pages deploy green. | Live headless check: Mint Swimsuit 0 missing; Pose / Reference sheet / Light / Open buttons enabled; pose mode turns on; 4-view sheet 4800×2714 created; open dialog shows; no page errors |
 | 2026-12-17 | Claude Code | Owner confirmed Phase 4 on real devices; Phase 4 closed. | Docs only |
+| 2026-12-18 | Claude Code | Owner interview for the UI redesign (Q1–Q30, recorded above). Fix: IK off as soon as a model is shown (`scene/viewerScene.ts`) — owner's aplaybox local model had knees folded backwards through the dress until pose mode was used. | typecheck+build ✓ lint ✓; before/after screenshots of Hu Tao, Lucielle, Mint Swimsuit, Acheron, Ellen, Jinhsi, Furina, Nahida: character-area diff ≤ 0.08 % (particles only), 0 missing textures; pose mode turns on, no page errors. Local model itself not available here (owner's file) |

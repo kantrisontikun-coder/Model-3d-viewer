@@ -165,6 +165,7 @@ export class PoseController {
         this._enabled = true;
         this._util?.setRenderCamera(this._camera);
         // Posing replaces IK: otherwise the leg IK re-solves knees/legs every frame.
+        // (ViewerScene.showModel already turns IK off; kept in case a future feature turns it on.)
         this._model?.mmdModel?.ikSolverStates.fill(0);
         for (const h of this._handles) h.mesh.setEnabled(true);
         this._sync();

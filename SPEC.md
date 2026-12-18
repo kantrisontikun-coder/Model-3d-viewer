@@ -238,7 +238,7 @@ Bottom sheet on phones, side panel on desktop; applies changes live.
 - Disabled (button greyed) when the model has no posable skeleton (e.g. `exception` models).
 - Must work with touch on phones/tablets (handles large enough to tap): on touch devices handles are 0.6 units (upstream 0.35) and a tap selects the nearest handle within 28 CSS px; the gizmo is larger.
 - Pose is kept while switching camera views; cleared when the character changes.
-- Differences from upstream (Phase 4): IK solving is switched off when pose mode is first turned on for a model, otherwise the leg IK re-solves knees/legs every frame and those handles do nothing (v1 has no motions, so IK only ever held the rest pose); reset pose restores the rest pose directly instead of calling babylon-mmd's private `_resetPose`; a double tap on a handle does not reset the camera.
+- Differences from upstream (Phase 4): IK solving is switched off for every model as soon as it is shown (v1 has no motions, so IK only ever re-solved the rest pose; with it on, some local models fold their knees backwards through the clothes, and pose mode's knee/leg handles would do nothing); reset pose restores the rest pose directly instead of calling babylon-mmd's private `_resetPose`; a double tap on a handle does not reset the camera.
 - Code: `src/features/pose/poseController.ts` (port), `src/app/poseMode.ts` (store wiring).
 
 ## 7. Reference sheet (🖼)
