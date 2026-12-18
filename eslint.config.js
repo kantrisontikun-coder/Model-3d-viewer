@@ -23,7 +23,7 @@ export default tseslint.config(
             "no-restricted-imports": ["error", {
                 patterns: [
                     { group: ["@babylonjs/*", "babylon-mmd", "babylon-mmd/*"], message: "ui/ must not import Babylon/babylon-mmd (AGENTS.md §2.1)." },
-                    { group: ["../scene/*", "../loaders/*", "../rendering/*"], message: "ui/ talks to app/ only (AGENTS.md §2.2)." }
+                    { group: ["**/scene/*", "**/loaders/*", "**/rendering/*", "**/features/*"], message: "ui/ talks to app/ only (AGENTS.md §2.2)." }
                 ]
             }]
         }

@@ -18,23 +18,12 @@
   - 14 outfit folders upstream have Chinese names (gi Kokomi/Yae 脉动; hsr Anaxa/Hyacine 大白兔奶糖联动; ww Hsin 心_二阶段, Lily 护士服; nte Zero ×2, Chaos, Lacrimosa ×2, Iroi, Linko, Elyms ×3).
   - No HI3 / Ananta lists exist upstream (checked 2026-12-18).
 
-## Phase 5 — UI redesign decisions (owner interview 2026-12-18, Q1–Q30)
+## Phase 5 — UI redesign
 
-Goal: “Dark Glass 3D Reference Studio” look (Blender/Figma/Sketchfab-like) for artists, cosplayers, hobbyists. **UI only; the 3D scene look stays** (hoyo background, stage sphere, particles, classic lighting default). All existing features keep working. English UI.
+Decisions D17–D25 and the target layout are in `SPEC.md §11–§12` (owner interview 2026-12-18, Q1–Q30; owner approved the plan and the start on 2026-12-18). Extra notes from the interview:
 
-- **Overrides earlier decisions:** D6 only for the UI layout/look (scene look stays). D10 stays: **no** Zen mode, **no** camera reset button (double click/tap only). Physics stays out. No .BPMX converter (zip already loads directly).
-- **Stack:** keep Tailwind v4 + one tokens file; framework-free TS DOM stays; add `lucide` icons and self-hosted Inter (owner approved; ADR + SPEC §1 in step 0). Game-art filter icons (element/weapon/rarity) stay upstream URLs; all other buttons use Lucide (incl. the mascot/stage button).
-- **Panels:** always dark glass (`rgba(15,17,23,.72)`, blur 16 px, 1 px `rgba(255,255,255,.08)` border), indigo/cyan accent, even on light backgrounds.
-- **Top HUD:** left = catalog button, name + game badge, texture warning chip, outfit pills (round face picture + name, scrollable; only with several outfits). Right = “Local” button, Info popover (required credits + short how-to; **no donate link, no GitHub link**).
-- **Catalog:** desktop 400 px left drawer, phone bottom sheet ~3/4 height (swipe down closes). Pill bar `All` + games that have entries (6 today; a new game = one config line). Opens on the current character's game. Search + sort (newest/name) + quick rarity filter; element/weapon behind a collapsible “Filters” button (game tabs only; `All` = search + rarity). Rarity: 5★/S gold, 4★/A purple, NPC (rarity 6) red with a new “NPC” filter, extras/local grey; labels per game (GI/HSR/WuWa/HNA = 5★/4★, ZZZ/NTE = S/A, `All` = 5★/S · 4★/A · NPC). Card = portrait, bottom gradient, name, thin rarity bar; outfit marker kept. Footer = small credits.
-- **Inspector:** slim icon rail on the right, collapsed by default; 300 px glass panel (phone: bottom sheet ~½ height). Tabs: Pose (on/off + reset pose — keep reset pose), Light (same controls, restyled), Background (Hoyo light/dark, stage on/off, Studio Dark / Light / Cutout), Reference Sheet, Local (open .zip/.bpmx, drop on desktop), hidden slot for a future Parts tab.
-- **Cutout:** no extra button; checkerboard on screen; reference sheet PNG gets a transparent background (dialog says “Transparent background”).
-- **Camera pill (bottom centre):** Front · Side · Back (keep zoom) · Ortho (on/off). Hidden while a phone sheet is open. Hint text removed; first-visit-only toast “Double click / tap to reset camera.”
-- **Loading overlay:** character portrait in a circle, element-coloured progress ring, % bar + status text, blurred dark glass backdrop; random upstream GIFs dropped.
-- **Outfit pictures:** stay as now (portrait + name until opened once; no background preloading).
-- **Outfit names:** add English `skinName` overrides for the 14 Chinese folders (official English names where found).
-- **Code layout:** `src/ui/{hud,catalog,inspector,cameraPill,overlay,kit}/` + `ui/theme.css`; loading screen moves from `scene/` to `ui/overlay/` driven by store state; new camera actions (view presets, ortho) in `scene/` behind `AppActions`.
-- **Delivery:** step 0 docs → 1 tokens/HUD/camera pill → 2 catalog → 3 inspector → 4 loading/polish. Screenshots (desktop, iPhone, iPad) after every step; merge to `main` only after the owner approves all steps.
+- Outfit names to add (`skinName`, official English names where found): gi Kokomi/Yae 脉动 → Mizone Collab; hsr Anaxa/Hyacine 大白兔奶糖联动 → White Rabbit Collab; ww Hsin 心_二阶段 → Phase 2, Lily 护士服 → Nurse Outfit; nte Zero ×2 夏日澄空 → Clear Summer Sky, Chaos 放晴日 → Sunny Day, Lacrimosa 旧忆挽歌 / 鎏金交响诗 → Elegy of Memories / Gilded Symphony, Iroi 夏日梦 → Summer Dream, Linko 暮春物语 → Late Spring Tale, Elyms 商城皮 / 家居皮 / 累抽皮 → Shop Outfit / Homewear / Gacha Reward.
+- Phone: catalog and inspector open from the bottom (owner asked; agreed because thumbs reach the bottom and a top sheet would cover the face).
 
 ## Open questions for the owner
 

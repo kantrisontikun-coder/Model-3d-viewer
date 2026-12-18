@@ -16,7 +16,7 @@
 
 ## 1. Project at a glance
 
-- What: a static, mobile-friendly web viewer for MMD models that **reproduces the look and layout of [`Phoshco/model-viewer`](https://github.com/Phoshco/model-viewer)** with a clean modular codebase, visible error reporting, per-character fixes, posing and reference sheets.
+- What: a static, mobile-friendly web viewer for MMD models that **keeps the 3D look of [`Phoshco/model-viewer`](https://github.com/Phoshco/model-viewer)** (from Phase 5 with our own “Dark Glass Studio” UI, `SPEC.md §12`) with a clean modular codebase, visible error reporting, per-character fixes, posing and reference sheets.
 - Stack: Vite + TypeScript (strict) + Tailwind CSS v4 + Babylon.js 8.45.3 + babylon-mmd 1.1.0 (exact pins; why: `docs/adr/0001-pin-babylon-8-45-3.md`). `SPEC.md §1`.
 - Data: character lists, models, textures, portraits, UI art and backgrounds are **read live from `https://phoshco.github.io/`** (owner decision D4). This repo only stores **`public/overrides.json`** — small per-character fixes. `SPEC.md §2`.
 - Look: **classic (upstream) lighting is the default**; other presets are opt-in per character or via the light panel. `SPEC.md §3.2`.
@@ -37,7 +37,7 @@
 | `src/rendering/` | Light presets, post-process pipeline, Material Normalizer (incl. `alphaMode: classic`), outline settings | Load files, know the JSON shapes (receives typed settings) |
 | `src/features/pose/` | Port of upstream `PoseController` (handles, gizmo, local-space rotation, reset); `posableBones.ts` (bone list, no Babylon) | Be imported by `rendering/` or `loaders/` |
 | `src/features/referenceSheet/` | Capture poses/layouts (Design Sheet, 4/8/16 views) and compose one PNG (save/share lives in `app/referenceSheets.ts`) | Touch the live camera (use a temporary camera) |
-| `src/ui/` | DOM components (toolbar, character panel, skin strip, light panel, chooser dialogs, toasts, warning chip), Tailwind classes | Import `@babylonjs/*` or `babylon-mmd`; mutate scene objects |
+| `src/ui/` | DOM components, Tailwind classes, design tokens (`ui/theme.css`). Phase 5 layout: `kit/` (DOM + icon helpers, glass building blocks), `hud/`, `catalog/`, `inspector/`, `camera/`, `overlay/` | Import `@babylonjs/*` or `babylon-mmd`; mutate scene objects; import anything outside `ui/`, `app/` (types/actions/state) and `shared/` |
 | `src/shared/` | Types, error classes, logger, slug/fuzzy helpers, pure utils | Import from any other `src/` folder |
 | `public/` | `overrides.json`, `overrides.schema.json`, our own SVG icons/fonts | Contain any model, texture, portrait, game art, motion or audio |
 | `scripts/` | Node CLIs (`validate-overrides`, `audit-assets`, Playwright screenshot script) | Be bundled into the app |

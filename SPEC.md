@@ -1,6 +1,6 @@
 # SPEC — Web 3D MMD Model Viewer
 
-> Version: **2.1** (2026-12-17, Phase 2: Babylon pin + UI icon notes) · Status: **Agreed with owner** (decision interview after Phase 1).
+> Version: **2.2** (2026-12-18, Phase 5 redesign decisions D17–D25, §12) · Status: **Agreed with owner** (decision interviews after Phase 1 and Phase 4).
 >
 > This is the single functional/technical specification. Rules for *how* to work live in
 > [`AGENTS.md`](AGENTS.md); the evidence behind rendering decisions lives in
@@ -27,7 +27,8 @@
 - Second character side by side (➕ button).
 - The ☕ support button (no replacement button).
 - View counter / analytics (upstream Firebase).
-- Extra “hide all UI” and “reset camera” buttons (double-tap covers reset, §4.4).
+- Extra “hide all UI” (Zen mode) and “reset camera” buttons (double-tap covers reset, §4.4) — confirmed again for Phase 5 (D18).
+- A PMX → `.bpmx` converter (opening a `.zip` already works on every device, D19).
 
 **Never**: commit models, textures, motions, audio, video, or game art into this repository (`AGENTS.md §3`).
 
@@ -43,6 +44,7 @@
 | Zip reading (local loader) | `fflate` (small, no dependencies) |
 | Fuzzy search | `minisearch` (same as upstream) |
 | UI | Framework-free TS DOM modules + typed store (`src/app/store.ts`) |
+| Icons / font (Phase 5) | `lucide` 1.94.0 (per-icon imports), `@fontsource-variable/inter` 5.3.2 (self-hosted) — `docs/adr/0002-lucide-icons-and-inter-font.md` |
 | Routing | Hash routing: `#/<characterSlug>[/<skinSlug>]` |
 | Package manager | npm with committed `package-lock.json`; Node ≥ 22.12 |
 | UI language | **English only** (all labels, messages, warnings) |
@@ -188,6 +190,8 @@ When a model is loaded, the effective settings are: `classic` → per-model `ren
 
 ## 4. UI (original layout, English)
 
+> **Phase 5 replaces this layout** with the “Dark Glass Studio” UI in §12 (owner decision D17). Until Phase 5 is merged, §4 describes the live site; after it, §12 is the layout and §4 keeps only what §12 does not change (routing, outfit labels, outfit pictures, camera gestures).
+
 ### 4.1 Layout — as upstream
 
 Top-left: ☰ (character panel), ☀ (theme), character name + skin strip (§4.3) + texture warning chip. Left toolbar column (upstream grid, 50×50 touch targets): mascot (stage on/off), 🕴 pose, ⟲ reset pose (visible in pose mode), 🖼 reference sheet, 💡 light panel (new), 📂 open local model (new). Top-right: hint text. Bottom corner: credit text (§4.6). No playback bar.
@@ -318,3 +322,35 @@ Everything stays on the device; nothing is uploaded.
 | D14 | English-only UI. Small credit text in a corner; no credits button. |
 | D15 | Public site on this repo's GitHub Pages. Test on iPhone, iPad, Android and desktop. |
 | D16 | Delivery order: Phase 2 core viewer → Phase 3 panel/camera/links/skin icons/mobile polish → Phase 4 pose, reference sheet, local loader. |
+
+### Phase 5 decisions (redesign interview, 2026-12-18)
+
+| # | Decision |
+|---|---|
+| D17 | New “Dark Glass Studio” UI (§12) replaces the upstream layout. **Only the UI changes**: background images, stage sphere, particles and classic lighting stay the default look of the 3D scene (D6 still holds for the scene). No switch back to the old layout. |
+| D18 | Still no Zen mode and no camera reset button; double click/tap resets the camera. The reset-pose button stays (in the Pose tab). |
+| D19 | No PMX → `.bpmx` converter; the Local tab opens `.zip` / `.bpmx` (+ folder on desktop) as today. Physics stays out (a slot is left in the Pose tab). |
+| D20 | `lucide` icons and self-hosted Inter (ADR 0002). Game-art filter icons stay upstream URLs. Panels are always dark glass, also on light backgrounds. |
+| D21 | Credits move into the Info popover and the catalog footer (no corner text). No donate link, no link to this project's GitHub. |
+| D22 | Catalog: `All` + one pill per game that has entries (HI3/Ananta do not exist upstream yet). Rarity shown per game (5★/4★ or S/A) plus **NPC** for upstream rarity 6; extras/local models have none. Element/weapon filters behind a “Filters” toggle, per game only. |
+| D23 | Outfit pictures stay as they are (portrait until an outfit was opened once; no background preloading). The 14 upstream outfit folders with Chinese names get English `skinName` overrides. |
+| D24 | Cutout background = transparent: checkerboard on screen, transparent PNG for the reference sheet. |
+| D25 | Delivered in steps (tokens/HUD/camera → catalog → inspector → loading/polish) with desktop + iPhone + iPad screenshots after each; merged to `main` once all steps are approved. |
+
+## 12. Phase 5 UI — “Dark Glass Studio” (target layout)
+
+Audience: artists, cosplayers and 3D hobbyists using the viewer as a reference. English UI.
+
+**Look.** Glass panels `rgba(15,17,23,.72)` + `backdrop-filter: blur(16px)` + 1 px `rgba(255,255,255,.08)` border; indigo/cyan accent; Inter; Lucide icons (stroke 1.75). Tokens live in `src/ui/theme.css`. Panels stay dark on every background. Motion only answers an action (panels slide, pills highlight) and is turned off for `prefers-reduced-motion`.
+
+**1. Top HUD.** Left: catalog button · character name + game badge · texture warning chip · outfit pills (round outfit picture + label, scrollable, only when there are several outfits; `Local model` badge for local files). Right: **Open model** button (Local) · **Info** popover (gestures how-to + required credits, D21).
+
+**2. Catalog.** Desktop: 400 px drawer from the left, the 3D view stays visible. Phone: bottom sheet ≈ ¾ height, swipe down or ✕ to close. Pill bar `All` + games with entries, opens on the current character's game. Row: search · sort (Newest / Name, order toggle) · rarity quick filter (`5★ · 4★ · NPC` or `S · A · NPC`; on `All`: `5★/S · 4★/A · NPC`) · **Filters** toggle (element/weapon icons from upstream; game tabs only). Card: portrait, bottom gradient, name, 3 px rarity bar (5★/S gold, 4★/A purple, NPC red, none grey), outfit marker. Footer: credits.
+
+**3. Inspector.** Slim icon rail on the right edge, collapsed by default. A rail icon opens a 300 px glass panel (phone: bottom sheet ≈ ½ height). Tabs: **Pose** (pose mode on/off, reset pose; disabled without skeleton) · **Light** (§5 controls) · **Background** (Hoyo light / Hoyo dark, stage on/off, Studio Dark / Studio Light / Cutout) · **Reference sheet** (§7 modes; transparent when Cutout is on) · **Local** (§8). A hidden slot is reserved for a future **Parts** tab.
+
+**4. Camera pill.** Bottom centre: `Front · Side · Back · Ortho`. Front/Side/Back turn the camera to that side at the current zoom; Ortho toggles an orthographic (no perspective) view. Hidden while a phone sheet is open. The permanent hint text is removed; a one-time toast says “Double click or double tap to reset the camera.” on the first visit (stored on the device).
+
+**5. Loading overlay.** Blurred dark glass over the scene; the character's portrait in a circle with an element-coloured progress ring; progress bar, percentage and status text. The random upstream GIFs are dropped.
+
+**Code layout.** `src/ui/kit/` (DOM helper, icon helper, glass building blocks), `src/ui/hud/`, `src/ui/catalog/`, `src/ui/inspector/`, `src/ui/camera/`, `src/ui/overlay/` (loading, toasts, dialogs). The UI reads the store and calls `AppActions` only; camera views and ortho are new `ViewerScene` methods reached through `AppActions`. The loading screen moves from `scene/` to `ui/overlay/`, driven by store state.
