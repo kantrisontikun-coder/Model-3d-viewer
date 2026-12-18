@@ -343,7 +343,7 @@ Everything stays on the device; nothing is uploaded.
 
 Audience: artists, cosplayers and 3D hobbyists using the viewer as a reference. English UI.
 
-**Status.** Built in Phase 5 steps 1–4 (2026-12-18), on branch `claude/laughing-sagan-942y3q` until the owner approves the merge.
+**Status.** Built in Phase 5 steps 1–4 and live since 2026-12-18 (owner approved).
 
 **Look.** Glass panels `rgba(15,17,23,.72)` + `backdrop-filter: blur(16px)` + 1 px `rgba(255,255,255,.08)` border; indigo/cyan accent; Inter; Lucide icons (stroke 1.75). Tokens live in `src/ui/theme.css`. Panels stay dark on every background. Motion only answers an action (panels slide, pills highlight) and is turned off for `prefers-reduced-motion`.
 

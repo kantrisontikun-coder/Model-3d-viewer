@@ -5,7 +5,7 @@
 
 ## Current state
 
-- **Phase:** 5 (UI redesign “Dark Glass Studio”) — **all four steps built on `claude/laughing-sagan-942y3q`, NOT merged to `main`** (owner asked not to push to `main` yet). Owner approved step 1; steps 2–4 wait for review (screenshots in `local-assets/review-phase5/`). Live site still shows the Phase 4 UI plus the IK fix (`main` a7b8683).
+- **Phase:** 5 (UI redesign “Dark Glass Studio”) — all four steps approved by the owner from screenshots and **live** (`main` = f801779, Pages deploy green). Waiting for the owner's real-device check.
 - **Environment:** the cloud environment "Model-3d-viewer" allows `phoshco.github.io` and `kantrisontikun-coder.github.io`. The GitHub API for Phoshco's own repos is *not* reachable from this session.
 - **Last update:** 2026-12-18 by Claude Code.
 - **Phase 5 code map:** `ui/theme.css` (tokens), `ui/kit/` (dom, icon, controls, modal, bottomSheet), `ui/hud/` (topHud, outfitPills, infoPopover), `ui/catalog/` (catalogPanel, catalogControls, characterCard), `ui/inspector/` (inspector + pose/light/background/sheet/local tabs), `ui/camera/cameraPill.ts`, `ui/overlay/` (toasts, dialogs, sheetDialogs, localDialogs, loadingOverlay). App: `inspector`, `backdrop`, `tab: "All"`, `rarity`, `ortho`, `loading` in the store; `app/loadingStatus.ts`. Scene: `scene/cameraViews.ts`, `scene/backdrop.ts`. Sheet feature: `transparent` theme.
@@ -30,13 +30,13 @@ Decisions D17–D25 and the target layout are in `SPEC.md §11–§12` (owner in
 
 ## Open questions for the owner
 
-1. Review of Phase 5 steps 2–4 (and a real-device check) before merging to `main`.
+1. Real-device check of the Phase 5 UI (iPhone, iPad, Android, desktop).
 2. Re-check of the owner's aplaybox local models on the live site (IK fix).
 3. Optional: QR code on the reference sheet (needs `qrcode`).
 
 ## Next step (for the next agent / chat)
 
-1. Owner reviews Phase 5 steps 2–4; on approval fast-forward `main` to the branch and check the Pages deploy + live site.
+1. Owner checks the new UI on real devices; fix what they report. Open items: QR code on the reference sheet (`qrcode`), override keys for outfits sharing a folder (Furina), backlog in `PLAN.md`.
 
 ## Log
 
@@ -70,3 +70,4 @@ Decisions D17–D25 and the target layout are in `SPEC.md §11–§12` (owner in
 | 2026-12-18 | Claude Code | Owner interview for the UI redesign (Q1–Q30, recorded above). Fix: IK off as soon as a model is shown (`scene/viewerScene.ts`) — owner's aplaybox local model had knees folded backwards through the dress until pose mode was used. | typecheck+build ✓ lint ✓; before/after screenshots of Hu Tao, Lucielle, Mint Swimsuit, Acheron, Ellen, Jinhsi, Furina, Nahida: character-area diff ≤ 0.08 % (particles only), 0 missing textures; pose mode turns on, no page errors. Local model itself not available here (owner's file) |
 | 2026-12-18 | Claude Code | IK fix merged to `main` (a7b8683), Pages deploy green. Phase 5 step 0 (SPEC v2.2 D17–D25 + §12, ADR 0002, `lucide` 1.94.0 + `@fontsource-variable/inter` 5.3.2, lint rule for nested ui folders) and step 1 (tokens, top HUD, outfit capsule, Info popover, interim tool rail, camera pill + `scene/cameraViews.ts`, one-time hint, glass toasts). | Live bundle contains the fix; typecheck+build ✓ lint ✓; Playwright desktop 1440×900, iPhone 13, iPad Pro 11: Hu Tao/Mint/Furina render, Info popover, Side + Ortho, light panel (side panel / bottom sheet), catalog opens, pose on/reset, sheet chooser, open dialog, stage/theme toggles — no page errors |
 | 2026-12-18 | Claude Code | Phase 5 steps 2–4: catalog drawer/sheet (All tab, rarity filter incl. NPC, Filters, rarity cards), inspector with Pose/Light/Background/Reference sheet/Open model tabs, studio + Cutout backgrounds (kept across characters, stored on device), transparent reference sheet, glass dialogs, loading overlay in the app/UI layers, 16 English outfit names, README/SPEC updates. Not merged (owner request). | typecheck+build ✓ lint ✓ validate:overrides ✓ (+online); Playwright desktop 1440×900, iPhone 13, iPad Pro 11: catalog (filters, All+NPC, ZZZ S, empty state, search+pick, swipe-close), every inspector tab, studio/cutout backgrounds, background kept after switching to Mint, 4-view Cutout sheet 4800×2714 with 81 % transparent pixels, Design Sheet on iPhone 3600×2820, Lacrimosa outfit pills in English, no-model zip → error toast, loading overlay mid-load; regression Hu Tao/Lucielle/Mint Swimsuit/Acheron/Ellen/Jinhsi/Paimon/David + Furina/Nahida on iPhone: 0 missing textures, no GL errors, no page errors |
+| 2026-12-18 | Claude Code | Name check before merge: 719 upstream names/outfit labels (with overrides) and all UI/app source text contain no Chinese/Japanese/Korean characters. Owner approved Phase 5; fast-forward merged into `main` (f801779). | Pages deploy success; live check: Lacrimosa loads (0 missing), outfit pills in English, catalog/camera pill/tool rail present, no page errors |

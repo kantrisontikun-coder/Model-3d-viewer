@@ -4,7 +4,7 @@ A clean, modular web viewer for MMD models (`.pmx` / `.pmd` / `.bpmx`) that work
 tablets and desktop, built on [Babylon.js](https://www.babylonjs.com/) and
 [babylon-mmd](https://github.com/noname0310/babylon-mmd).
 
-> **Status: Phase 5 — “Dark Glass Studio” interface (on a branch, waiting for the owner's review).** Live: https://kantrisontikun-coder.github.io/Model-3d-viewer/ · See [`PLAN.md`](PLAN.md).
+> **Status: Phase 5 — “Dark Glass Studio” interface.** Live: https://kantrisontikun-coder.github.io/Model-3d-viewer/ · See [`PLAN.md`](PLAN.md).
 
 เว็บดูโมเดล MMD แบบ 3 มิติ ที่เขียนใหม่ให้เป็นโมดูล แก้ปัญหาการเรนเดอร์ (แสงล้น / โมเดลขาวล้วน)
 ใช้ได้ทั้งมือถือ แท็บเล็ต และคอมพิวเตอร์ ภาพ 3D เหมือนเว็บต้นฉบับ (หน้าตาเมนูเป็นแบบกระจกมืดของเราเอง) รายชื่อตัวละครอัปเดตตามต้นฉบับอัตโนมัติ และซ่อมตัวที่พังผ่าน `public/overrides.json`
