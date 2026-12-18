@@ -31,7 +31,7 @@ export function mountCameraPill(root: HTMLElement, app: AppActions): void {
     const render = (s: AppState): void => {
         ortho.setAttribute("aria-pressed", String(s.ortho));
         // Below 768 px the catalog and tool panels are bottom sheets that take the bottom of the screen.
-        const sheetOpen = s.lightPanelOpen || s.panelOpen;
+        const sheetOpen = s.inspector !== null || s.panelOpen;
         pill.classList.toggle("hidden", !WIDE.matches && sheetOpen);
         // Desktop/tablet: the catalog drawer (left 12 px + 400 px) covers the left side, so centre
         // the pill in the space that is left.

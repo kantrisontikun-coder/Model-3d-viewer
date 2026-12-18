@@ -53,7 +53,7 @@ export class CharacterLoader {
         const settings = this._look.preview(override?.render);
         const element = stageElementFor(character);
 
-        this._store.set({ isLoading: true, tab: gameOf(character), stageMode: true });
+        this._store.set({ isLoading: true, tab: gameOf(character) });
         this._loading.displayLoadingUI();
         this._loading.setAccentColor(element);
         this._look.holdQuality();
@@ -112,7 +112,8 @@ export class CharacterLoader {
             this._viewer.setStage(stage);
             this._stageElement = element;
         }
-        this._viewer.setStageVisible(true);
+        // The background choice is kept across characters (SPEC §12.3; upstream turned the stage back on).
+        this._viewer.setStageVisible(this._store.get().stageMode);
 
         if (!modelResult.ok) {
             const reason = modelResult.err instanceof Error ? modelResult.err.message : String(modelResult.err);

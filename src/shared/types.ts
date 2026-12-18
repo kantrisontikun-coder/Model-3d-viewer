@@ -5,6 +5,11 @@ export type GameId = (typeof GAME_IDS)[number];
 /** Fixed camera sides of the camera pill (SPEC §12.4). */
 export type CameraView = "front" | "side" | "back";
 
+/** What the scene draws behind the model (SPEC §12.3). */
+export type SceneBackdrop = "hoyo-dark" | "hoyo-light" | "studio-dark" | "studio-light" | "cutout";
+/** Background choice in the Background tab: the element stage sphere, or one of the scene backdrops. */
+export type Backdrop = "stage" | SceneBackdrop;
+
 /**
  * One entry of an upstream character or skin list (`gi/genshin.json`, `gi/skins.json`, …).
  * Shape documented in docs/UPSTREAM_AUDIT.md §1.3.

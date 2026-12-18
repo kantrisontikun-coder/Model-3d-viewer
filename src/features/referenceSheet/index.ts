@@ -49,10 +49,10 @@ function fileNameFor(info: SheetRequest["info"], mode: SheetMode): string {
  * labelled PNG. The live camera and scene are left exactly as they were.
  */
 export async function generateReferenceSheet(req: SheetRequest): Promise<SheetResult> {
-    const theme = makeTheme(req.info.dark, req.info.element);
+    const theme = makeTheme(req.info.dark, req.info.element, req.info.transparent);
     const poses = req.mode === "design" ? DESIGN_SHEET_POSES : gridViews(req.mode);
     const [images, elementIcon, weaponIcon] = await Promise.all([
-        captureViews(req.viewer, req.model, poses, { background: tileBackground(theme), mobile: req.mobile, onProgress: req.onProgress }),
+        captureViews(req.viewer, req.model, poses, { background: tileBackground(theme), transparent: theme.transparent, mobile: req.mobile, onProgress: req.onProgress }),
         iconOrNull(req.elementIconUrl),
         iconOrNull(req.weaponIconUrl)
     ]);

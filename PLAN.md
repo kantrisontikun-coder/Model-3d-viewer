@@ -92,7 +92,7 @@ Verification
 - [x] Step 0: record decisions in `SPEC.md` (D17–D25, §12), ADR 0002 for `lucide` + self-hosted Inter
 - [x] Step 1: design tokens (`ui/theme.css`), Inter, Lucide, top HUD, camera pill (Front/Side/Back/Ortho), one-time camera hint, glass toasts; interim tool rail (step 3 turns it into tabs) — owner approved 2026-12-18
 - [x] Step 2: catalog (`ui/catalog/`): 400 px drawer / ¾ bottom sheet with swipe-down, All + game pills, search, sort select, rarity quick filter incl. NPC, Filters toggle, rarity-bar cards with outfit count, credits footer; old `characterPanel.ts`/`filterDefs.ts` and the non-clickable mascot tiles removed
-- [ ] Step 3: inspector rail + tabs
+- [x] Step 3: inspector (`ui/inspector/`): rail + 300 px panel / phone sheet with tabs Pose, Light, Background, Reference sheet, Open model; `scene/backdrop.ts` (Hoyo dark/light, Studio dark/light, Cutout checkerboard), background choice kept across characters and stored on the device; transparent reference sheet with Cutout; dialogs and toasts moved to `ui/overlay/` and restyled
 - [ ] Step 4: loading overlay, first-visit hint, polish; English names for 14 Chinese outfit folders (`overrides.json` `skinName`)
 
 ## Backlog (not scheduled — owner must re-enable)

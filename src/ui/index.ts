@@ -1,24 +1,25 @@
 import type { AppActions } from "../app/actions";
 import { mountCameraPill } from "./camera/cameraPill";
 import { mountCatalog } from "./catalog/catalogPanel";
-import { mountDialogs } from "./dialogs";
 import { mountTopHud } from "./hud/topHud";
-import { mountRail } from "./inspector/rail";
-import { mountLightPanel } from "./lightPanel";
-import { mountOpenDialogs } from "./openDialogs";
-import { mountSheetDialogs } from "./sheetDialogs";
-import { mountToasts } from "./toasts";
+import { mountInspector } from "./inspector/inspector";
+import { mountDialogs } from "./overlay/dialogs";
+import { mountLocalDialogs } from "./overlay/localDialogs";
+import { mountSheetDialogs } from "./overlay/sheetDialogs";
+import { mountToasts } from "./overlay/toasts";
 
-/** Mounts every UI component into #app (all DOM; never touches Babylon). */
+/**
+ * Mounts every UI component into #app (all DOM; never touches Babylon). The five zones of
+ * SPEC §12: top HUD, catalog, inspector, camera pill, overlays.
+ * Mount order = keyboard Tab order.
+ */
 export function mountUi(root: HTMLElement, app: AppActions): void {
-    // Mount order = keyboard Tab order: top HUD, tool rail, camera pill, then overlays.
     mountTopHud(root, app);
-    mountRail(root, app);
+    mountInspector(root, app);
     mountCameraPill(root, app);
-    mountToasts(root, app);
     mountCatalog(root, app);
-    mountLightPanel(root, app);
+    mountToasts(root, app);
     mountSheetDialogs(root, app);
-    mountOpenDialogs(root, app);
+    mountLocalDialogs(root, app);
     mountDialogs(root, app);
 }

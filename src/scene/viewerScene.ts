@@ -1,11 +1,9 @@
 import type { AssetContainer } from "@babylonjs/core/assetContainer";
 import { ArcRotateCamera } from "@babylonjs/core/Cameras/arcRotateCamera";
 import type { AbstractEngine } from "@babylonjs/core/Engines/abstractEngine";
-import { Layer } from "@babylonjs/core/Layers/layer";
 import { DirectionalLight } from "@babylonjs/core/Lights/directionalLight";
 import { HemisphericLight } from "@babylonjs/core/Lights/hemisphericLight";
 import { ShadowGenerator } from "@babylonjs/core/Lights/Shadows/shadowGenerator";
-import { Texture } from "@babylonjs/core/Materials/Textures/texture";
 import { Color3, Color4 } from "@babylonjs/core/Maths/math.color";
 import { Matrix, Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { CreateGround } from "@babylonjs/core/Meshes/Builders/groundBuilder";
@@ -19,9 +17,10 @@ import type { MmdMesh } from "babylon-mmd/esm/Runtime/mmdMesh";
 import type { MmdModel } from "babylon-mmd/esm/Runtime/mmdModel";
 import { MmdRuntime } from "babylon-mmd/esm/Runtime/mmdRuntime";
 
-import { upstreamRes } from "../shared/upstream";
+import type { SceneBackdrop } from "../shared/types";
 import { CameraViews } from "./cameraViews";
 import { createStageParticles } from "./particles";
+import { Backdrop } from "./backdrop";
 
 /** Default orbit camera pose (upstream sceneBuilder.ts:219-238). */
 const CAMERA_TARGET = new Vector3(0, 10, 0);
@@ -50,14 +49,11 @@ export class ViewerScene {
     private readonly _root: TransformNode;
     private readonly _runtime: MmdRuntime;
     private readonly _particles: ParticleSystem;
-    private readonly _layer: Layer;
-    private readonly _lightBg: Texture;
-    private readonly _darkBg: Texture;
+    private readonly _backdrop: Backdrop;
     private readonly _resizeObserver: ResizeObserver;
     private _model: LoadedModel | null = null;
     private _stage: AssetContainer | null = null;
     private _stageVisible = true;
-    private _dark = true;
     private _captureQueue: Promise<void> = Promise.resolve();
 
     public constructor(engine: AbstractEngine, private readonly _canvas: HTMLCanvasElement, private readonly _isMobile: boolean) {
@@ -117,28 +113,18 @@ export class ViewerScene {
         this._runtime.register(scene);
 
         // Background layer (upstream sceneBuilder.ts:899-966).
-        this._layer = new Layer("background", upstreamRes("res/stages/hoyo.png"), scene, true, new Color4(1, 1, 1, 1));
-        this._lightBg = new Texture(upstreamRes("res/stages/hoyo.png"), scene, true);
-        this._darkBg = new Texture(upstreamRes("res/stages/hoyo_dark.png"), scene, true);
-        this._layer.texture = this._darkBg;
-        this._resizeObserver = new ResizeObserver(() => this._fitBackground());
+        this._backdrop = new Backdrop(scene, _canvas);
+        this._resizeObserver = new ResizeObserver(() => this._backdrop.fit());
         this._resizeObserver.observe(_canvas);
-    }
-
-    public get isDark(): boolean {
-        return this._dark;
     }
 
     public get model(): LoadedModel | null {
         return this._model;
     }
 
-    /** Upstream setDarkMode (sceneBuilder.ts:1857-1866). */
-    public setDarkMode(dark: boolean): void {
-        this._dark = dark;
-        this._layer.texture = dark ? this._darkBg : this._lightBg;
-        this.scene.clearColor = dark ? new Color4(0.001, 0.001, 0.001, 1) : new Color4(1, 1, 1, 1);
-        this._fitBackground();
+    /** Background behind the model (SPEC §12.3); the stage sphere is separate. */
+    public setBackdrop(kind: SceneBackdrop): void {
+        this._backdrop.set(kind);
     }
 
     /** Front, full-body view (double click/tap, SPEC §4.4). */
@@ -239,16 +225,14 @@ export class ViewerScene {
     public withPlainCapture<T>(clear: Color4, job: () => Promise<T>): Promise<T> {
         const run = async (): Promise<T> => {
             const scene = this.scene;
-            const prev = { clear: scene.clearColor.clone(), layer: this._layer.isEnabled, particles: scene.particlesEnabled };
-            scene.clearColor = clear;
-            this._layer.isEnabled = false;
+            const particles = scene.particlesEnabled;
+            this._backdrop.suspend(clear);
             scene.particlesEnabled = false;
             try {
                 return await job();
             } finally {
-                scene.clearColor = prev.clear;
-                this._layer.isEnabled = prev.layer;
-                scene.particlesEnabled = prev.particles;
+                this._backdrop.resume();
+                scene.particlesEnabled = particles;
             }
         };
         const result = this._captureQueue.then(run, run);
@@ -285,27 +269,5 @@ export class ViewerScene {
             m.getTranslationToRef(this.dirLight.position);
             this.dirLight.position.y -= 10;
         });
-    }
-
-    /** Cover-fit the square background images (upstream coverTextureUVs + ResizeObserver). */
-    private _fitBackground(): void {
-        const aspect = this._canvas.width / Math.max(1, this._canvas.height);
-        const layer = this._layer;
-        if (aspect > 1) {
-            layer.scale.y = aspect;
-            layer.scale.x = 1;
-        } else {
-            layer.scale.y = 1;
-            layer.scale.x = 1 / aspect;
-        }
-        for (const tex of [this._lightBg, this._darkBg]) {
-            if (aspect > 1) {
-                tex.uScale = 1; tex.vScale = 1 / layer.scale.y;
-                tex.uOffset = 0; tex.vOffset = (1 - tex.vScale) * 0.5;
-            } else {
-                tex.uScale = 1 / layer.scale.x; tex.vScale = 1;
-                tex.uOffset = (1 - tex.uScale) * 0.5; tex.vOffset = 0;
-            }
-        }
     }
 }

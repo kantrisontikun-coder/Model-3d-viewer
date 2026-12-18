@@ -1,9 +1,10 @@
-import type { AppActions } from "../app/actions";
-import { depthToLight, lightToDepth } from "../app/lightSettings";
-import type { AppState } from "../app/state";
-import type { AlphaMode, LightPreset, RenderSettings, ToneMapping } from "../shared/renderSettings";
-import { resolveLightValues } from "../shared/renderSettings";
-import { h } from "./kit/dom";
+import type { AppActions } from "../../app/actions";
+import { depthToLight, lightToDepth } from "../../app/lightSettings";
+import type { AppState } from "../../app/state";
+import type { AlphaMode, LightPreset, RenderSettings, ToneMapping } from "../../shared/renderSettings";
+import { resolveLightValues } from "../../shared/renderSettings";
+import { PRIMARY_BTN, SECONDARY_BTN } from "../kit/controls";
+import { h } from "../kit/dom";
 
 type Settings = AppState["light"]["effective"];
 
@@ -13,15 +14,15 @@ interface Control {
     update(s: Settings): void;
 }
 
-const ROW = "flex items-center gap-2 text-sm";
-const LABEL = "w-28 shrink-0 text-gray-200";
-const VALUE = "w-10 shrink-0 text-right tabular-nums text-gray-300 text-xs";
+const ROW = "flex items-center gap-2 text-[13px]";
+const LABEL = "w-24 shrink-0 text-ink-2";
+const VALUE = "w-9 shrink-0 text-right tabular-nums text-ink-3 text-[12px]";
 
 function slider(label: string, min: number, max: number, step: number, read: (s: Settings) => number, write: (v: number) => void): Control {
     const out = h("span", { class: VALUE });
     const input = h("input", {
         type: "range", min: String(min), max: String(max), step: String(step),
-        "aria-label": label, class: "flex-1 accent-white min-w-0 h-6",
+        "aria-label": label, class: "focus-ring flex-1 accent-accent min-w-0 h-6 cursor-pointer",
         oninput: (e: Event) => {
             const v = Number((e.currentTarget as HTMLInputElement).value);
             out.textContent = v.toFixed(2);
@@ -40,9 +41,9 @@ function slider(label: string, min: number, max: number, step: number, read: (s:
 
 function select<T extends string>(label: string, options: readonly T[], read: (s: Settings) => T, write: (v: T) => void): Control {
     const sel = h("select", {
-        "aria-label": label, class: "flex-1 min-w-0 bg-[rgb(64,68,70)] text-white rounded px-1 py-1",
+        "aria-label": label, class: "focus-ring flex-1 min-w-0 h-8 rounded-lg bg-white/[0.06] px-2 text-ink ring-1 ring-line cursor-pointer",
         onchange: (e: Event) => write((e.currentTarget as HTMLSelectElement).value as T)
-    }, ...options.map(o => h("option", { value: o }, o)));
+    }, ...options.map(o => h("option", { value: o, class: "bg-[#14161d]" }, o)));
     return {
         el: h("label", { class: ROW }, h("span", { class: LABEL }, label), sel),
         update: (s): void => { sel.value = read(s); }
@@ -51,7 +52,7 @@ function select<T extends string>(label: string, options: readonly T[], read: (s
 
 function toggle(label: string, read: (s: Settings) => boolean, write: (v: boolean) => void): Control {
     const box = h("input", {
-        type: "checkbox", class: "w-5 h-5 accent-white",
+        type: "checkbox", class: "focus-ring w-[18px] h-[18px] accent-accent cursor-pointer",
         onchange: (e: Event) => write((e.currentTarget as HTMLInputElement).checked)
     });
     return {
@@ -63,7 +64,7 @@ function toggle(label: string, read: (s: Settings) => boolean, write: (v: boolea
 function color(label: string, read: (s: Settings) => [number, number, number], write: (v: [number, number, number]) => void): Control {
     const toHex = (c: [number, number, number]): string => "#" + c.map(v => Math.round(v * 255).toString(16).padStart(2, "0")).join("");
     const input = h("input", {
-        type: "color", "aria-label": label, class: "w-12 h-7 bg-transparent",
+        type: "color", "aria-label": label, class: "focus-ring w-12 h-7 rounded bg-transparent cursor-pointer",
         oninput: (e: Event) => {
             const hex = (e.currentTarget as HTMLInputElement).value;
             write([1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) / 255 * 1000) / 1000) as [number, number, number]);
@@ -76,10 +77,10 @@ function color(label: string, read: (s: Settings) => [number, number, number], w
 }
 
 /**
- * 💡 Light panel (SPEC §5): bottom sheet on phones, side panel on larger screens.
+ * Light tab of the inspector (SPEC §5, §12.3): three simple sliders, Advanced, High quality.
  * Changes apply live and are remembered on this device only.
  */
-export function mountLightPanel(root: HTMLElement, app: AppActions): void {
+export function createLightTab(app: AppActions): { el: HTMLElement; render: (s: AppState, prev?: AppState) => void } {
     const set = (p: Partial<RenderSettings>): void => app.setLightTweak(p);
     const light = (s: Settings): ReturnType<typeof resolveLightValues> => resolveLightValues(s);
 
@@ -106,64 +107,47 @@ export function mountLightPanel(root: HTMLElement, app: AppActions): void {
 
     // "High quality" (SPEC §3.6): device setting, not part of the character's look.
     const hqBox = h("input", {
-        type: "checkbox", class: "w-5 h-5 accent-white",
+        type: "checkbox", class: "focus-ring w-[18px] h-[18px] accent-accent cursor-pointer",
         onchange: (e: Event) => app.setHighQuality((e.currentTarget as HTMLInputElement).checked)
     });
-    const hqNote = h("span", { class: "text-xs text-gray-400" });
+    const hqNote = h("span", { class: "text-[12px] text-ink-3" });
     const hqRow = h("label", { class: ROW + " cursor-pointer" }, h("span", { class: LABEL }, "High quality"), hqBox, hqNote);
 
     const jsonBox = h("textarea", {
         readonly: true, "aria-label": "Fix as JSON", rows: 6,
-        class: "w-full font-mono text-[11px] bg-black/40 text-gray-200 rounded p-2 hidden"
+        class: "w-full font-mono text-[11px] bg-black/40 text-ink-2 rounded-lg p-2 ring-1 ring-line hidden"
     });
-    const btn = "px-3 py-1.5 rounded-xl text-sm font-semibold";
-    const custom = h("p", { class: "text-xs text-amber-300" }, "Your own settings are active on this device.");
+    const custom = h("p", { class: "text-[12px] text-warn" }, "Your own settings are active on this device.");
 
-    const panel = h("div", {
-        class: "glass pointer-events-auto fixed z-30 text-ink flex flex-col gap-3 p-4 overflow-y-auto "
-            + "inset-x-0 bottom-0 max-h-[55vh] rounded-t-panel "
-            + "sm:inset-x-auto sm:bottom-auto sm:right-[76px] sm:top-1/2 sm:-translate-y-1/2 sm:w-[320px] sm:max-h-[80vh] sm:rounded-panel hidden",
-        role: "dialog", "aria-label": "Light",
-        style: "padding-bottom:calc(1rem + env(safe-area-inset-bottom));"
-    },
-    h("div", { class: "flex items-center justify-between" },
-        h("h2", { class: "text-base font-semibold" }, "Light"),
-        h("button", { class: "text-xl px-2", "aria-label": "Close light panel", onclick: () => app.toggleLightPanel() }, "✕")),
-    ...simple.map(c => c.el),
-    h("details", { class: "flex flex-col gap-2" },
-        h("summary", { class: "cursor-pointer text-sm text-gray-300 select-none py-1" }, "Advanced"),
-        h("div", { class: "flex flex-col gap-2 pt-2" }, ...advanced.map(c => c.el), hqRow)),
-    custom,
-    h("div", { class: "flex gap-2 flex-wrap" },
-        h("button", { class: btn + " bg-white/10 hover:bg-white/20", onclick: () => app.resetLightTweaks() }, "Reset"),
-        h("button", {
-            class: btn + " bg-white text-black hover:bg-gray-200",
-            onclick: () => {
-                void app.copyLightFix().then(json => {
-                    jsonBox.value = json;
-                    jsonBox.classList.remove("hidden");
-                    jsonBox.select();
-                });
-            }
-        }, "Copy fix as JSON")),
-    jsonBox);
-    root.append(panel);
-
-    document.addEventListener("keydown", e => {
-        if (e.key === "Escape" && app.store.get().lightPanelOpen) app.toggleLightPanel();
-    });
+    const el = h("div", { class: "flex flex-col gap-3" },
+        ...simple.map(c => c.el),
+        h("details", { class: "group flex flex-col gap-2" },
+            h("summary", { class: "focus-ring cursor-pointer select-none rounded py-1 text-[13px] text-ink-2 hover:text-ink" }, "Advanced"),
+            h("div", { class: "flex flex-col gap-2 pt-2" }, ...advanced.map(c => c.el), hqRow)),
+        custom,
+        h("div", { class: "flex flex-wrap gap-2" },
+            h("button", { type: "button", class: SECONDARY_BTN, onclick: () => app.resetLightTweaks() }, "Reset"),
+            h("button", {
+                type: "button", class: PRIMARY_BTN,
+                title: "For fixing a character for everyone: copies the settings as an overrides.json entry",
+                onclick: () => {
+                    void app.copyLightFix().then(json => {
+                        jsonBox.value = json;
+                        jsonBox.classList.remove("hidden");
+                        jsonBox.select();
+                    });
+                }
+            }, "Copy fix as JSON")),
+        jsonBox);
 
     const all = [...simple, ...advanced];
     const render = (s: AppState, prev?: AppState): void => {
-        panel.classList.toggle("hidden", !s.lightPanelOpen);
-        if (!s.lightPanelOpen) return;
         hqBox.checked = s.highQuality;
         hqNote.textContent = s.autoQuality ? `auto · ${Math.round(s.renderScale * 100)}% resolution` : "full resolution";
-        if (prev && prev.light === s.light && prev.lightPanelOpen) return;
+        if (prev && prev.light === s.light && prev.inspector === "light") return;
         for (const c of all) c.update(s.light.effective);
         custom.classList.toggle("hidden", !s.light.hasTweaks);
-        if (!s.lightPanelOpen) jsonBox.classList.add("hidden");
+        if (prev?.inspector !== "light") jsonBox.classList.add("hidden");
     };
-    render(app.store.get());
-    app.store.subscribe(render);
+    return { el, render };
 }

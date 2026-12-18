@@ -31,16 +31,11 @@ export class ReferenceSheets {
         private readonly _mobile: boolean
     ) {}
 
-    public openChooser(): void {
-        if (!this._viewer.model || this._store.get().sheet.busy) return;
-        this._patch({ chooser: true });
-    }
-
     public close(): void {
         const r = this._store.get().sheet.result;
         if (r) URL.revokeObjectURL(r.url);
         this._blob = null;
-        this._patch({ chooser: false, result: null });
+        this._patch({ result: null });
     }
 
     public async create(mode: SheetMode): Promise<void> {
@@ -71,7 +66,8 @@ export class ReferenceSheets {
                     rarity: entry.rarity,
                     game: isGame(game) ? GAME_NAMES[game] : "",
                     link: window.location.href,
-                    dark: s.darkMode
+                    dark: s.darkMode,
+                    transparent: s.backdrop === "cutout"
                 },
                 elementIconUrl: elementIcon ? upstreamRes(elementIcon) : "",
                 weaponIconUrl: weaponIcon ? upstreamRes(weaponIcon) : "",

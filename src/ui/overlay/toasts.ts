@@ -1,9 +1,9 @@
 import { CircleX, Info, TriangleAlert, X } from "lucide";
 
-import type { AppActions } from "../app/actions";
-import type { AppState } from "../app/state";
-import { clear, h } from "./kit/dom";
-import { icon } from "./kit/icon";
+import type { AppActions } from "../../app/actions";
+import type { AppState } from "../../app/state";
+import { clear, h } from "../kit/dom";
+import { icon } from "../kit/icon";
 
 const KIND = {
     info: { def: Info, color: "text-signal" },

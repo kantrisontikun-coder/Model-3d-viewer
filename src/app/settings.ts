@@ -1,5 +1,6 @@
 import { CLASSIC_SETTINGS, sanitizeSettings } from "../shared/renderSettings";
 import type { RenderSettings } from "../shared/renderSettings";
+import type { Backdrop } from "../shared/types";
 
 const DEVICE_KEY = "mv.renderTweaks.v1";
 
@@ -37,6 +38,27 @@ export function takeFirstVisitHint(): boolean {
         return true;
     } catch {
         return false; // reason: storage disabled — better no hint than the hint on every visit
+    }
+}
+
+const BACKDROP_KEY = "mv.backdrop.v1";
+const BACKDROPS: readonly Backdrop[] = ["stage", "hoyo-dark", "hoyo-light", "studio-dark", "studio-light", "cutout"];
+
+/** Background choice (SPEC §12.3), stored on this device only. */
+export function loadBackdrop(): Backdrop {
+    try {
+        const v = localStorage.getItem(BACKDROP_KEY);
+        return BACKDROPS.find(b => b === v) ?? "stage";
+    } catch {
+        return "stage"; // reason: storage disabled — upstream default (stage on)
+    }
+}
+
+export function saveBackdrop(b: Backdrop): void {
+    try {
+        localStorage.setItem(BACKDROP_KEY, b);
+    } catch {
+        // reason: storage full/disabled; the choice then only lasts for this visit
     }
 }
 

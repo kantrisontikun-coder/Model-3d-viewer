@@ -1,7 +1,7 @@
 import type { FilterKey } from "../shared/gameFilters";
 import type { RenderSettings } from "../shared/renderSettings";
 import { CLASSIC_SETTINGS } from "../shared/renderSettings";
-import type { Character, GameId, MissingTexture } from "../shared/types";
+import type { Backdrop, Character, GameId, MissingTexture } from "../shared/types";
 
 export interface FilterEntry {
     key: FilterKey;
@@ -12,6 +12,9 @@ export type SortKey = "id" | "name";
 
 /** Catalog pill: one game, or every game at once (SPEC §12.2). */
 export type CatalogTab = GameId | "All";
+
+/** Tabs of the inspector panel on the right (SPEC §12.3). */
+export type InspectorTab = "pose" | "light" | "background" | "sheet" | "local";
 
 /** Quick rarity filter: "" = all, "5" = 5★/S, "4" = 4★/A, "6" = NPC (upstream rarity 6, D22). */
 export type RarityFilter = "" | "5" | "4" | "6";
@@ -40,8 +43,11 @@ export interface AppState {
     current: { character: Character; outfitIndex: number } | null;
     missingTextures: MissingTexture[];
     isLoading: boolean;
+    /** Background choice (SPEC §12.3), remembered on this device. */
+    backdrop: Backdrop;
+    /** Derived from `backdrop`: dark look (reference sheet theme). */
     darkMode: boolean;
-    /** Upstream "charScreenMode": element stage sphere + particles shown. */
+    /** Derived from `backdrop`: element stage sphere + particles shown (upstream "charScreenMode"). */
     stageMode: boolean;
     panelOpen: boolean;
     tab: CatalogTab;
@@ -52,7 +58,8 @@ export interface AppState {
     search: string;
     textureReportOpen: boolean;
     toasts: Toast[];
-    lightPanelOpen: boolean;
+    /** Open inspector tab, or null when only the rail is shown. */
+    inspector: InspectorTab | null;
     /** Effective look, the character's own look and whether this device has tweaks (SPEC §5). */
     light: { effective: RenderSettings; defaults: RenderSettings; hasTweaks: boolean };
     /** "High quality" switch (SPEC §3.6) and the current render resolution fraction. */
@@ -65,12 +72,10 @@ export interface AppState {
     /** 🕴 Pose mode (SPEC §6): on/off, and whether the current model can be posed. */
     poseMode: boolean;
     canPose: boolean;
-    /** 🖼 Reference sheet (SPEC §7): chooser open, capture progress, finished result. */
-    sheet: { chooser: boolean; busy: boolean; done: number; total: number; result: SheetResultInfo | null };
+    /** 🖼 Reference sheet (SPEC §7): capture progress, finished result. */
+    sheet: { busy: boolean; done: number; total: number; result: SheetResultInfo | null };
     /** 📂 Several models in the opened files: the user picks one (SPEC §8). */
     localChoice: { label: string; paths: string[] } | null;
-    /** 📂 Open dialog visible. */
-    openDialog: boolean;
     /** Camera pill: orthographic view on (SPEC §12.4). */
     ortho: boolean;
 }
@@ -89,6 +94,7 @@ export function createInitialState(): AppState {
         current: null,
         missingTextures: [],
         isLoading: false,
+        backdrop: "stage",
         darkMode: true,
         stageMode: true,
         panelOpen: false,
@@ -100,7 +106,7 @@ export function createInitialState(): AppState {
         search: "",
         textureReportOpen: false,
         toasts: [],
-        lightPanelOpen: false,
+        inspector: null,
         light: { effective: { ...CLASSIC_SETTINGS }, defaults: { ...CLASSIC_SETTINGS }, hasTweaks: false },
         highQuality: false,
         autoQuality: false,
@@ -108,9 +114,8 @@ export function createInitialState(): AppState {
         outfitIcons: {},
         poseMode: false,
         canPose: false,
-        sheet: { chooser: false, busy: false, done: 0, total: 0, result: null },
+        sheet: { busy: false, done: 0, total: 0, result: null },
         localChoice: null,
-        openDialog: false,
         ortho: false
     };
 }

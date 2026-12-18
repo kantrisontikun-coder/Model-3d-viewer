@@ -8,7 +8,7 @@ import type { ViewerScene } from "../scene/viewerScene";
 import type { SheetMode } from "../shared/sheetModes";
 import type { RenderSettings } from "../shared/renderSettings";
 import { toSlug } from "../shared/slug";
-import type { CameraView, Character, GameId } from "../shared/types";
+import type { Backdrop, CameraView, Character, GameId } from "../shared/types";
 import { GAME_IDS } from "../shared/types";
 import type { AppActions } from "./actions";
 import { CharacterLoader } from "./characterLoader";
@@ -18,9 +18,9 @@ import { CharacterSearch } from "./search";
 import { LocalModels } from "./localModels";
 import { Look } from "./look";
 import { PoseMode } from "./poseMode";
-import { takeFirstVisitHint } from "./settings";
+import { loadBackdrop, saveBackdrop, takeFirstVisitHint } from "./settings";
 import { ReferenceSheets } from "./referenceSheets";
-import type { AppState, CatalogTab, FilterEntry, RarityFilter, SortKey } from "./state";
+import type { AppState, CatalogTab, FilterEntry, InspectorTab, RarityFilter, SortKey } from "./state";
 import { Store } from "./store";
 import { createInitialState } from "./state";
 import { Toaster } from "./toaster";
@@ -56,6 +56,7 @@ export class AppController implements AppActions {
         engine.onContextLostObservable.add(() => this._toaster.show("warning", "Graphics were reset by the device — restoring…"));
         engine.onContextRestoredObservable.add(() => this._toaster.show("info", "Graphics restored."));
         window.addEventListener("hashchange", () => this._openFromHash());
+        this._applyBackdrop(loadBackdrop());
     }
 
     // ── Boot ────────────────────────────────────────────────────────────────
@@ -127,10 +128,6 @@ export class AppController implements AppActions {
 
     // ── Reference sheet (SPEC §7) ───────────────────────────────────────────
 
-    public openSheetChooser(): void {
-        this._sheets.openChooser();
-    }
-
     public closeSheet(): void {
         this._sheets.close();
     }
@@ -149,17 +146,11 @@ export class AppController implements AppActions {
 
     // ── Local model (SPEC §8) ───────────────────────────────────────────────
 
-    public setOpenDialog(open: boolean): void {
-        this.store.set({ openDialog: open, panelOpen: false, lightPanelOpen: false });
-    }
-
     public openLocalFiles(files: readonly File[]): void {
-        this.store.set({ openDialog: false });
         void this._local.openFiles(files);
     }
 
     public openLocalDrop(dt: DataTransfer): void {
-        this.store.set({ openDialog: false });
         this._local.openDrop(dt);
     }
 
@@ -185,8 +176,15 @@ export class AppController implements AppActions {
 
     // ── Light panel (SPEC §5) ───────────────────────────────────────────────
 
-    public toggleLightPanel(): void {
-        this.store.set({ lightPanelOpen: !this.store.get().lightPanelOpen, panelOpen: false });
+    // ── Inspector (SPEC §12.3) ──────────────────────────────────────────────
+
+    public toggleInspector(tab: InspectorTab): void {
+        this.setInspector(this.store.get().inspector === tab ? null : tab);
+    }
+
+    /** One panel at a time: opening a tab closes the catalog (they share the screen on phones). */
+    public setInspector(tab: InspectorTab | null): void {
+        this.store.set(tab ? { inspector: tab, panelOpen: false } : { inspector: null });
     }
 
     public setLightTweak(patch: Partial<RenderSettings>): void {
@@ -212,7 +210,7 @@ export class AppController implements AppActions {
     // ── UI actions (AppActions) ─────────────────────────────────────────────
 
     public togglePanel(): void {
-        this.store.set({ panelOpen: !this.store.get().panelOpen, lightPanelOpen: false });
+        this.store.set({ panelOpen: !this.store.get().panelOpen, inspector: null });
     }
 
     public closePanel(): void {
@@ -279,24 +277,21 @@ export class AppController implements AppActions {
         void this._loader.load(cur.character, index);
     }
 
-    /** Disabled while the stage is shown, like upstream (Toolbar.tsx:33-43). */
-    public toggleDarkMode(): void {
-        const s = this.store.get();
-        if (s.stageMode) return;
-        this._viewer.setDarkMode(!s.darkMode);
-        this.store.set({ darkMode: !s.darkMode });
+    /**
+     * Background tab (SPEC §12.3). "stage" = upstream charScreenMode (element sphere + particles,
+     * dark Hoyo image behind); every other choice hides the sphere. Remembered on this device.
+     */
+    public setBackdrop(backdrop: Backdrop): void {
+        this._applyBackdrop(backdrop);
+        saveBackdrop(backdrop);
     }
 
-    /** Upstream toggleCharScreenMode (sceneBuilder.ts:1956-1968): turning the stage on forces dark mode. */
-    public toggleStage(): void {
-        const s = this.store.get();
-        const on = !s.stageMode;
-        this._viewer.setStageVisible(on);
-        if (on && !s.darkMode) {
-            this._viewer.setDarkMode(true);
-            this.store.set({ darkMode: true });
-        }
-        this.store.set({ stageMode: on });
+    private _applyBackdrop(backdrop: Backdrop): void {
+        const stage = backdrop === "stage";
+        this._viewer.setStageVisible(stage);
+        this._viewer.setBackdrop(stage ? "hoyo-dark" : backdrop);
+        const dark = stage || backdrop === "hoyo-dark" || backdrop === "studio-dark";
+        this.store.set({ backdrop, stageMode: stage, darkMode: dark });
     }
 
     public setTextureReportOpen(open: boolean): void {

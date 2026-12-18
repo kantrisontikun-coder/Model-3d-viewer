@@ -14,6 +14,8 @@ export interface Theme {
     chip: string;
     link: string;
     vignette: string;
+    /** Cutout background (D24): no page or panel fills, the PNG stays transparent around the model. */
+    transparent: boolean;
 }
 
 /** Element accent colours (upstream ELEMENT_COLORS). */
@@ -22,14 +24,16 @@ const ELEMENT_COLORS: Record<string, string> = {
     Dendro: "#9bd44a", Cryo: "#a5e8ff", Geo: "#f6c445", HSR: "#8f7bff", Universal: "#c9a86a"
 };
 
-export function makeTheme(dark: boolean, element: string): Theme {
+export function makeTheme(dark: boolean, element: string, transparent = false): Theme {
     const accent = ELEMENT_COLORS[element] ?? "#c9a86a";
-    return dark
+    // Transparent sheets use the light theme's dark text: it stays readable on white artboards.
+    const base: Omit<Theme, "transparent"> = dark && !transparent
         ? { bg: "#16171b", panelEdge: "rgba(255,255,255,0.10)", grid: "rgba(255,255,255,0.05)", fg: "#f1f1f4", sub: "#a2a2ac",
             accent, tileBg1: "#2a2c33", tileBg2: "#1f2026", chip: "#3d3f49", link: "#7fb2ff", vignette: "rgba(0,0,0,0.25)" }
         // Upstream values (referenceSheet.ts:544-552).
         : { bg: "#ececef", panelEdge: "rgba(0,0,0,0.10)", grid: "rgba(0,0,0,0.05)", fg: "#1a1a1f", sub: "#6a6a72",
             accent, tileBg1: "#ffffff", tileBg2: "#e9e9ee", chip: "#4a4a55", link: "#2b6cb0", vignette: "rgba(0,0,0,0.06)" };
+    return { ...base, transparent };
 }
 
 /** Plain colour captured behind the model: the middle of the tile gradient (0–1 RGB). */
@@ -52,6 +56,7 @@ export function roundRect(g: CanvasRenderingContext2D, x: number, y: number, w: 
 }
 
 export function drawBackground(g: CanvasRenderingContext2D, t: Theme, w: number, h: number): void {
+    if (t.transparent) return;
     g.fillStyle = t.bg;
     g.fillRect(0, 0, w, h);
     const vg = g.createRadialGradient(w / 2, h / 2, h * 0.2, w / 2, h / 2, h * 0.8);
@@ -63,6 +68,7 @@ export function drawBackground(g: CanvasRenderingContext2D, t: Theme, w: number,
 
 /** Rounded panel with a vertical gradient, soft shadow, edge and faint blueprint grid. */
 export function drawPanel(g: CanvasRenderingContext2D, t: Theme, x: number, y: number, w: number, h: number): void {
+    if (t.transparent) return;
     const grad = g.createLinearGradient(0, y, 0, y + h);
     grad.addColorStop(0, t.tileBg1);
     grad.addColorStop(1, t.tileBg2);
@@ -154,6 +160,8 @@ export interface SheetInfo {
     /** Link to this model in the viewer (footer). */
     link: string;
     dark: boolean;
+    /** Cutout background: transparent PNG (D24). */
+    transparent: boolean;
 }
 
 /** Header: accent bar, name, info chips, game name (upstream drawHeader without the QR code). */

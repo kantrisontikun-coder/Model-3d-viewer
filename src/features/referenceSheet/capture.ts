@@ -72,6 +72,8 @@ function frame(cam: ArcRotateCamera, pose: CapturePose, b: ModelBounds, head: Ve
 export interface CaptureOptions {
     /** Plain background behind the model (SPEC §7: no logo, stage or UI). */
     background: [number, number, number];
+    /** Clear with alpha 0 so the tiles keep a transparent background (Cutout, D24). */
+    transparent?: boolean;
     mobile: boolean;
     onProgress?: (done: number, total: number) => void;
 }
@@ -101,7 +103,7 @@ export async function captureViews(viewer: ViewerScene, model: LoadedModel, pose
     try {
         // Only the model is drawn: the screenshot renders `renderList` as the scene's mesh list,
         // and the plain capture mode removes the background image and particles.
-        await viewer.withPlainCapture(new Color4(r, g, b, 1), async () => {
+        await viewer.withPlainCapture(new Color4(r, g, b, opts.transparent ? 0 : 1), async () => {
             for (let i = 0; i < poses.length; i++) {
                 const pose = poses[i];
                 if (!pose) continue;

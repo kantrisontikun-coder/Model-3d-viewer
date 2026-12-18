@@ -36,9 +36,9 @@ export function mountTopHud(root: HTMLElement, app: AppActions): void {
 
     const open = h("button", {
         type: "button",
-        class: "glass focus-ring pointer-events-auto flex h-11 items-center gap-2 rounded-full px-3 sm:px-4 text-[13px] font-medium text-accent hover:text-ink transition-colors cursor-pointer",
+        class: "glass focus-ring pointer-events-auto flex h-11 items-center gap-2 rounded-full px-3 sm:px-4 text-[13px] font-medium text-accent hover:text-ink aria-pressed:ring-1 aria-pressed:ring-accent transition-colors cursor-pointer",
         title: "Open a model from this device (.zip or .bpmx)", "aria-label": "Open model",
-        onclick: () => app.setOpenDialog(true)
+        onclick: () => app.toggleInspector("local")
     }, icon(FolderOpen, 18), h("span", { class: "hidden sm:inline" }, "Open model"));
     const right = h("div", { class: "flex items-center gap-2" }, open, mountInfoPopover());
 
@@ -59,6 +59,7 @@ export function mountTopHud(root: HTMLElement, app: AppActions): void {
     let lastMissing = -1;
     const render = (s: AppState): void => {
         catalog.setAttribute("aria-expanded", String(s.panelOpen));
+        open.setAttribute("aria-pressed", String(s.inspector === "local"));
         catalog.setAttribute("aria-pressed", String(s.panelOpen));
         const cur = s.current;
         name.textContent = cur ? cur.character.base.name : s.phase === "booting" ? "Loading…" : "";

@@ -1,7 +1,7 @@
 import type { SheetMode } from "../shared/sheetModes";
 import type { RenderSettings } from "../shared/renderSettings";
-import type { CameraView, Character, GameId } from "../shared/types";
-import type { AppState, CatalogTab, FilterEntry, RarityFilter, SortKey } from "./state";
+import type { Backdrop, CameraView, Character, GameId } from "../shared/types";
+import type { AppState, CatalogTab, FilterEntry, InspectorTab, RarityFilter, SortKey } from "./state";
 import type { Store } from "./store";
 
 /** Everything the UI may do. Implemented by the controller (AGENTS.md §2.2: ui → app). */
@@ -22,11 +22,13 @@ export interface AppActions {
     visibleCharacters(): Character[];
     selectCharacter(c: Character): void;
     selectOutfit(index: number): void;
-    toggleDarkMode(): void;
-    toggleStage(): void;
+    /** Background tab (SPEC §12.3): stage sphere, Hoyo images, studio colours or Cutout. */
+    setBackdrop(b: Backdrop): void;
     setTextureReportOpen(open: boolean): void;
     dismissToast(id: number): void;
-    toggleLightPanel(): void;
+    /** Opens a tab of the inspector, or closes it when that tab is already open. */
+    toggleInspector(tab: InspectorTab): void;
+    setInspector(tab: InspectorTab | null): void;
     /** Device-only tweak; applied live and remembered on this device. */
     setLightTweak(patch: Partial<RenderSettings>): void;
     resetLightTweaks(): void;
@@ -35,12 +37,11 @@ export interface AppActions {
     setHighQuality(on: boolean): void;
     togglePoseMode(): void;
     resetPose(): void;
-    openSheetChooser(): void;
+    /** Closes the reference sheet preview. */
     closeSheet(): void;
     createSheet(mode: SheetMode): void;
     saveSheet(): void;
     shareSheet(): void;
-    setOpenDialog(open: boolean): void;
     /** Files from a picker: .zip, .bpmx, loose model files or a folder. */
     openLocalFiles(files: readonly File[]): void;
     /** Must be called synchronously from the drop event handler. */
