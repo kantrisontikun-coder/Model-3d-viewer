@@ -12,7 +12,7 @@ import type { CameraView, Character, GameId } from "../shared/types";
 import { GAME_IDS } from "../shared/types";
 import type { AppActions } from "./actions";
 import { CharacterLoader } from "./characterLoader";
-import { toggleFilterIn, visibleCharacters } from "./panelList";
+import { matchesRarity, toggleFilterIn, visibleCharacters } from "./panelList";
 import { parseHash } from "./router";
 import { CharacterSearch } from "./search";
 import { LocalModels } from "./localModels";
@@ -20,7 +20,7 @@ import { Look } from "./look";
 import { PoseMode } from "./poseMode";
 import { takeFirstVisitHint } from "./settings";
 import { ReferenceSheets } from "./referenceSheets";
-import type { AppState, FilterEntry } from "./state";
+import type { AppState, CatalogTab, FilterEntry, RarityFilter, SortKey } from "./state";
 import { Store } from "./store";
 import { createInitialState } from "./state";
 import { Toaster } from "./toaster";
@@ -219,8 +219,18 @@ export class AppController implements AppActions {
         this.store.set({ panelOpen: false });
     }
 
-    public setTab(tab: GameId): void {
+    public setTab(tab: CatalogTab): void {
         this.store.set({ tab });
+    }
+
+    public setRarity(rarity: RarityFilter): void {
+        this.store.set({ rarity });
+    }
+
+    public clearFilters(): void {
+        const s = this.store.get();
+        const filters = s.tab === "All" ? s.filters : { ...s.filters, [s.tab]: [] };
+        this.store.set({ search: "", rarity: "", filters });
     }
 
     public setSearch(q: string): void {
@@ -235,14 +245,25 @@ export class AppController implements AppActions {
         this.store.set({ sortAscending: !this.store.get().sortAscending });
     }
 
+    public setSort(sortKey: SortKey, sortAscending: boolean): void {
+        this.store.set({ sortKey, sortAscending });
+    }
+
     public toggleSortKey(): void {
         this.store.set({ sortKey: this.store.get().sortKey === "id" ? "name" : "id" });
     }
 
     public visibleCharacters(): Character[] {
         const s = this.store.get();
-        if (s.search.trim() && this._search) return this._search.search(s.search);
-        return visibleCharacters(s.byGame[s.tab], s.filters[s.tab], s.sortKey, s.sortAscending);
+        if (s.search.trim() && this._search) return this._search.search(s.search).filter(c => matchesRarity(c, s.rarity));
+        // Extras (Paimon, Pom-Pom…) close their game's list, as upstream; hidden while a rarity filter is on.
+        if (s.tab === "All") {
+            const all = GAME_IDS.flatMap(g => s.byGame[g]);
+            const extras = s.rarity ? [] : GAME_IDS.flatMap(g => s.extraByTab[g] ?? []);
+            return [...visibleCharacters(all, [], s.sortKey, s.sortAscending, s.rarity), ...extras];
+        }
+        const extra = s.rarity || s.filters[s.tab].length ? undefined : s.extraByTab[s.tab];
+        return [...visibleCharacters(s.byGame[s.tab], s.filters[s.tab], s.sortKey, s.sortAscending, s.rarity), ...(extra ? [extra] : [])];
     }
 
     public selectCharacter(c: Character): void {

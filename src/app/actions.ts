@@ -1,7 +1,7 @@
 import type { SheetMode } from "../shared/sheetModes";
 import type { RenderSettings } from "../shared/renderSettings";
 import type { CameraView, Character, GameId } from "../shared/types";
-import type { AppState, FilterEntry } from "./state";
+import type { AppState, CatalogTab, FilterEntry, RarityFilter, SortKey } from "./state";
 import type { Store } from "./store";
 
 /** Everything the UI may do. Implemented by the controller (AGENTS.md §2.2: ui → app). */
@@ -9,12 +9,16 @@ export interface AppActions {
     readonly store: Store<AppState>;
     togglePanel(): void;
     closePanel(): void;
-    setTab(tab: GameId): void;
+    setTab(tab: CatalogTab): void;
+    setRarity(rarity: RarityFilter): void;
+    /** Clears search, rarity and the element/weapon filters of the current tab. */
+    clearFilters(): void;
     setSearch(q: string): void;
     toggleFilter(tab: GameId, key: FilterEntry["key"], value: string): void;
     toggleSortAscending(): void;
     toggleSortKey(): void;
-    /** Characters to show in the panel for the current tab/filters/search. */
+    setSort(key: SortKey, ascending: boolean): void;
+    /** Characters to show in the catalog for the current tab/filters/search (extras included). */
     visibleCharacters(): Character[];
     selectCharacter(c: Character): void;
     selectOutfit(index: number): void;

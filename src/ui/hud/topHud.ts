@@ -58,6 +58,8 @@ export function mountTopHud(root: HTMLElement, app: AppActions): void {
 
     let lastMissing = -1;
     const render = (s: AppState): void => {
+        catalog.setAttribute("aria-expanded", String(s.panelOpen));
+        catalog.setAttribute("aria-pressed", String(s.panelOpen));
         const cur = s.current;
         name.textContent = cur ? cur.character.base.name : s.phase === "booting" ? "Loading…" : "";
         nameBox.classList.toggle("invisible", !cur && s.phase !== "booting");

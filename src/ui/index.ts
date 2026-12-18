@@ -1,6 +1,6 @@
 import type { AppActions } from "../app/actions";
 import { mountCameraPill } from "./camera/cameraPill";
-import { mountCharacterPanel } from "./characterPanel";
+import { mountCatalog } from "./catalog/catalogPanel";
 import { mountDialogs } from "./dialogs";
 import { mountTopHud } from "./hud/topHud";
 import { mountRail } from "./inspector/rail";
@@ -16,7 +16,7 @@ export function mountUi(root: HTMLElement, app: AppActions): void {
     mountRail(root, app);
     mountCameraPill(root, app);
     mountToasts(root, app);
-    mountCharacterPanel(root, app);
+    mountCatalog(root, app);
     mountLightPanel(root, app);
     mountSheetDialogs(root, app);
     mountOpenDialogs(root, app);

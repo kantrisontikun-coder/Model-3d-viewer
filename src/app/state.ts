@@ -10,6 +10,12 @@ export interface FilterEntry {
 
 export type SortKey = "id" | "name";
 
+/** Catalog pill: one game, or every game at once (SPEC §12.2). */
+export type CatalogTab = GameId | "All";
+
+/** Quick rarity filter: "" = all, "5" = 5★/S, "4" = 4★/A, "6" = NPC (upstream rarity 6, D22). */
+export type RarityFilter = "" | "5" | "4" | "6";
+
 export interface Toast {
     id: number;
     kind: "info" | "warning" | "error";
@@ -38,7 +44,8 @@ export interface AppState {
     /** Upstream "charScreenMode": element stage sphere + particles shown. */
     stageMode: boolean;
     panelOpen: boolean;
-    tab: GameId;
+    tab: CatalogTab;
+    rarity: RarityFilter;
     filters: Record<GameId, FilterEntry[]>;
     sortKey: SortKey;
     sortAscending: boolean;
@@ -86,6 +93,7 @@ export function createInitialState(): AppState {
         stageMode: true,
         panelOpen: false,
         tab: "Genshin",
+        rarity: "",
         filters: emptyGames(() => []),
         sortKey: "id",
         sortAscending: false,

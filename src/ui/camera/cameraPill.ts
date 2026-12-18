@@ -6,7 +6,7 @@ import { h } from "../kit/dom";
 const SEG = "focus-ring pointer-events-auto h-9 rounded-full px-3.5 text-[13px] font-medium text-ink-2 transition-colors "
     + "hover:text-ink hover:bg-hover cursor-pointer aria-pressed:text-accent aria-pressed:bg-accent-soft";
 
-const PHONE = window.matchMedia("(max-width: 639px)");
+const WIDE = window.matchMedia("(min-width: 768px)");
 
 /**
  * Camera pill, bottom centre (SPEC §12.4): Front · Side · Back turn the camera at the current
@@ -21,7 +21,7 @@ export function mountCameraPill(root: HTMLElement, app: AppActions): void {
     }, "Ortho");
 
     const pill = h("div", {
-        class: "glass pointer-events-auto absolute left-1/2 bottom-4 -translate-x-1/2 flex items-center gap-0.5 rounded-full p-1 select-none",
+        class: "glass pointer-events-auto absolute left-1/2 bottom-4 -translate-x-1/2 transition-[left] duration-250 flex items-center gap-0.5 rounded-full p-1 select-none",
         role: "toolbar", "aria-label": "Camera",
         style: "margin-bottom:env(safe-area-inset-bottom);"
     }, view("front", "Front"), view("side", "Side"), view("back", "Back"),
@@ -30,11 +30,14 @@ export function mountCameraPill(root: HTMLElement, app: AppActions): void {
 
     const render = (s: AppState): void => {
         ortho.setAttribute("aria-pressed", String(s.ortho));
-        // On phones the bottom sheets take the bottom of the screen.
+        // Below 768 px the catalog and tool panels are bottom sheets that take the bottom of the screen.
         const sheetOpen = s.lightPanelOpen || s.panelOpen;
-        pill.classList.toggle("hidden", PHONE.matches && sheetOpen);
+        pill.classList.toggle("hidden", !WIDE.matches && sheetOpen);
+        // Desktop/tablet: the catalog drawer (left 12 px + 400 px) covers the left side, so centre
+        // the pill in the space that is left.
+        pill.style.left = s.panelOpen && WIDE.matches ? "calc(50% + 206px)" : "";
     };
     render(app.store.get());
     app.store.subscribe(render);
-    PHONE.addEventListener("change", () => render(app.store.get()));
+    WIDE.addEventListener("change", () => render(app.store.get()));
 }

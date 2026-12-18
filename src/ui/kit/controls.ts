@@ -9,7 +9,7 @@ import { h } from "./dom";
 
 /** Round glass button with one icon (HUD, rail). 44 px = comfortable touch target. */
 export const ROUND_BTN = "glass focus-ring pointer-events-auto relative grid place-items-center w-11 h-11 rounded-full text-ink "
-    + "transition-colors hover:bg-[rgb(30_33_44/0.82)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer";
+    + "transition-colors hover:bg-[rgb(30_33_44/0.82)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer aria-pressed:text-accent";
 
 /** Button inside a glass capsule or rail (no glass of its own). */
 export const PLAIN_BTN = "focus-ring pointer-events-auto relative grid place-items-center w-10 h-10 sm:w-11 sm:h-11 rounded-full text-ink-2 "
