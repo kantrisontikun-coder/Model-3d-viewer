@@ -15,13 +15,21 @@ if (!base) {
 }
 const inCi = !!process.env.GITHUB_ACTIONS;
 let failed = 0;
+const lines = [];
+// GitHub keeps at most 10 annotations of each kind per step, so passes are collected into one
+// summary notice at the end and only failures become separate error annotations.
 const report = (ok, title, detail) => {
     if (!ok) failed++;
     const line = `${ok ? "PASS" : "FAIL"} ${title}: ${detail}`;
-    console.log(inCi ? `::${ok ? "notice" : "error"} title=${title}::${line}` : line);
+    lines.push(line);
+    console.log(inCi && !ok ? `::error title=${title}::${line}` : line);
 };
 
-/** Share of pixels that differ clearly from the corner colour (a drawn model ≈ 5–40 %). */
+/**
+ * Share of pixels in the centre that differ clearly from its first pixel (a drawn model ≈ 5–40 %),
+ * plus a small JPEG of the whole view. With SMOKE_THUMBS=1 the JPEG is printed as a base64 notice
+ * so a reviewer without a browser can look at it (it is never saved or committed).
+ */
 async function drawnShare(page) {
     const png = (await page.screenshot()).toString("base64");
     return page.evaluate(async b64 => {
@@ -40,9 +48,14 @@ async function drawnShare(page) {
         for (let i = 0; i < d.length; i += 4) {
             if (Math.abs(d[i] - r0) + Math.abs(d[i + 1] - g0) + Math.abs(d[i + 2] - b0) > 60) diff++;
         }
-        return diff / (d.length / 4);
+        const t = document.createElement("canvas");
+        t.width = 360; t.height = Math.round(img.height * 360 / img.width);
+        t.getContext("2d").drawImage(img, 0, 0, t.width, t.height);
+        return { share: diff / (d.length / 4), thumb: t.toDataURL("image/jpeg", 0.55).split(",")[1] };
     }, png);
 }
+const thumbs = [];
+const thumb = (name, data) => { if (process.env.SMOKE_THUMBS) thumbs.push([name, data]); };
 
 const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 const targets = [
@@ -72,12 +85,14 @@ for (const t of targets) {
     const ds = await page.evaluate(() => ({ ...document.body.dataset }));
     report(ready && ds.phase !== "fatal", `${t.name}-load`, `character "${ds.character ?? ""}", phase ${ds.phase}, ${Math.round((Date.now() - t0) / 1000)} s`);
     report(ds.missingTextures === "0", `${t.name}-textures`, `missing textures: ${ds.missingTextures}`);
-    const share = await drawnShare(page);
+    const { share, thumb: view } = await drawnShare(page);
+    thumb(`${t.name}-view`, view);
     report(share > 0.03, `${t.name}-drawn`, `${(share * 100).toFixed(1)} % of the centre is drawn`);
 
     // Info popover: credits + non-commercial note (D21, D26).
     await page.getByRole("button", { name: "About and controls" }).click();
     const about = await page.getByRole("dialog", { name: "About this viewer" }).innerText();
+    thumb(`${t.name}-about`, (await drawnShare(page)).thumb);
     report(/Phoshco/.test(about) && /non-commercial/.test(about), `${t.name}-about`, "credits and non-commercial note shown");
     await page.keyboard.press("Escape");
 
@@ -90,5 +105,9 @@ for (const t of targets) {
     await context.close();
 }
 await browser.close();
+if (inCi) {
+    console.log(`::notice title=smoke summary::${lines.join(" | ")}`);
+    for (const [name, data] of thumbs.slice(0, 8)) console.log(`::notice title=thumb ${name}::${data}`);
+}
 console.log(failed ? `${failed} check(s) failed` : "all checks passed");
 process.exit(failed ? 1 : 0);
