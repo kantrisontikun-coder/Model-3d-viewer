@@ -37,7 +37,7 @@ export function mountTopHud(root: HTMLElement, app: AppActions): void {
     const open = h("button", {
         type: "button",
         class: "glass focus-ring pointer-events-auto flex h-11 items-center gap-2 rounded-full px-3 sm:px-4 text-[13px] font-medium text-accent hover:text-ink aria-pressed:ring-1 aria-pressed:ring-accent transition-colors cursor-pointer",
-        title: "Open a model from this device (.zip or .bpmx)", "aria-label": "Open model",
+        title: "Open a model from this device (.zip, .bpmx or .vrm)", "aria-label": "Open model",
         onclick: () => app.toggleInspector("local")
     }, icon(FolderOpen, 18), h("span", { class: "hidden sm:inline" }, "Open model"));
     const right = h("div", { class: "flex items-center gap-2" }, open, mountInfoPopover());

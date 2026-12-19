@@ -101,6 +101,56 @@ for (const t of targets) {
     const counterExpected = !!process.env.EXPECT_COUNTER;
     report(hosts.has("gc.zgo.at") === counterExpected, `${t.name}-counter`, `counter script ${hosts.has("gc.zgo.at") ? "loaded" : "not loaded"} (expected ${counterExpected ? "loaded" : "off"})`);
 
+    // Local VRM models (SMOKE_VRM = comma-separated paths): open, draw, pose, reference sheet.
+    for (const file of (process.env.SMOKE_VRM ?? "").split(",").filter(Boolean)) {
+        const label = `${t.name}-vrm-${file.split("/").pop().replace(/\.vrm$/i, "")}`;
+        const before = await page.evaluate(() => document.body.dataset.character);
+        await page.locator("input[type=file][multiple]").first().setInputFiles(file);
+        let opened = true;
+        try {
+            await page.waitForFunction(b => document.body.dataset.character !== b && document.body.dataset.loading === "false", before, { timeout: 120000 });
+            await page.waitForTimeout(2000);
+        } catch {
+            opened = false;
+        }
+        const vds = await page.evaluate(() => ({ ...document.body.dataset }));
+        report(opened, `${label}-open`, `character "${vds.character}"`);
+        if (!opened) continue;
+        const shot = await drawnShare(page);
+        thumb(`${label}-front`, shot.thumb);
+        report(shot.share > 0.03, `${label}-drawn`, `${(shot.share * 100).toFixed(1)} % of the centre is drawn`);
+        report(vds.canPose === "true", `${label}-canpose`, `pose mode available: ${vds.canPose}`);
+        // Pose mode on: handles appear.
+        await page.getByRole("button", { name: "Pose", exact: true }).click();
+        const sw = page.getByRole("switch", { name: "Pose mode" });
+        await sw.click();
+        await page.waitForTimeout(800);
+        report(await sw.getAttribute("aria-checked") === "true", `${label}-posemode`, "pose mode switched on");
+        thumb(`${label}-handles`, (await drawnShare(page)).thumb);
+        await sw.click();
+        // Reference sheet, 4 views.
+        await page.getByRole("button", { name: "Reference sheet", exact: true }).click();
+        await page.getByRole("button", { name: /^4 views/ }).click();
+        const img = page.getByRole("img", { name: "Reference sheet preview" });
+        let sheet = null;
+        try {
+            await img.waitFor({ timeout: 120000 });
+            sheet = await img.evaluate(async el => {
+                await el.decode();
+                const c = document.createElement("canvas");
+                c.width = 640; c.height = Math.round(el.naturalHeight * 640 / el.naturalWidth);
+                const g = c.getContext("2d");
+                g.fillStyle = "#808080"; g.fillRect(0, 0, c.width, c.height);
+                g.drawImage(el, 0, 0, c.width, c.height);
+                return { w: el.naturalWidth, h: el.naturalHeight, thumb: c.toDataURL("image/jpeg", 0.7).split(",")[1] };
+            });
+        } catch { /* reported below */ }
+        report(!!sheet && sheet.w > 1000, `${label}-sheet`, sheet ? `${sheet.w} × ${sheet.h} px` : "no sheet");
+        if (sheet) thumb(`${label}-sheet`, sheet.thumb);
+        await page.getByRole("button", { name: "Close preview" }).click().catch(() => undefined);
+        await page.keyboard.press("Escape");
+    }
+
     report(errors.length === 0, `${t.name}-errors`, errors.length ? errors.slice(0, 3).join(" | ").slice(0, 400) : "no page errors");
     await context.close();
 }

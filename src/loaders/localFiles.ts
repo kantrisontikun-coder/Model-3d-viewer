@@ -2,7 +2,7 @@
 export interface LocalModelFile {
     /** Path inside the set, e.g. "Mint/Mint.pmx". */
     path: string;
-    kind: "pmx" | "pmd" | "bpmx";
+    kind: "pmx" | "pmd" | "bpmx" | "vrm";
     file: File;
 }
 
@@ -43,7 +43,7 @@ export function isJunk(path: string): boolean {
 
 export function modelKind(path: string): LocalModelFile["kind"] | null {
     const e = extOf(path);
-    return e === "pmx" || e === "pmd" || e === "bpmx" ? e : null;
+    return e === "pmx" || e === "pmd" || e === "bpmx" || e === "vrm" ? e : null;
 }
 
 export function normalize(path: string): string {

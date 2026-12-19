@@ -10,3 +10,12 @@ export const POSABLE_BONE_NAMES: readonly string[] = [
     "左足", "左ひざ", "左足首",
     "右足", "右ひざ", "右足首"
 ];
+
+/** The same joints as VRM humanoid bone names (VRM 0.x and 1.0 share these). */
+export const POSABLE_VRM_BONES: readonly string[] = [
+    "hips", "spine", "chest", "neck", "head",
+    "leftShoulder", "leftUpperArm", "leftLowerArm", "leftHand",
+    "rightShoulder", "rightUpperArm", "rightLowerArm", "rightHand",
+    "leftUpperLeg", "leftLowerLeg", "leftFoot",
+    "rightUpperLeg", "rightLowerLeg", "rightFoot"
+];

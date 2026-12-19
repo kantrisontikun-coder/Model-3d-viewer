@@ -21,13 +21,13 @@ const mb = (n: number): string => `${Math.round(n / 1024 / 1024)} MB`;
 /** A Character-shaped entry for a local model, so the rest of the app treats it like any other. */
 function localCharacter(model: LocalModelFile): Character {
     const file = model.path.slice(model.path.lastIndexOf("/") + 1);
-    const name = file.replace(/\.(pmx|pmd|bpmx)$/i, "");
+    const name = file.replace(/\.(pmx|pmd|bpmx|vrm)$/i, "");
     const entry = { id: 0, name, weaponType: "", element: "", gender: "", rarity: 0, directory: `local:${model.path}`, image: "", pmx: file };
     return { key: `Local/${model.path}`, game: "Local", base: entry, outfits: [{ entry, label: "Local model", isDefault: true }], aliases: [] };
 }
 
 /**
- * 📂 Open local model (SPEC §8): .zip (unpacked in memory) and .bpmx on every device, plus
+ * 📂 Open local model (SPEC §8): .zip (unpacked in memory), .bpmx and .vrm on every device, plus
  * folders and loose files on desktop. Everything stays on the device; nothing is uploaded.
  */
 export class LocalModels {
@@ -104,7 +104,7 @@ export class LocalModels {
 
     private _present(set: LocalFileSet): void {
         if (set.models.length === 0) {
-            this._toaster.show("error", `No model found in ${set.label}. Expected a .pmx, .pmd or .bpmx file.`);
+            this._toaster.show("error", `No model found in ${set.label}. Expected a .pmx, .pmd, .bpmx or .vrm file.`);
             return;
         }
         this._set = set;
@@ -131,16 +131,26 @@ export class LocalModels {
         this._loading.setProgress("Loading local model…", 0);
         this._look.holdQuality();
         try {
-            const container = await loadLocalModelContainer({
-                file: model.file,
-                kind: model.kind,
-                rootUrl: modelFolder(model),
-                referenceFiles: set.files,
-                scene: this._viewer.scene,
-                materialBuilder: builder,
-                onProgress: p => this._loading.setProgress("Loading local model…", p)
-            });
-            this._viewer.showModel(container);
+            if (model.kind === "vrm") {
+                // glTF loader is loaded on the first VRM (ADR 0004).
+                const vrm = await import("../loaders/vrm");
+                const data = new Uint8Array(await model.file.arrayBuffer());
+                const info = vrm.readVrmInfo(data);
+                if (info.title) character.base.name = info.title;
+                const container = await vrm.loadVrmContainer(data, this._viewer.scene, p => this._loading.setProgress("Loading VRM model…", p));
+                this._viewer.showVrm(container, vrm.vrmPlacement(info));
+            } else {
+                const container = await loadLocalModelContainer({
+                    file: model.file,
+                    kind: model.kind,
+                    rootUrl: modelFolder(model),
+                    referenceFiles: set.files,
+                    scene: this._viewer.scene,
+                    materialBuilder: builder,
+                    onProgress: p => this._loading.setProgress("Loading local model…", p)
+                });
+                this._viewer.showModel(container);
+            }
         } catch (err) {
             this._store.set({ isLoading: false });
             this._loading.hideLoadingUI();

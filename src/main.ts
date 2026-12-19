@@ -34,6 +34,7 @@ function boot(): void {
         document.body.dataset.loading = String(s.isLoading);
         document.body.dataset.character = s.current ? s.current.character.base.name : "";
         document.body.dataset.missingTextures = String(s.missingTextures.length);
+        document.body.dataset.canPose = String(s.canPose);
     });
 
     engine.runRenderLoop(() => viewer.scene.render());

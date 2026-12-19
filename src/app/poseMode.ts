@@ -1,11 +1,12 @@
 import type { PoseController } from "../features/pose/poseController";
-import { POSABLE_BONE_NAMES } from "../features/pose/posableBones";
+import { POSABLE_BONE_NAMES, POSABLE_VRM_BONES } from "../features/pose/posableBones";
 import type { LoadedModel, ViewerScene } from "../scene/viewerScene";
 import type { AppState } from "./state";
 import type { Store } from "./store";
 
 function hasPosableBones(model: LoadedModel | null): boolean {
-    return !!model?.mmdModel?.runtimeBones.some(b => POSABLE_BONE_NAMES.includes(b.name));
+    if (model?.mmdModel) return model.mmdModel.runtimeBones.some(b => POSABLE_BONE_NAMES.includes(b.name));
+    return POSABLE_VRM_BONES.some(name => model?.humanoid?.has(name));
 }
 
 /**

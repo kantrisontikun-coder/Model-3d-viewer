@@ -37,6 +37,17 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm install --no-save playwright@1.66.1 && npx playwright install --with-deps chromium
+      # Test avatars for the VRM checks (never committed, AGENTS.md §3): pixiv's VRM 1.0 sample
+      # (three-vrm, MIT repo; model allows redistribution) and a CC0 VRoid VRM 0.x sample.
+      - name: Download test VRM files
+        run: |
+          mkdir -p local-assets/test-vrm && cd local-assets/test-vrm
+          curl -fsSL -o VRM1_Sample.vrm https://raw.githubusercontent.com/pixiv/three-vrm/52e006029a3180f004a3fcbcdbfe2cb8ee193d89/packages/three-vrm/examples/models/VRM1_Constraint_Twist_Sample.vrm
+          if curl -fsSL -o f.zip https://opengameart.org/sites/default/files/avatarsample_f.zip; then
+            unzip -o -q f.zip && find . -iname '*.vrm' ! -name VRM1_Sample.vrm -exec mv {} VRM0_Sample.vrm \; -quit
+          fi
+          ls -la
+          echo "SMOKE_VRM=$(ls "$PWD"/*.vrm | paste -sd, -)" >> "$GITHUB_ENV"
       - run: |
           npx vite preview --port 4173 --strictPort &
           for i in $(seq 60); do curl -sf http://localhost:4173/ > /dev/null && break; sleep 1; done

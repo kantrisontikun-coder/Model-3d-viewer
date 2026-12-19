@@ -4,7 +4,6 @@ import { GizmoManager } from "@babylonjs/core/Gizmos/gizmoManager";
 import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
 import { Color3 } from "@babylonjs/core/Maths/math.color";
 import { Matrix, Quaternion, Vector3 } from "@babylonjs/core/Maths/math.vector";
-import { Space } from "@babylonjs/core/Maths/math.axis";
 import type { AbstractMesh } from "@babylonjs/core/Meshes/abstractMesh";
 import { CreateSphere } from "@babylonjs/core/Meshes/Builders/sphereBuilder";
 import type { Mesh } from "@babylonjs/core/Meshes/mesh";
@@ -12,10 +11,10 @@ import type { Observer } from "@babylonjs/core/Misc/observable";
 import type { PointerInfoPre } from "@babylonjs/core/Events/pointerEvents";
 import { UtilityLayerRenderer } from "@babylonjs/core/Rendering/utilityLayerRenderer";
 import type { Scene } from "@babylonjs/core/scene";
-import type { IMmdRuntimeBone } from "babylon-mmd/esm/Runtime/IMmdRuntimeBone";
 
 import type { LoadedModel } from "../../scene/viewerScene";
-import { POSABLE_BONE_NAMES } from "./posableBones";
+import type { PoseBone, PoseRig } from "./poseBones";
+import { createPoseRig } from "./poseBones";
 
 /** Upstream handle diameter is 0.35 (sceneBuilder.ts:583); touch screens get bigger targets (SPEC §6). */
 const HANDLE_DIAMETER = { mouse: 0.35, touch: 0.6 };
@@ -26,7 +25,7 @@ const CLICK_SLOP = 5;
 
 interface PoseHandle {
     mesh: Mesh;
-    bone: IMmdRuntimeBone;
+    bone: PoseBone;
 }
 
 /**
@@ -37,7 +36,8 @@ interface PoseHandle {
  * Differences (SPEC §6): bigger handles and screen-space tap picking on touch screens; IK is
  * switched off while posing so knee/leg handles are not overwritten by the leg IK every frame
  * (there is no animation in v1, so IK only ever re-solved the rest pose); the rest-pose reset
- * is done here rather than through babylon-mmd's private `_resetPose`.
+ * is done here rather than through babylon-mmd's private `_resetPose`. VRM models use the same
+ * handles through a different joint adapter (`poseBones.ts`).
  */
 export class PoseController {
     private _handles: PoseHandle[] = [];
@@ -46,14 +46,11 @@ export class PoseController {
     private _syncObserver: Observer<Scene> | null = null;
     private _pointerObserver: Observer<PointerInfoPre> | null = null;
     private _model: LoadedModel | null = null;
+    private _rig: PoseRig | null = null;
     private _enabled = false;
     private _dragging = false;
     private _lastHandleTap = -Infinity;
-    private readonly _tmpMatrix = new Matrix();
     private readonly _tmpQuat = new Quaternion();
-    private readonly _parentWorldRotInv = new Matrix();
-    private readonly _tmpMatrixA = new Matrix();
-    private readonly _tmpQuatA = new Quaternion();
     private readonly _tmpVec = new Vector3();
 
     public constructor(private readonly _scene: Scene, private readonly _camera: ArcRotateCamera, private readonly _touch: boolean) {}
@@ -74,8 +71,9 @@ export class PoseController {
     /** Builds handles for a model; `null` (or a model without runtime) leaves posing unavailable. */
     public attach(model: LoadedModel | null): void {
         this.dispose();
-        const mmd = model?.mmdModel;
-        if (!model || !mmd) return;
+        const rig = model ? createPoseRig(model) : null;
+        if (!model || !rig) return;
+        this._rig = rig;
 
         const util = new UtilityLayerRenderer(this._scene);
         util.setRenderCamera(this._camera);
@@ -92,8 +90,7 @@ export class PoseController {
         mat.alpha = 0.85;
 
         const diameter = this._touch ? HANDLE_DIAMETER.touch : HANDLE_DIAMETER.mouse;
-        for (const bone of mmd.runtimeBones) {
-            if (!POSABLE_BONE_NAMES.includes(bone.name)) continue;
+        for (const bone of rig.bones) {
             const sphere = CreateSphere(`poseHandle_${bone.name}`, { diameter, segments: 8 }, util.utilityLayerScene);
             sphere.material = mat;
             sphere.isPickable = true;
@@ -112,24 +109,19 @@ export class PoseController {
         const rot = gm.gizmos.rotationGizmo;
         if (rot) {
             rot.scaleRatio = this._touch ? 1.7 : 1.3;
-            rot.updateGizmoRotationToMatchAttachedMesh = true;
+            rot.updateGizmoRotationToMatchAttachedMesh = rig.alignGizmo;
             rot.onDragStartObservable.add(() => {
                 this._dragging = true;
-                const handle = this._handleOf(rot.attachedMesh);
-                if (handle) this._captureParentWorldRotationInv(handle);
+                const attached = rot.attachedMesh;
+                const handle = this._handleOf(attached);
+                if (handle && attached?.rotationQuaternion) handle.bone.beginDrag(attached.rotationQuaternion);
             });
             rot.onDragEndObservable.add(() => { this._dragging = false; });
             rot.onDragObservable.add(() => {
                 const attached = rot.attachedMesh;
                 const handle = this._handleOf(attached);
                 if (!attached?.rotationQuaternion || !handle) return;
-                // L_new = W_new × P⁻¹ with rotation matrices (Babylon's child.multiply(parent) order),
-                // applied in LOCAL space — the space the MMD runtime reads (upstream sceneBuilder.ts:617-640).
-                Matrix.FromQuaternionToRef(attached.rotationQuaternion, this._tmpMatrixA);
-                this._tmpMatrixA.multiplyToRef(this._parentWorldRotInv, this._tmpMatrixA);
-                Quaternion.FromRotationMatrixToRef(this._tmpMatrixA, this._tmpQuatA);
-                this._tmpQuatA.normalize();
-                handle.bone.linkedBone.setRotationQuaternion(this._tmpQuatA, Space.LOCAL);
+                handle.bone.drag(attached.rotationQuaternion);
             });
         }
         this._gizmo = gm;
@@ -183,18 +175,9 @@ export class PoseController {
         for (const h of this._handles) h.mesh.setEnabled(false);
     }
 
-    /** Back to the rest pose: rest translation + identity rotation on every bone (as MmdModel._resetPose). */
+    /** Back to the rest pose (MMD: as MmdModel._resetPose; VRM: the rotations it was loaded with). */
     public resetPose(): void {
-        const model = this._model;
-        if (!model?.mmdModel) return;
-        const position = new Vector3();
-        const identity = Quaternion.Identity();
-        for (const rb of model.mmdModel.runtimeBones) {
-            const bone = rb.linkedBone;
-            bone.getRestMatrix().getTranslationToRef(position);
-            bone.position = position;
-            bone.setRotationQuaternion(identity, Space.LOCAL);
-        }
+        this._rig?.reset();
         this._gizmo?.attachToMesh(null);
     }
 
@@ -211,6 +194,7 @@ export class PoseController {
         this._util?.dispose();
         this._util = null;
         this._model = null;
+        this._rig = null;
     }
 
     private _handleOf(mesh: AbstractMesh | null | undefined): PoseHandle | undefined {
@@ -250,32 +234,12 @@ export class PoseController {
 
     /** Keeps handles glued to their bones every frame (upstream _sync). */
     private readonly _sync = (): void => {
-        const mesh = this._model?.mesh;
-        if (!mesh) return;
-        const meshWorld = mesh.getWorldMatrix();
+        if (!this._model) return;
         for (const h of this._handles) {
-            h.bone.getWorldMatrixToRef(this._tmpMatrix).multiplyToRef(meshWorld, this._tmpMatrix);
-            this._tmpMatrix.getTranslationToRef(h.mesh.position);
-            if (!this._dragging) {
-                Quaternion.FromRotationMatrixToRef(this._tmpMatrix, this._tmpQuat);
-                h.mesh.rotationQuaternion?.copyFrom(this._tmpQuat);
-            }
+            h.bone.positionToRef(h.mesh.position);
+            if (this._dragging) continue;
+            if (h.bone.rotationToRef(this._tmpQuat)) h.mesh.rotationQuaternion?.copyFrom(this._tmpQuat);
+            else h.mesh.rotationQuaternion?.set(0, 0, 0, 1);
         }
     };
-
-    /** Inverse world rotation of the bone's parent frame, captured at drag start (upstream). */
-    private _captureParentWorldRotationInv(handle: PoseHandle): void {
-        const mesh = this._model?.mesh;
-        if (!mesh) {
-            Matrix.IdentityToRef(this._parentWorldRotInv);
-            return;
-        }
-        const parent = handle.bone.parentBone;
-        if (parent) parent.getWorldMatrixToRef(this._tmpMatrix).multiplyToRef(mesh.getWorldMatrix(), this._tmpMatrix);
-        else this._tmpMatrix.copyFrom(mesh.getWorldMatrix());
-        Quaternion.FromRotationMatrixToRef(this._tmpMatrix, this._tmpQuatA);
-        this._tmpQuatA.normalize();
-        Matrix.FromQuaternionToRef(this._tmpQuatA, this._parentWorldRotInv);
-        this._parentWorldRotInv.invert();
-    }
 }

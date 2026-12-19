@@ -1,22 +1,15 @@
 import { FreeCamera } from "@babylonjs/core/Cameras/freeCamera";
-import { Matrix, Vector3 } from "@babylonjs/core/Maths/math.vector";
+import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { CreateScreenshotUsingRenderTargetAsync } from "@babylonjs/core/Misc/screenshotTools";
 import { Color4 } from "@babylonjs/core/Maths/math.color";
-import type { Mesh } from "@babylonjs/core/Meshes/mesh";
 
+import { bonePosition, HEAD_BONE } from "./modelPoints";
 import type { LoadedModel, ViewerScene } from "./viewerScene";
-
-/** Head bone names in MMD models (standard Japanese name first). */
-const HEAD_BONES = ["頭", "首"];
 
 /** World position of the model's head; falls back to near the top of its bounding box. */
 function headPosition(model: LoadedModel): Vector3 {
-    const bone = model.mmdModel?.runtimeBones.find(b => HEAD_BONES.includes(b.name));
-    if (bone) {
-        const m = new Matrix();
-        bone.getWorldMatrixToRef(m).multiplyToRef(model.mesh.getWorldMatrix(), m);
-        return m.getTranslation();
-    }
+    const head = bonePosition(model, HEAD_BONE);
+    if (head) return head;
     const { min, max } = model.mesh.getHierarchyBoundingVectors(true);
     return new Vector3((min.x + max.x) / 2, max.y - (max.y - min.y) * 0.08, (min.z + max.z) / 2);
 }
@@ -37,7 +30,7 @@ export async function captureFace(viewer: ViewerScene, model: LoadedModel, size 
     cam.minZ = 0.1;
     cam.setTarget(target);
     // Only the model, on a plain dark-grey background (no stage sphere, ground, logo or particles).
-    const meshes = (model.mesh.metadata.meshes as Mesh[]).slice();
+    const meshes = model.meshes.slice();
     try {
         return await viewer.withPlainCapture(new Color4(0.16, 0.17, 0.19, 1), () =>
             CreateScreenshotUsingRenderTargetAsync(scene.getEngine(), cam, { width: size, height: size }, "image/webp", 4, true,

@@ -5,9 +5,9 @@ import { DirectionalLight } from "@babylonjs/core/Lights/directionalLight";
 import { HemisphericLight } from "@babylonjs/core/Lights/hemisphericLight";
 import { ShadowGenerator } from "@babylonjs/core/Lights/Shadows/shadowGenerator";
 import { Color3, Color4 } from "@babylonjs/core/Maths/math.color";
-import { Matrix, Vector3 } from "@babylonjs/core/Maths/math.vector";
+import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { CreateGround } from "@babylonjs/core/Meshes/Builders/groundBuilder";
-import type { Mesh } from "@babylonjs/core/Meshes/mesh";
+import { Mesh } from "@babylonjs/core/Meshes/mesh";
 import { TransformNode } from "@babylonjs/core/Meshes/transformNode";
 import type { ParticleSystem } from "@babylonjs/core/Particles/particleSystem";
 import { Scene } from "@babylonjs/core/scene";
@@ -21,17 +21,34 @@ import type { SceneBackdrop } from "../shared/types";
 import { CameraViews } from "./cameraViews";
 import { createStageParticles } from "./particles";
 import { Backdrop } from "./backdrop";
+import { bonePosition, CENTER_BONE } from "./modelPoints";
 
 /** Default orbit camera pose (upstream sceneBuilder.ts:219-238). */
 const CAMERA_TARGET = new Vector3(0, 10, 0);
 const CAMERA_POSITION = new Vector3(0, 10, -30);
 
+/** MMD units per metre: MMD models are ~20 units tall, VRM/glTF models are in metres (1 unit ≈ 8 cm). */
+const VRM_SCALE = 12.5;
+
 /** A character model currently in the scene. */
 export interface LoadedModel {
     container: AssetContainer;
-    mesh: MmdMesh;
+    /** Root of the model: the MMD root mesh, or an empty wrapper mesh around a VRM. */
+    mesh: Mesh;
+    /** Meshes that draw the model (reference sheet / outfit pictures render only these). */
+    meshes: Mesh[];
     mmdModel: MmdModel | null;
     materials: MmdStandardMaterial[];
+    /** VRM humanoid bones (VRM names such as "hips", "leftUpperArm") → their nodes; null for MMD. */
+    humanoid: ReadonlyMap<string, TransformNode> | null;
+}
+
+/** How a VRM file is placed (from loaders/vrm.ts, kept Babylon-loader-free here). */
+export interface VrmPlacement {
+    /** Turn so the model faces the default camera (−Z), like MMD models. */
+    rotateY: number;
+    /** Humanoid bone name → node, resolved after the container was added to the scene. */
+    humanoid: (container: AssetContainer) => Map<string, TransformNode>;
 }
 
 /**
@@ -151,7 +168,7 @@ export class ViewerScene {
     public showModel(container: AssetContainer): LoadedModel {
         this.disposeModel();
         container.addAllToScene();
-        const mesh = container.rootNodes[0] as MmdMesh;
+        const mesh = container.rootNodes[0] as MmdMesh & Mesh;
         mesh.parent = this._root;
         const subMeshes = mesh.metadata.meshes as Mesh[];
         this._shadow.addShadowCaster(mesh);
@@ -174,7 +191,28 @@ export class ViewerScene {
             }
         }
         const materials = container.materials.filter((m): m is MmdStandardMaterial => "renderOutline" in m);
-        this._model = { container, mesh, mmdModel, materials };
+        this._model = { container, mesh, meshes: subMeshes, mmdModel, materials, humanoid: null };
+        this._placeLightAtBody();
+        return this._model;
+    }
+
+    /**
+     * Adds a VRM (glTF) model: scaled from metres to MMD units, turned to face the camera, and
+     * wrapped in an empty mesh so the rest of the app can treat it like an MMD root mesh.
+     * Its materials are the glTF ones (MToon falls back to unlit), so the light panel does not apply.
+     */
+    public showVrm(container: AssetContainer, placement: VrmPlacement): LoadedModel {
+        this.disposeModel();
+        container.addAllToScene();
+        const root = new Mesh("vrmRoot", this.scene);
+        root.parent = this._root;
+        root.scaling.setAll(VRM_SCALE);
+        root.rotation.y = placement.rotateY;
+        for (const node of container.rootNodes) node.parent = root;
+        const meshes = container.meshes.filter((m): m is Mesh => m instanceof Mesh && m.getTotalVertices() > 0);
+        this._shadow.addShadowCaster(root, true);
+        for (const m of meshes) m.receiveShadows = true;
+        this._model = { container, mesh: root, meshes, mmdModel: null, materials: [], humanoid: placement.humanoid(container) };
         this._placeLightAtBody();
         return this._model;
     }
@@ -184,8 +222,10 @@ export class ViewerScene {
         if (!m) return;
         this._model = null;
         if (m.mmdModel) this._runtime.destroyMmdModel(m.mmdModel);
-        this._shadow.removeShadowCaster(m.mesh);
+        this._shadow.removeShadowCaster(m.mesh, true);
         m.container.dispose();
+        // A VRM's wrapper mesh is ours, not the container's.
+        if (m.humanoid) m.mesh.dispose();
     }
 
     /** Replaces the element stage sphere. `null` removes it. */
@@ -259,14 +299,11 @@ export class ViewerScene {
     /** Directional light follows the model's center bone once (upstream sceneBuilder.ts:841-845). */
     private _placeLightAtBody(): void {
         const model = this._model;
-        if (!model?.mmdModel) return;
-        const body = model.mmdModel.runtimeBones.find(b => b.name === "センター");
-        if (!body) return;
-        const mesh = model.mesh;
+        if (!model) return;
         this.scene.onBeforeRenderObservable.addOnce(() => {
-            const m = new Matrix();
-            body.getWorldMatrixToRef(m).multiplyToRef(mesh.getWorldMatrix(), m);
-            m.getTranslationToRef(this.dirLight.position);
+            const at = bonePosition(model, CENTER_BONE);
+            if (!at) return;
+            this.dirLight.position.copyFrom(at);
             this.dirLight.position.y -= 10;
         });
     }

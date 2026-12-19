@@ -1,10 +1,10 @@
 import { ArcRotateCamera } from "@babylonjs/core/Cameras/arcRotateCamera";
 import { Color4 } from "@babylonjs/core/Maths/math.color";
-import { Matrix, Vector3 } from "@babylonjs/core/Maths/math.vector";
+import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import type { AbstractMesh } from "@babylonjs/core/Meshes/abstractMesh";
-import type { Mesh } from "@babylonjs/core/Meshes/mesh";
 import { CreateScreenshotUsingRenderTargetAsync } from "@babylonjs/core/Misc/screenshotTools";
 
+import { bonePosition } from "../../scene/modelPoints";
 import type { LoadedModel, ViewerScene } from "../../scene/viewerScene";
 import type { CapturePose } from "./views";
 
@@ -39,11 +39,7 @@ function computeModelBounds(meshes: readonly AbstractMesh[]): ModelBounds {
 }
 
 function headPosition(model: LoadedModel): Vector3 | null {
-    const head = model.mmdModel?.runtimeBones.find(b => b.name === "頭");
-    if (!head) return null;
-    const m = new Matrix();
-    head.getWorldMatrixToRef(m).multiplyToRef(model.mesh.getWorldMatrix(), m);
-    return m.getTranslation();
+    return bonePosition(model, { mmd: ["頭"], vrm: ["head"] });
 }
 
 /** Upstream capturePose framing (referenceSheet.ts:184-228): target first, then the absolute angles. */
@@ -89,7 +85,7 @@ export async function captureViews(viewer: ViewerScene, model: LoadedModel, pose
     // Smaller on phones (memory) and never above what the GPU can render (SPEC §7).
     const height = Math.min(opts.mobile ? CAPTURE_H_MOBILE : CAPTURE_H, caps.maxRenderTextureSize || caps.maxTextureSize);
     const samples = Math.max(1, Math.min(CAPTURE_SAMPLES, caps.maxMSAASamples || 1));
-    const meshes = (model.mesh.metadata.meshes as Mesh[]).slice();
+    const meshes = model.meshes.slice();
     const [r, g, b] = opts.background;
 
     scene.render(); // make sure the current pose is resolved before measuring
