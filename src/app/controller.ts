@@ -20,7 +20,7 @@ import { Look } from "./look";
 import { PoseMode } from "./poseMode";
 import { loadBackdrop, saveBackdrop, takeFirstVisitHint } from "./settings";
 import { ReferenceSheets } from "./referenceSheets";
-import type { AppState, CatalogTab, FilterEntry, InspectorTab, RarityFilter, SortKey } from "./state";
+import type { AppState, CatalogTab, FilterEntry, InspectorTab, RarityFilter, SheetDetails, SortKey } from "./state";
 import { Store } from "./store";
 import { createInitialState } from "./state";
 import { Toaster } from "./toaster";
@@ -144,6 +144,10 @@ export class AppController implements AppActions {
 
     public saveSheet(): void {
         this._sheets.save();
+    }
+
+    public setSheetDetails(patch: Partial<Omit<SheetDetails, "forKey">>): void {
+        this._sheets.setDetails(patch);
     }
 
     public shareSheet(): void {

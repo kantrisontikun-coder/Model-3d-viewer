@@ -35,6 +35,22 @@ export interface SheetResultInfo {
     canShare: boolean;
 }
 
+/**
+ * Extra text on the reference sheet (Phase 6, D27). Title, notes and colours belong to one model
+ * (`forKey` = its character key) and are dropped when another model is shown; the watermark is
+ * the user's own mark and stays (stored on this device).
+ */
+export interface SheetDetails {
+    forKey: string;
+    /** Replaces the model name in the header; "" = the model name. */
+    title: string;
+    notes: string;
+    /** Palette swatches, "#rrggbb". */
+    colors: string[];
+    /** Repeated faint text across the sheet; "" = none. */
+    watermark: string;
+}
+
 export interface AppState {
     phase: "booting" | "ready" | "fatal";
     fatalMessage: string;
@@ -74,6 +90,7 @@ export interface AppState {
     canPose: boolean;
     /** 🖼 Reference sheet (SPEC §7): capture progress, finished result. */
     sheet: { busy: boolean; done: number; total: number; result: SheetResultInfo | null };
+    sheetDetails: SheetDetails;
     /** 📂 Several models in the opened files: the user picks one (SPEC §8). */
     localChoice: { label: string; paths: string[] } | null;
     /** Camera pill: orthographic view on (SPEC §12.4). */
@@ -117,6 +134,7 @@ export function createInitialState(): AppState {
         poseMode: false,
         canPose: false,
         sheet: { busy: false, done: 0, total: 0, result: null },
+        sheetDetails: { forKey: "", title: "", notes: "", colors: [], watermark: "" },
         localChoice: null,
         ortho: false,
         loading: { visible: false, name: "", portrait: "", label: "", percent: 0, accent: "#8f96ff" }

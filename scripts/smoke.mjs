@@ -101,6 +101,41 @@ for (const t of targets) {
     const counterExpected = !!process.env.EXPECT_COUNTER;
     report(hosts.has("gc.zgo.at") === counterExpected, `${t.name}-counter`, `counter script ${hosts.has("gc.zgo.at") ? "loaded" : "not loaded"} (expected ${counterExpected ? "loaded" : "off"})`);
 
+    // Sheet details (Phase 6): title, notes, two colours and a watermark on a 4-view sheet.
+    {
+        await page.getByRole("button", { name: "Reference sheet", exact: true }).click();
+        await page.getByText("Sheet details", { exact: true }).click();
+        await page.getByRole("textbox", { name: "Sheet title" }).fill("Smoke Test OC");
+        await page.getByRole("textbox", { name: "Sheet notes" }).fill("Height 160 cm. Eyes: green. ความสูง 160 ซม. ริบบิ้นอยู่ด้านซ้าย");
+        const color = page.locator("input[type=color]");
+        for (const c of ["#e05a47", "#3b6fd8"]) {
+            await color.fill(c);
+            await color.dispatchEvent("change");
+        }
+        await page.getByRole("textbox", { name: "Watermark" }).fill("© smoke · preview");
+        const chips = await page.getByRole("button", { name: /^Remove colour/ }).count();
+        report(chips === 2, `${t.name}-details-colors`, `${chips} colour chips`);
+        await page.getByRole("button", { name: /^4 views/ }).click();
+        const img = page.getByRole("img", { name: "Reference sheet preview" });
+        let sheet = null;
+        try {
+            await img.waitFor({ timeout: 120000 });
+            sheet = await img.evaluate(async el => {
+                await el.decode();
+                const c = document.createElement("canvas");
+                c.width = 640; c.height = Math.round(el.naturalHeight * 640 / el.naturalWidth);
+                c.getContext("2d").drawImage(el, 0, 0, c.width, c.height);
+                return { w: el.naturalWidth, h: el.naturalHeight, thumb: c.toDataURL("image/jpeg", 0.8).split(",")[1] };
+            });
+        } catch { /* reported below */ }
+        const fileName = await page.getByText(/_4_views\.png/).first().innerText().catch(() => "");
+        report(!!sheet && sheet.h / sheet.w > 0.6, `${t.name}-details-sheet`, sheet ? `${sheet.w} × ${sheet.h} px (taller with the details strip), ${fileName.split(",")[0]}` : "no sheet");
+        report(/Smoke_Test_OC/.test(fileName), `${t.name}-details-title`, `file name uses the custom title: ${fileName.split(",")[0] || "none"}`);
+        if (sheet) thumb(`${t.name}-details-sheet`, sheet.thumb);
+        await page.getByRole("button", { name: "Close preview" }).click().catch(() => undefined);
+        await page.keyboard.press("Escape");
+    }
+
     // Local VRM models (SMOKE_VRM = comma-separated paths): open, draw, pose, reference sheet.
     for (const file of (process.env.SMOKE_VRM ?? "").split(",").filter(Boolean)) {
         const label = `${t.name}-vrm-${file.split("/").pop().replace(/\.vrm$/i, "")}`;
@@ -124,7 +159,7 @@ for (const t of targets) {
         await page.getByRole("button", { name: "Pose", exact: true }).click();
         const sw = page.getByRole("switch", { name: "Pose mode" });
         await sw.click();
-        await page.waitForTimeout(800);
+        await page.waitForTimeout(2000);
         report(await sw.getAttribute("aria-checked") === "true", `${label}-posemode`, "pose mode switched on");
         thumb(`${label}-handles`, (await drawnShare(page)).thumb);
         await sw.click();

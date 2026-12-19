@@ -162,6 +162,10 @@ export interface SheetInfo {
     dark: boolean;
     /** Cutout background: transparent PNG (D24). */
     transparent: boolean;
+    /** Phase 6 details: free text and palette in a strip above the footer, watermark over everything. */
+    notes: string;
+    colors: readonly string[];
+    watermark: string;
 }
 
 /** Header: accent bar, name, info chips, game name (upstream drawHeader without the QR code). */

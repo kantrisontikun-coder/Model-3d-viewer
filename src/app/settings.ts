@@ -80,3 +80,22 @@ export function saveHighQuality(on: boolean): void {
         // reason: storage full/disabled; the switch then only lasts for this visit
     }
 }
+
+const WATERMARK_KEY = "mv.sheetWatermark.v1";
+
+/** Reference-sheet watermark text (Phase 6), stored on this device only. */
+export function loadSheetWatermark(): string {
+    try {
+        return (localStorage.getItem(WATERMARK_KEY) ?? "").slice(0, 60);
+    } catch {
+        return ""; // reason: storage disabled — no watermark is the default
+    }
+}
+
+export function saveSheetWatermark(text: string): void {
+    try {
+        localStorage.setItem(WATERMARK_KEY, text);
+    } catch {
+        // reason: storage full/disabled; the watermark then only lasts for this visit
+    }
+}

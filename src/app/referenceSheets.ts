@@ -4,7 +4,8 @@ import { FILTERS } from "../shared/gameFilters";
 import type { GameId } from "../shared/types";
 import { GAME_IDS } from "../shared/types";
 import { upstreamRes } from "../shared/upstream";
-import type { AppState, SheetResultInfo } from "./state";
+import { loadSheetWatermark, saveSheetWatermark } from "./settings";
+import type { AppState, SheetDetails, SheetResultInfo } from "./state";
 import type { Store } from "./store";
 import type { Toaster } from "./toaster";
 
@@ -29,7 +30,27 @@ export class ReferenceSheets {
         private readonly _store: Store<AppState>,
         private readonly _toaster: Toaster,
         private readonly _mobile: boolean
-    ) {}
+    ) {
+        this._store.set({ sheetDetails: { ...this._store.get().sheetDetails, watermark: loadSheetWatermark() } });
+    }
+
+    /** The details that apply to the shown model (title, notes and colours of another model are dropped). */
+    public details(): SheetDetails {
+        const s = this._store.get();
+        const key = s.current?.character.key ?? "";
+        const d = s.sheetDetails;
+        return d.forKey === key ? d : { forKey: key, title: "", notes: "", colors: [], watermark: d.watermark };
+    }
+
+    public setDetails(patch: Partial<Omit<SheetDetails, "forKey">>): void {
+        const next: SheetDetails = { ...this.details(), ...patch };
+        next.title = next.title.slice(0, 80);
+        next.notes = next.notes.slice(0, 400);
+        next.colors = next.colors.filter(c => /^#[0-9a-f]{6}$/i.test(c)).slice(0, 8);
+        next.watermark = next.watermark.slice(0, 60);
+        if (patch.watermark !== undefined) saveSheetWatermark(next.watermark);
+        this._store.set({ sheetDetails: next });
+    }
 
     public close(): void {
         const r = this._store.get().sheet.result;
@@ -50,6 +71,7 @@ export class ReferenceSheets {
         const filters = isGame(game) ? FILTERS[game] : null;
         const elementIcon = filters?.element.find(f => f.value === entry.element)?.icon;
         const weaponIcon = filters?.weapon.find(f => f.value === entry.weaponType)?.icon;
+        const details = this.details();
         this._patch({ busy: true, done: 0, total: 0 });
         try {
             // Loaded on first use (keeps the start-up download small).
@@ -59,7 +81,7 @@ export class ReferenceSheets {
                 model,
                 mode,
                 info: {
-                    title: cur.character.base.name,
+                    title: details.title.trim() || cur.character.base.name,
                     subtitle: outfit && !outfit.isDefault ? outfit.label : "",
                     element: entry.element,
                     weaponType: entry.weaponType,
@@ -67,7 +89,10 @@ export class ReferenceSheets {
                     game: isGame(game) ? GAME_NAMES[game] : "",
                     link: window.location.href,
                     dark: s.darkMode,
-                    transparent: s.backdrop === "cutout"
+                    transparent: s.backdrop === "cutout",
+                    notes: details.notes.trim(),
+                    colors: details.colors,
+                    watermark: details.watermark.trim()
                 },
                 elementIconUrl: elementIcon ? upstreamRes(elementIcon) : "",
                 weaponIconUrl: weaponIcon ? upstreamRes(weaponIcon) : "",

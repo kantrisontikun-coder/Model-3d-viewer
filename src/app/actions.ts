@@ -1,4 +1,5 @@
 import type { SheetMode } from "../shared/sheetModes";
+import type { SheetDetails } from "./state";
 import type { RenderSettings } from "../shared/renderSettings";
 import type { Backdrop, CameraView, Character, GameId } from "../shared/types";
 import type { AppState, CatalogTab, FilterEntry, InspectorTab, RarityFilter, SortKey } from "./state";
@@ -40,6 +41,8 @@ export interface AppActions {
     /** Closes the reference sheet preview. */
     closeSheet(): void;
     createSheet(mode: SheetMode): void;
+    /** Reference-sheet title, notes, colours and watermark (Phase 6). */
+    setSheetDetails(patch: Partial<Omit<SheetDetails, "forKey">>): void;
     saveSheet(): void;
     shareSheet(): void;
     /** Files from a picker: .zip, .bpmx, loose model files or a folder. */

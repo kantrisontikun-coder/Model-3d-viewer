@@ -1,3 +1,4 @@
+import { detailsHeight, drawDetails, drawWatermark } from "./details";
 import type { SheetInfo, Theme } from "./draw";
 import { drawBackground, drawCaption, drawContained, drawFooter, drawHeader, drawPanel } from "./draw";
 import type { CapturePose } from "./views";
@@ -31,9 +32,11 @@ type Images = ReadonlyMap<string, HTMLImageElement>;
 
 /** Upstream Design Sheet layout, unchanged (referenceSheet.ts:556-690). */
 export function composeDesignSheet(images: Images, info: SheetInfo, t: Theme, mobile: boolean): HTMLCanvasElement {
+    // Layout uses the upstream height; the details strip (if any) is added below it.
     const H = 1880;
-    const { canvas, g } = makeCanvas(W, H, mobile);
-    drawBackground(g, t, W, H);
+    const extra = detailsHeight(info);
+    const { canvas, g } = makeCanvas(W, H + extra, mobile);
+    drawBackground(g, t, W, H + extra);
     drawHeader(g, t, info, PAD, PAD, W - PAD * 2, HEADER_H);
 
     const bodyTop = PAD + HEADER_H + 28;
@@ -95,8 +98,15 @@ export function composeDesignSheet(images: Images, info: SheetInfo, t: Theme, mo
         drawCaption(g, t, pose.label, dx + detailW / 2, detailStripTop + detailStripH - 32);
     });
 
-    drawFooter(g, t, info, PAD, W, H);
+    finish(g, t, info, H, extra);
     return canvas;
+}
+
+/** Details strip between the content (which ends at `contentH` − PAD − 34) and the footer, then the watermark. */
+function finish(g: CanvasRenderingContext2D, t: Theme, info: SheetInfo, contentH: number, extra: number): void {
+    if (extra > 0) drawDetails(g, t, info, PAD, contentH - PAD - 34 + 24, W - PAD * 2, extra - 24);
+    drawFooter(g, t, info, PAD, W, contentH + extra);
+    drawWatermark(g, t, info.watermark, W, contentH + extra);
 }
 
 /** 4 / 8 / 16 views: one row of 4, or rows of 4 (8 views) / 8 (16 views), same header and footer. */
@@ -110,9 +120,10 @@ export function composeGridSheet(images: Images, poses: readonly CapturePose[], 
     const cellH = imageH + 14 + captionH;
     const bodyTop = PAD + HEADER_H + 28;
     const H = Math.round(bodyTop + rows * cellH + (rows - 1) * gap + 34 + PAD);
+    const extra = detailsHeight(info);
 
-    const { canvas, g } = makeCanvas(W, H, mobile);
-    drawBackground(g, t, W, H);
+    const { canvas, g } = makeCanvas(W, H + extra, mobile);
+    drawBackground(g, t, W, H + extra);
     drawHeader(g, t, info, PAD, PAD, W - PAD * 2, HEADER_H);
     poses.forEach((pose, i) => {
         const cx = PAD + (i % cols) * (cellW + gap);
@@ -121,6 +132,6 @@ export function composeGridSheet(images: Images, poses: readonly CapturePose[], 
         drawContained(g, images.get(pose.key), cx + 14, cy + 14, cellW - 28, imageH);
         drawCaption(g, t, pose.label, cx + cellW / 2, cy + cellH - captionH + 6, poses.length > 8 ? 20 : 24);
     });
-    drawFooter(g, t, info, PAD, W, H);
+    finish(g, t, info, H, extra);
     return canvas;
 }
