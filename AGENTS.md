@@ -17,7 +17,7 @@
 ## 1. Project at a glance
 
 - What: a static, mobile-friendly web viewer for MMD models that **keeps the 3D look of [`Phoshco/model-viewer`](https://github.com/Phoshco/model-viewer)** (from Phase 5 with our own “Dark Glass Studio” UI, `SPEC.md §12`) with a clean modular codebase, visible error reporting, per-character fixes, posing and reference sheets.
-- Stack: Vite + TypeScript (strict) + Tailwind CSS v4 + Babylon.js 8.45.3 + babylon-mmd 1.1.0 (exact pins; why: `docs/adr/0001-pin-babylon-8-45-3.md`). `SPEC.md §1`.
+- Stack: Vite + TypeScript (strict) + Tailwind CSS v4 + Babylon.js 8.45.3 (core, materials, loaders for VRM) + babylon-mmd 1.1.0 (exact pins; why: `docs/adr/0001-pin-babylon-8-45-3.md`). `SPEC.md §1`.
 - Data: character lists, models, textures, portraits, UI art and backgrounds are **read live from `https://phoshco.github.io/`** (owner decision D4). This repo only stores **`public/overrides.json`** — small per-character fixes. `SPEC.md §2`.
 - Look: **classic (upstream) lighting is the default**; other presets are opt-in per character or via the light panel. `SPEC.md §3.2`.
 - UI language: **English only**. Owner communication: Thai (see §8).
@@ -64,7 +64,7 @@ ui  ──►  app  ──►  features/*  ──►  scene | loaders | renderin
 - No client-side guessing of texture paths (case variations, retries). Use explicit `textureRewrite` rules in `overrides.json`.
 - Files ≤ ~300 lines; split by responsibility before that. (The upstream monolith was 2,151 lines.)
 - Every snapshot (outfit pictures, reference sheet) goes through `ViewerScene.withPlainCapture`: it removes the background image/particles and runs one capture at a time (Babylon's render-target screenshot renders the normal scene, and two at once would fight over it).
-- Big optional features are loaded with `import()` from `app/` on first use (pose controller, reference sheet, zip reading) so the start-up download stays small. Data the UI needs from them lives in `shared/` (`sheetModes.ts`, `gameFilters.ts`) or a Babylon-free file (`features/pose/posableBones.ts`).
+- Big optional features are loaded with `import()` from `app/` on first use (pose controller, reference sheet, zip reading, VRM/glTF loader — `loaders/vrm.ts`) so the start-up download stays small. Data the UI needs from them lives in `shared/` (`sheetModes.ts`, `gameFilters.ts`) or a Babylon-free file (`features/pose/posableBones.ts`).
 - Comments explain *why*; link the audit/spec section for non-obvious rendering decisions.
 - Network access only to `phoshco.github.io` (and other hosts the owner approves) and user-chosen local files. No analytics except the optional GoatCounter counter (`gc.zgo.at` + `<code>.goatcounter.com`, only when `VITE_GOATCOUNTER_URL` is set; ADR 0003).
 - All user-facing text is English.

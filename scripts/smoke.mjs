@@ -161,4 +161,5 @@ if (inCi) {
 // Annotations are cut at 4 KB, so thumbnails go to the job log, one line each.
 for (const [name, data] of thumbs) console.log(`THUMB ${name} ${data}`);
 console.log(failed ? `${failed} check(s) failed` : "all checks passed");
-process.exit(failed ? 1 : 0);
+// exitCode, not exit(): exit() would cut off the long THUMB lines still being written to a pipe.
+process.exitCode = failed ? 1 : 0;

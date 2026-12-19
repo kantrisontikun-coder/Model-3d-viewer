@@ -275,11 +275,13 @@ Everything stays on the device; nothing is uploaded.
 |---|---|---|
 | `.zip` containing a model folder (`.pmx`/`.pmd` + textures) | ✅ file picker / drag & drop | — |
 | `.bpmx` single file | ✅ | — |
+| `.vrm` avatar (VRM 0.x / 1.0, Phase 6, ADR 0004) | ✅ (also inside a zip) | — |
 | Folder | — | ✅ drag & drop folder or folder picker |
 
 - Zip is unpacked in memory with `fflate`; files are passed to babylon-mmd as reference files (paths preserved). If several `.pmx` files are inside, the user picks one.
 - Local models get the same features (lighting panel, pose, reference sheet, texture diagnostics). They are listed as “Local model” and disappear on reload; object URLs are revoked on dispose.
 - Large-file guard: warn above ~300 MB uncompressed on mobile.
+- VRM (Phase 6): loaded with Babylon's glTF loader (lazy chunk), flat-shaded with the glTF/unlit fallback materials, scaled to MMD units and turned to face the camera; posing (same 19 joints by VRM humanoid name), reference sheets and outfit picture work; the light panel and texture diagnostics do not apply. No MToon, spring bones or expressions (ADR 0004). Code: `src/loaders/vrm.ts`, `ViewerScene.showVrm`, `src/features/pose/poseBones.ts`, `src/scene/modelPoints.ts`.
 - Implementation notes (Phase 4): files are handed to babylon-mmd with `webkitRelativePath` set to their path in the zip/folder (texture lookup is case-insensitive there). Zip file names that are not flagged UTF-8 (zips made on Japanese/Chinese/Korean Windows) are decoded as UTF-8, Shift_JIS, GBK, Big5 or EUC-KR — whichever makes the most PMX/PMD texture paths resolvable. `__MACOSX/`, `._*`, `.DS_Store`, `Thumbs.db` are ignored. On touch devices the picker has no type filter (iOS greys out unknown types such as `.bpmx`); the folder picker and page-wide drop are offered on desktop (fine pointer). A local model shows a “Local model” badge, clears the page link, and keeps the current stage. Code: `src/loaders/localFiles.ts`, `loadLocalModelContainer` in `src/loaders/modelLoader.ts`, `src/app/localModels.ts`, `src/ui/inspector/localTab.ts`, `src/ui/overlay/localDialogs.ts`.
 
 ## 9. Deployment & quality gates
@@ -301,7 +303,7 @@ Everything stays on the device; nothing is uploaded.
 ## 10. Credits & licensing
 
 - Code: MIT (`LICENSE`), with attribution to `Phoshco/model-viewer` (MIT, © 2024 Phoshco).
-- Libraries: Babylon.js (Apache-2.0), babylon-mmd (MIT, © noname0310), MiniSearch (MIT), fflate (MIT), Tailwind CSS (MIT), Vite (MIT).
+- Libraries: Babylon.js incl. `@babylonjs/loaders` (Apache-2.0), babylon-mmd (MIT, © noname0310), MiniSearch (MIT), fflate (MIT), Tailwind CSS (MIT), Vite (MIT).
 - Models, textures, UI art and backgrounds are loaded from `phoshco.github.io` at runtime and remain their owners' property; none are stored in this repository. The owner uses the site non-commercially (§11); the Info popover says so and that the site is not affiliated with any game publisher (D26).
 
 ## 11. Owner decisions (2026-12-17)
