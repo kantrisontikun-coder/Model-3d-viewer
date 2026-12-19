@@ -30,6 +30,9 @@ Decisions D17–D25 and the target layout are in `SPEC.md §11–§12` (owner in
 
 ## Open questions for the owner
 
+- **GoatCounter (D26):** sign up free at goatcounter.com (choose a code, e.g. `model3dviewer`), then GitHub → this repo → Settings → Secrets and variables → Actions → Variables → New repository variable: `GOATCOUNTER_URL` = `https://<code>.goatcounter.com/count` → re-run the “Deploy to GitHub Pages” workflow.
+- **Repo About box:** GitHub → repo page → gear icon next to “About” → Description: “Free web tool to pose 3D (MMD) characters and make reference sheets (front/side/back, 4/8/16 views, transparent PNG). Works on phone, tablet and desktop.” → Website: the live URL → Topics: mmd, pmx, 3d-viewer, pose-reference, reference-sheet, babylonjs, webgl, art-tools → Save. (The cloud agent's GitHub access cannot change repository settings.)
+
 1. Real-device check of the Phase 5 UI (iPhone, iPad, Android, desktop).
 2. Re-check of the owner's aplaybox local models on the live site (IK fix).
 3. Optional: QR code on the reference sheet (needs `qrcode`).

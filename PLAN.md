@@ -101,7 +101,8 @@ Verification
 
 Plan document: “แผนสร้างรายได้ Model 3D Viewer” (Claude Doc, owner has the link). Catalog stays non-commercial.
 
-- [x] Step 1: Info popover non-commercial / no-affiliation note; optional GoatCounter visit counter (ADR 0003); Open Graph / X link preview with our own `public/og-image.png`; CI smoke test (`scripts/smoke.mjs`, job `smoke`); repo description + topics
+- [x] Step 1: Info popover non-commercial / no-affiliation note; optional GoatCounter visit counter (ADR 0003); Open Graph / X link preview with our own `public/og-image.png`; CI smoke test (`scripts/smoke.mjs`, job `smoke`)
+- [ ] Owner: repo description, website and topics in GitHub (agents cannot change repository settings from the cloud session; steps in HANDOFF)
 - [ ] Owner: create a free GoatCounter account and set the repository variable `GOATCOUNTER_URL` (steps in HANDOFF)
 - [ ] Step 2: VRM support for the “Open model” mode (VTuber models); default CC0 VRoid sample model; README pictures from CC0 models only
 - [ ] Step 3: reference sheet customisation — name, notes, colour palette, optional watermark (+ QR code decision)
