@@ -26,7 +26,7 @@
 - Physics (🌬 button).
 - Second character side by side (➕ button).
 - The ☕ support button (no replacement button).
-- View counter / analytics (upstream Firebase).
+- View counter / analytics (upstream Firebase). *Re-enabled in a narrow form in Phase 6: an optional GoatCounter page counter, D26 / ADR 0003.*
 - Extra “hide all UI” (Zen mode) and “reset camera” buttons (double-tap covers reset, §4.4) — confirmed again for Phase 5 (D18).
 - A PMX → `.bpmx` converter (opening a `.zip` already works on every device, D19).
 
@@ -302,7 +302,7 @@ Everything stays on the device; nothing is uploaded.
 
 - Code: MIT (`LICENSE`), with attribution to `Phoshco/model-viewer` (MIT, © 2024 Phoshco).
 - Libraries: Babylon.js (Apache-2.0), babylon-mmd (MIT, © noname0310), MiniSearch (MIT), fflate (MIT), Tailwind CSS (MIT), Vite (MIT).
-- Models, textures, UI art and backgrounds are loaded from `phoshco.github.io` at runtime and remain their owners' property; none are stored in this repository. The owner uses the site non-commercially (§11).
+- Models, textures, UI art and backgrounds are loaded from `phoshco.github.io` at runtime and remain their owners' property; none are stored in this repository. The owner uses the site non-commercially (§11); the Info popover says so and that the site is not affiliated with any game publisher (D26).
 
 ## 11. Owner decisions (2026-12-17)
 
@@ -338,6 +338,13 @@ Everything stays on the device; nothing is uploaded.
 | D23 | Outfit pictures stay as they are (portrait until an outfit was opened once; no background preloading). The 14 upstream outfit folders with Chinese names get English `skinName` overrides. |
 | D24 | Cutout background = transparent: checkerboard on screen, transparent PNG for the reference sheet. |
 | D25 | Delivered in steps (tokens/HUD/camera → catalog → inspector → loading/polish) with desktop + iPhone + iPad screenshots after each; merged to `main` once all steps are approved. |
+
+### Phase 6 decisions (income plan, 2026-12-19)
+
+| # | Decision |
+|---|---|
+| D26 | The character catalog stays free and non-commercial (game characters and fan-converted models cannot be monetised). Phase 6 step 1: Info popover gets a non-commercial / no-affiliation note; optional **GoatCounter** visit counter (off unless `GOATCOUNTER_URL` is set, ADR 0003); Open Graph link preview with our own image (`public/og-image.png`, no game art); repo description and topics. |
+| D27 | Phase 6 order (owner, 2026-12-19): step 1 small items (D26) → step 2 VRM support for the “own model” mode → step 3 reference-sheet customisation (name, notes, colour palette, watermark). Each step on its own branch, verified (typecheck, lint, build, CI smoke test on desktop + iPhone) before merging to `main`. |
 
 ## 12. Phase 5 UI — “Dark Glass Studio” (target layout)
 

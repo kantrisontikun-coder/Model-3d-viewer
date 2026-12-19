@@ -12,7 +12,7 @@
 2. Confirm which **phase** you are in. Do not start work from a later phase unless the owner asked.
 3. Run `git status` and make sure the working tree is clean before you start.
 4. If the task touches rendering or asset loading, also read `docs/UPSTREAM_AUDIT.md §2–3`.
-5. Never re-add features the owner removed (dance/music/playback, physics, second character, ☕ button, analytics — `SPEC.md §0`) unless the owner asks.
+5. Never re-add features the owner removed (dance/music/playback, physics, second character, ☕ button — `SPEC.md §0`) unless the owner asks. The only analytics allowed is the optional GoatCounter counter (D26, ADR 0003).
 
 ## 1. Project at a glance
 
@@ -66,7 +66,7 @@ ui  ──►  app  ──►  features/*  ──►  scene | loaders | renderin
 - Every snapshot (outfit pictures, reference sheet) goes through `ViewerScene.withPlainCapture`: it removes the background image/particles and runs one capture at a time (Babylon's render-target screenshot renders the normal scene, and two at once would fight over it).
 - Big optional features are loaded with `import()` from `app/` on first use (pose controller, reference sheet, zip reading) so the start-up download stays small. Data the UI needs from them lives in `shared/` (`sheetModes.ts`, `gameFilters.ts`) or a Babylon-free file (`features/pose/posableBones.ts`).
 - Comments explain *why*; link the audit/spec section for non-obvious rendering decisions.
-- Network access only to `phoshco.github.io` (and other hosts the owner approves) and user-chosen local files. No analytics.
+- Network access only to `phoshco.github.io` (and other hosts the owner approves) and user-chosen local files. No analytics except the optional GoatCounter counter (`gc.zgo.at` + `<code>.goatcounter.com`, only when `VITE_GOATCOUNTER_URL` is set; ADR 0003).
 - All user-facing text is English.
 
 ### 2.4 Decisions
@@ -79,7 +79,7 @@ New dependency, stack change, or change to a `SPEC.md` invariant/owner decision 
 2. Upstream assets are **referenced by URL at runtime only** (owner decision D4). Never download them into `public/`, `src/` or anywhere tracked. Never copy files from `.tmp-upstream/docs/res/`.
 3. Local test files go in `local-assets/` (git-ignored), including Playwright screenshots and the local-model test files (`local-assets/test-models/`, `local-assets/test-zips/`). Describe them in `HANDOFF.md`, never commit them.
 4. `public/overrides.json` contains paths, numbers and short notes only.
-5. Hosts: `phoshco.github.io` is approved. Any other asset host needs explicit owner approval.
+5. Hosts: `phoshco.github.io` is approved; `gc.zgo.at` / `*.goatcounter.com` only for the optional visit counter (ADR 0003). Any other asset host needs explicit owner approval.
 6. Keep the MIT licence text, the upstream attribution in `LICENSE`/`README.md`, and the in-app credit text (`SPEC.md §4.6`).
 7. Never commit secrets (`.env*`, tokens, keys).
 
@@ -167,6 +167,8 @@ npx tsc --noEmit                 # npm run typecheck
 npm run build
 npm run lint
 npm run validate:overrides       # when public/overrides.json changed
+# CI also runs scripts/smoke.mjs (job "smoke") on every branch push: desktop + iPhone 13 load,
+# textures, drawn pixels, Info popover, og:image, page errors. Read its annotations before merging.
 git diff --cached --name-only    # forbidden-file check (§3)
 ```
 

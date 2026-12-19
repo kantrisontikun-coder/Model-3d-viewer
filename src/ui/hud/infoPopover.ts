@@ -16,8 +16,9 @@ const row = (def: IconDef, gesture: string, effect: string): HTMLElement =>
             h("span", { class: "text-ink-3 text-[12px]" }, gesture)));
 
 /**
- * Info button + popover (SPEC §12.1, D21): how to move the camera, and the credits required by
- * the MIT licence. No donate link and no link to this project's repository (owner decision).
+ * Info button + popover (SPEC §12.1, D21): how to move the camera, the credits required by
+ * the MIT licence and a non-commercial / no-affiliation note (D26). No donate link and no link to
+ * this project's repository (owner decision).
  */
 export function mountInfoPopover(): HTMLElement {
     const panel = h("div", {
@@ -35,7 +36,9 @@ export function mountInfoPopover(): HTMLElement {
     h("p", { class: "text-[12px] text-ink-3" },
         "Based on ", link("https://github.com/Phoshco/model-viewer", "Phoshco/model-viewer"),
         " (MIT). Rendered with ", link("https://github.com/noname0310/babylon-mmd", "babylon-mmd"),
-        ". Characters and models belong to their creators and game publishers; they load from phoshco.github.io and are not stored here."));
+        ". Characters and models belong to their creators and game publishers; they load from phoshco.github.io and are not stored here."),
+    h("p", { class: "mt-2 text-[12px] text-ink-3" },
+        "A free, non-commercial fan tool. Not affiliated with or endorsed by HoYoverse, Kuro Games or any other game publisher."));
 
     const btn = h("button", {
         type: "button", class: ROUND_BTN, "aria-label": "About and controls", title: "About and controls",

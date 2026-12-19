@@ -22,3 +22,21 @@ jobs:
       - run: npm run lint
       - run: npm run validate:overrides
       - run: npm run build
+
+  # Renders the built site in headless Chromium (desktop + iPhone 13) and checks that a
+  # character loads, draws and the UI works (scripts/smoke.mjs). Results show as annotations.
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm install --no-save playwright@1.57.0 && npx playwright install --with-deps chromium
+      - run: |
+          npx vite preview --port 4173 --strictPort &
+          for i in $(seq 60); do curl -sf http://localhost:4173/ > /dev/null && break; sleep 1; done
+          node scripts/smoke.mjs http://localhost:4173/

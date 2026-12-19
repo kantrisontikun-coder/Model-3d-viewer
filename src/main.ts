@@ -2,6 +2,7 @@ import "./styles.css";
 import "./scene/sideEffects";
 
 import { AppController } from "./app/controller";
+import { startPageCounter } from "./app/pageCounter";
 import { createEngine, isMobileDevice } from "./scene/engine";
 import { ViewerScene } from "./scene/viewerScene";
 import { mountUi } from "./ui";
@@ -39,6 +40,7 @@ function boot(): void {
     window.addEventListener("resize", () => engine.resize());
 
     app.start().catch(showBootError);
+    startPageCounter();
 }
 
 window.addEventListener("error", e => console.error("Uncaught error:", e.error));

@@ -1,0 +1,94 @@
+// Automated smoke test in headless Chromium (CI job "smoke"; also usable locally).
+// Loads the built site, waits for a character, and checks that the viewer works on a desktop
+// and a phone viewport. Prints one line per check; in GitHub Actions they become annotations.
+// Exit code 1 when any check fails. Screenshots are NOT saved (characters, AGENTS.md §3);
+// instead the script measures how much of the view is not plain background.
+//
+// Usage: node scripts/smoke.mjs <baseUrl>   e.g. node scripts/smoke.mjs http://localhost:4173/
+import { createRequire } from "node:module";
+
+const { chromium, devices } = createRequire(import.meta.url)("playwright");
+const base = process.argv[2];
+if (!base) {
+    console.error("usage: node scripts/smoke.mjs <baseUrl>");
+    process.exit(2);
+}
+const inCi = !!process.env.GITHUB_ACTIONS;
+let failed = 0;
+const report = (ok, title, detail) => {
+    if (!ok) failed++;
+    const line = `${ok ? "PASS" : "FAIL"} ${title}: ${detail}`;
+    console.log(inCi ? `::${ok ? "notice" : "error"} title=${title}::${line}` : line);
+};
+
+/** Share of pixels that differ clearly from the corner colour (a drawn model ≈ 5–40 %). */
+async function drawnShare(page) {
+    const png = (await page.screenshot()).toString("base64");
+    return page.evaluate(async b64 => {
+        const img = new Image();
+        img.src = "data:image/png;base64," + b64;
+        await img.decode();
+        const c = document.createElement("canvas");
+        c.width = img.width; c.height = img.height;
+        const g = c.getContext("2d");
+        g.drawImage(img, 0, 0);
+        // Middle third of the view, where the character stands.
+        const x0 = Math.floor(img.width / 3), y0 = Math.floor(img.height / 6);
+        const d = g.getImageData(x0, y0, Math.floor(img.width / 3), Math.floor(img.height * 2 / 3)).data;
+        const r0 = d[0], g0 = d[1], b0 = d[2];
+        let diff = 0;
+        for (let i = 0; i < d.length; i += 4) {
+            if (Math.abs(d[i] - r0) + Math.abs(d[i + 1] - g0) + Math.abs(d[i + 2] - b0) > 60) diff++;
+        }
+        return diff / (d.length / 4);
+    }, png);
+}
+
+const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+const targets = [
+    { name: "desktop", opts: { viewport: { width: 1280, height: 800 } } },
+    { name: "iphone", opts: { ...devices["iPhone 13"] } }
+];
+
+for (const t of targets) {
+    const context = await browser.newContext(t.opts);
+    const page = await context.newPage();
+    const errors = [];
+    const hosts = new Set();
+    page.on("pageerror", e => errors.push(e.message));
+    page.on("console", m => { if (m.type() === "error" && !/favicon/.test(m.text())) errors.push(m.text()); });
+    page.on("request", r => hosts.add(new URL(r.url()).hostname));
+
+    const t0 = Date.now();
+    await page.goto(base + "#/hutao", { waitUntil: "domcontentloaded" });
+    let ready = true;
+    try {
+        await page.waitForFunction(() => document.body.dataset.phase === "fatal"
+            || (document.body.dataset.character && document.body.dataset.loading === "false"), null, { timeout: 240000 });
+        await page.waitForTimeout(2500);
+    } catch {
+        ready = false;
+    }
+    const ds = await page.evaluate(() => ({ ...document.body.dataset }));
+    report(ready && ds.phase !== "fatal", `${t.name}-load`, `character "${ds.character ?? ""}", phase ${ds.phase}, ${Math.round((Date.now() - t0) / 1000)} s`);
+    report(ds.missingTextures === "0", `${t.name}-textures`, `missing textures: ${ds.missingTextures}`);
+    const share = await drawnShare(page);
+    report(share > 0.03, `${t.name}-drawn`, `${(share * 100).toFixed(1)} % of the centre is drawn`);
+
+    // Info popover: credits + non-commercial note (D21, D26).
+    await page.getByRole("button", { name: "About and controls" }).click();
+    const about = await page.getByRole("dialog", { name: "About this viewer" }).innerText();
+    report(/Phoshco/.test(about) && /non-commercial/.test(about), `${t.name}-about`, "credits and non-commercial note shown");
+    await page.keyboard.press("Escape");
+
+    const og = await page.evaluate(() => document.querySelector('meta[property="og:image"]')?.getAttribute("content") ?? "");
+    report(og.endsWith("/og-image.png"), `${t.name}-og`, og || "no og:image");
+    const counterExpected = !!process.env.EXPECT_COUNTER;
+    report(hosts.has("gc.zgo.at") === counterExpected, `${t.name}-counter`, `counter script ${hosts.has("gc.zgo.at") ? "loaded" : "not loaded"} (expected ${counterExpected ? "loaded" : "off"})`);
+
+    report(errors.length === 0, `${t.name}-errors`, errors.length ? errors.slice(0, 3).join(" | ").slice(0, 400) : "no page errors");
+    await context.close();
+}
+await browser.close();
+console.log(failed ? `${failed} check(s) failed` : "all checks passed");
+process.exit(failed ? 1 : 0);

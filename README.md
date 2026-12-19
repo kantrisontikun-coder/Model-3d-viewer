@@ -85,6 +85,12 @@ Pushing to `main` runs `.github/workflows/deploy.yml`. One-time setup by the rep
 **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 The site is then served at `https://kantrisontikun-coder.github.io/Model-3d-viewer/`.
 
+### Visit counter (optional)
+
+Off until the owner sets it up (ADR 0003): create a free site at [goatcounter.com](https://www.goatcounter.com/),
+then in GitHub **Settings → Secrets and variables → Actions → Variables → New repository variable**:
+name `GOATCOUNTER_URL`, value `https://<your-code>.goatcounter.com/count`. The next deploy turns it on.
+
 ### Fixing a character
 
 Edit `public/overrides.json` — see `AGENTS.md §4` (texture path rewrites, per-character lighting, outfit names).
