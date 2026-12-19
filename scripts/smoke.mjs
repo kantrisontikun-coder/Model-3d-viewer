@@ -27,8 +27,8 @@ const report = (ok, title, detail) => {
 
 /**
  * Share of pixels in the centre that differ clearly from its first pixel (a drawn model ≈ 5–40 %),
- * plus a small JPEG of the whole view. With SMOKE_THUMBS=1 the JPEG is printed as a base64 notice
- * so a reviewer without a browser can look at it (it is never saved or committed).
+ * plus a small JPEG of the whole view. With SMOKE_THUMBS=1 the JPEG is printed to the log as a
+ * `THUMB <name> <base64>` line so a reviewer without a browser can look at it (never saved or committed).
  */
 async function drawnShare(page) {
     const png = (await page.screenshot()).toString("base64");
@@ -49,9 +49,9 @@ async function drawnShare(page) {
             if (Math.abs(d[i] - r0) + Math.abs(d[i + 1] - g0) + Math.abs(d[i + 2] - b0) > 60) diff++;
         }
         const t = document.createElement("canvas");
-        t.width = 360; t.height = Math.round(img.height * 360 / img.width);
+        t.width = 640; t.height = Math.round(img.height * 640 / img.width);
         t.getContext("2d").drawImage(img, 0, 0, t.width, t.height);
-        return { share: diff / (d.length / 4), thumb: t.toDataURL("image/jpeg", 0.55).split(",")[1] };
+        return { share: diff / (d.length / 4), thumb: t.toDataURL("image/jpeg", 0.7).split(",")[1] };
     }, png);
 }
 const thumbs = [];
@@ -107,7 +107,8 @@ for (const t of targets) {
 await browser.close();
 if (inCi) {
     console.log(`::notice title=smoke summary::${lines.join(" | ")}`);
-    for (const [name, data] of thumbs.slice(0, 8)) console.log(`::notice title=thumb ${name}::${data}`);
 }
+// Annotations are cut at 4 KB, so thumbnails go to the job log, one line each.
+for (const [name, data] of thumbs) console.log(`THUMB ${name} ${data}`);
 console.log(failed ? `${failed} check(s) failed` : "all checks passed");
 process.exit(failed ? 1 : 0);
