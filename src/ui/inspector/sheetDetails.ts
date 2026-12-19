@@ -37,7 +37,8 @@ export function createSheetDetails(app: AppActions): { el: HTMLElement; render: 
     let colors: string[] = [];
     const picker = h("input", { type: "color", class: "sr-only", value: "#c9a86a", tabindex: "-1", "aria-hidden": "true" });
     picker.addEventListener("change", () => {
-        if (colors.length < MAX_COLORS) app.setSheetDetails({ colors: [...colors, picker.value.toLowerCase()] });
+        const c = picker.value.toLowerCase();
+        if (colors.length < MAX_COLORS && !colors.includes(c)) app.setSheetDetails({ colors: [...colors, c] });
     });
     const swatches = h("div", { class: "flex flex-wrap items-center gap-1.5" });
     const addBtn = h("button", {

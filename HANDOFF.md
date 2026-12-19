@@ -5,7 +5,7 @@
 
 ## Current state
 
-- **Phase:** 6 (toward income, `PLAN.md` Phase 6, D26–D27). Step 1 (Info note, optional GoatCounter counter, Open Graph preview, CI smoke test) on branch `feat/phase6-about-counter-og`; steps 2 (VRM) and 3 (sheet customisation) next. Phase 5 real-device check by the owner is still open.
+- **Phase:** 6 (toward income, `PLAN.md` Phase 6, D26–D27). Steps 1 (Info note, optional counter, link preview, CI smoke test), 2 (VRM) and 3 (sheet details) done and live. Owner steps open: GoatCounter variable, repo About box, Phase 5 real-device check, trying a real VRM pose drag.
 - **Environment:** the cloud environment "Model-3d-viewer" allows `phoshco.github.io` and `kantrisontikun-coder.github.io`. The GitHub API for Phoshco's own repos is *not* reachable from this session.
 - **Last update:** 2026-12-19 by Claude (thread session). This cloud session cannot reach `phoshco.github.io` or the live site, and has no local browser: 3D checks run in CI (`smoke` job, read its annotations via `gh api repos/<repo>/check-runs/<id>/annotations`).
 - **Phase 5 code map:** `ui/theme.css` (tokens), `ui/kit/` (dom, icon, controls, modal, bottomSheet), `ui/hud/` (topHud, outfitPills, infoPopover), `ui/catalog/` (catalogPanel, catalogControls, characterCard), `ui/inspector/` (inspector + pose/light/background/sheet/local tabs), `ui/camera/cameraPill.ts`, `ui/overlay/` (toasts, dialogs, sheetDialogs, localDialogs, loadingOverlay). App: `inspector`, `backdrop`, `tab: "All"`, `rarity`, `ortho`, `loading` in the store; `app/loadingStatus.ts`. Scene: `scene/cameraViews.ts`, `scene/backdrop.ts`. Sheet feature: `transparent` theme.
@@ -39,7 +39,7 @@ Decisions D17–D25 and the target layout are in `SPEC.md §11–§12` (owner in
 
 ## Next step (for the next agent / chat)
 
-1. Owner checks the new UI on real devices; fix what they report. Open items: QR code on the reference sheet (`qrcode`), override keys for outfits sharing a folder (Furina), backlog in `PLAN.md`.
+1. Phase 6 is done as planned; ask the owner what to do next from the income plan (e.g. reference-sheet commissions page, VRM toon shading, a Pro tier). Owner checks the new UI on real devices; fix what they report. Open items: QR code on the reference sheet (`qrcode`), override keys for outfits sharing a folder (Furina), backlog in `PLAN.md`.
 
 ## Log
 
@@ -77,3 +77,4 @@ Decisions D17–D25 and the target layout are in `SPEC.md §11–§12` (owner in
 | 2026-12-19 | Claude | Phase 6 step 1: income plan doc for the owner; D26–D27 + ADR 0003; Info popover non-commercial/no-affiliation note; `src/app/pageCounter.ts` (GoatCounter, off unless `VITE_GOATCOUNTER_URL`; deploy reads repo variable `GOATCOUNTER_URL`); Open Graph/X tags + `public/og-image.png` (own art, made with a Pillow script, no characters); `scripts/smoke.mjs` + CI job `smoke`. | typecheck ✓ lint ✓ build ✓ locally; CI smoke result recorded in the next row |
 | 2026-12-19 | Claude | Phase 6 step 1 merged (fast-forward, `main` = 0794c02); Pages deploy green; live `og-image.png` served. Repo About box could not be set (settings writes refused from the cloud session) → owner step. | CI smoke 14/14 (desktop + iPhone 13); live check via browser (the cloud browser has no WebGL, so 3D checks stay in CI) |
 | 2026-12-19 | Claude | Phase 6 step 2: VRM 0.x / 1.0 in Open model (ADR 0004): `loaders/vrm.ts` (lazy glTF loader + VRM JSON reader), `ViewerScene.showVrm`, `scene/modelPoints.ts`, pose adapters `features/pose/poseBones.ts`; CI smoke downloads a VRM 1.0 (pixiv three-vrm sample) and a CC0 VRoid VRM 0.x (OpenGameArt) and opens, poses and makes a 4-view sheet. | typecheck ✓ lint ✓ build ✓; NullEngine pose-math test (git-ignored `local-assets/tests/pose-math.ts`, bundle with esbuild): max error 1.4e-6, reset exact; CI smoke 34/34 |
+| 2026-12-19 | Claude | Phase 6 step 2 merged (fast-forward, `main` = 6f0487e), Pages deploy green. Step 3: “Sheet details” (title, notes, colours, watermark) — `features/referenceSheet/details.ts`, `ui/inspector/sheetDetails.ts`, `SheetDetails` state + `setSheetDetails` action, watermark stored on the device. | typecheck ✓ lint ✓ build ✓; CI smoke incl. details (desktop + iPhone 13) — see the next merge |

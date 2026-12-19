@@ -108,10 +108,8 @@ for (const t of targets) {
         await page.getByRole("textbox", { name: "Sheet title" }).fill("Smoke Test OC");
         await page.getByRole("textbox", { name: "Sheet notes" }).fill("Height 160 cm. Eyes: green. ความสูง 160 ซม. ริบบิ้นอยู่ด้านซ้าย");
         const color = page.locator("input[type=color]");
-        for (const c of ["#e05a47", "#3b6fd8"]) {
-            await color.fill(c);
-            await color.dispatchEvent("change");
-        }
+        // fill() fires input + change, like closing the colour picker once.
+        for (const c of ["#e05a47", "#3b6fd8"]) await color.fill(c);
         await page.getByRole("textbox", { name: "Watermark" }).fill("© smoke · preview");
         const chips = await page.getByRole("button", { name: /^Remove colour/ }).count();
         report(chips === 2, `${t.name}-details-colors`, `${chips} colour chips`);
