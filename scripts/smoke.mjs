@@ -153,6 +153,7 @@ for (const t of targets) {
         thumb(`${label}-front`, shot.thumb);
         report(shot.share > 0.03, `${label}-drawn`, `${(shot.share * 100).toFixed(1)} % of the centre is drawn`);
         report(vds.canPose === "true", `${label}-canpose`, `pose mode available: ${vds.canPose}`);
+        report(Number(vds.vrmToon) > 0, `${label}-toon`, `${vds.vrmToon} materials with toon shading`);
         // Pose mode on: handles appear.
         await page.getByRole("button", { name: "Pose", exact: true }).click();
         const sw = page.getByRole("switch", { name: "Pose mode" });

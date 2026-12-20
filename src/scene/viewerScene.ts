@@ -199,7 +199,7 @@ export class ViewerScene {
     /**
      * Adds a VRM (glTF) model: scaled from metres to MMD units, turned to face the camera, and
      * wrapped in an empty mesh so the rest of the app can treat it like an MMD root mesh.
-     * Its materials are the glTF ones (MToon falls back to unlit), so the light panel does not apply.
+     * Its materials are the glTF ones (unlit, with a light MToon look added by loaders/vrmToon.ts), so the light panel does not apply.
      */
     public showVrm(container: AssetContainer, placement: VrmPlacement): LoadedModel {
         this.disposeModel();

@@ -12,6 +12,10 @@ import type { TransformNode } from "@babylonjs/core/Meshes/transformNode";
 import type { Scene } from "@babylonjs/core/scene";
 
 import type { VrmPlacement } from "../scene/viewerScene";
+import type { GltfMaterialJson, VrmToon } from "./vrmToon";
+import { readToonMaterials } from "./vrmToon";
+
+export { applyVrmToon } from "./vrmToon";
 
 /** What we need from a VRM file's glTF JSON (VRM 0.x `VRM` or VRM 1.0 `VRMC_vrm` extension). */
 export interface VrmInfo {
@@ -20,11 +24,18 @@ export interface VrmInfo {
     title: string;
     /** Humanoid bone name (e.g. "hips") → glTF node index. */
     humanBones: Map<string, number>;
+    /** MToon settings by glTF material index (null = not an MToon material). */
+    toon: (VrmToon | null)[];
 }
 
 interface GltfJson {
+    materials?: GltfMaterialJson[];
     extensions?: {
-        VRM?: { meta?: { title?: string }; humanoid?: { humanBones?: { bone?: string; node?: number }[] } };
+        VRM?: {
+            meta?: { title?: string };
+            humanoid?: { humanBones?: { bone?: string; node?: number }[] };
+            materialProperties?: Parameters<typeof readToonMaterials>[1];
+        };
         VRMC_vrm?: { meta?: { name?: string }; humanoid?: { humanBones?: Record<string, { node?: number }> } };
     };
 }
@@ -42,14 +53,14 @@ export function readVrmInfo(data: Uint8Array): VrmInfo {
         for (const [name, bone] of Object.entries(v1.humanoid?.humanBones ?? {})) {
             if (typeof bone.node === "number") bones.set(name, bone.node);
         }
-        return { version: 1, title: v1.meta?.name ?? "", humanBones: bones };
+        return { version: 1, title: v1.meta?.name ?? "", humanBones: bones, toon: readToonMaterials(json.materials ?? [], null) };
     }
     const v0 = json.extensions?.VRM;
     if (v0) {
         for (const bone of v0.humanoid?.humanBones ?? []) {
             if (bone.bone && typeof bone.node === "number") bones.set(bone.bone, bone.node);
         }
-        return { version: 0, title: v0.meta?.title ?? "", humanBones: bones };
+        return { version: 0, title: v0.meta?.title ?? "", humanBones: bones, toon: readToonMaterials(json.materials ?? [], v0.materialProperties ?? []) };
     }
     throw new Error("This file has no VRM data. Only .vrm avatars (VRM 0.x or 1.0) are supported.");
 }
