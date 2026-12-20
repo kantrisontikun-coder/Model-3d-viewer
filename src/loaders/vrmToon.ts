@@ -3,14 +3,15 @@
 import "@babylonjs/core/Rendering/outlineRenderer";
 
 import type { AssetContainer } from "@babylonjs/core/assetContainer";
-import type { DirectionalLight } from "@babylonjs/core/Lights/directionalLight";
 import { MaterialPluginBase } from "@babylonjs/core/Materials/materialPluginBase";
 import type { MaterialDefines } from "@babylonjs/core/Materials/materialDefines";
 import { PBRMaterial } from "@babylonjs/core/Materials/PBR/pbrMaterial";
 import { ShaderLanguage } from "@babylonjs/core/Materials/shaderLanguage";
 import type { UniformBuffer } from "@babylonjs/core/Materials/uniformBuffer";
+import type { Scene } from "@babylonjs/core/scene";
 import { Color3 } from "@babylonjs/core/Maths/math.color";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
+import { Axis } from "@babylonjs/core/Maths/math.axis";
 import { Mesh } from "@babylonjs/core/Meshes/mesh";
 
 /**
@@ -128,15 +129,24 @@ export function readToonMaterials(materials: GltfMaterialJson[], v0Props: Materi
 }
 
 /**
+ * Where the toon light comes from, relative to the camera that is drawing: mostly from the
+ * viewer, a little above and to the right. Lighting that follows the camera keeps every view of
+ * a reference sheet (front, side, back) lit the same way, instead of the back being all shadow.
+ */
+const LIGHT_UP = 0.6;
+const LIGHT_RIGHT = 0.3;
+
+/**
  * Shader plugin for the glTF (PBR, unlit) materials: in the part of the model turned away from
- * the key light, the albedo moves towards the MToon shade colour. Same ramp as MToon:
+ * the light, the albedo moves towards the MToon shade colour. Same ramp as MToon:
  * linearstep(-1 + toony, 1 - toony, N·L + shift).
  */
 class MToonLitePlugin extends MaterialPluginBase {
     private readonly _shade: Color3;
     private readonly _lightDir = new Vector3(0, 1, 0);
+    private readonly _right = new Vector3();
 
-    public constructor(material: PBRMaterial, private readonly _toon: VrmToon, private readonly _light: DirectionalLight) {
+    public constructor(material: PBRMaterial, private readonly _toon: VrmToon) {
         super(material, "MToonLite", 200, { MTOON_LITE: false }, true, true);
         this._shade = new Color3(..._toon.shadeRatio);
     }
@@ -164,9 +174,16 @@ class MToonLitePlugin extends MaterialPluginBase {
         };
     }
 
-    public override bindForSubMesh(uniformBuffer: UniformBuffer): void {
-        // Direction towards the light, in world space (normals are world space too).
-        this._lightDir.copyFrom(this._light.direction).normalize().scaleInPlace(-1);
+    public override bindForSubMesh(uniformBuffer: UniformBuffer, scene: Scene): void {
+        // Direction towards the light, in world space (normals are world space too). The scene's
+        // active camera is also the one a screenshot render target uses while it draws.
+        const camera = scene.activeCamera;
+        if (camera) {
+            camera.getDirectionToRef(Axis.Z, this._lightDir);
+            camera.getDirectionToRef(Axis.X, this._right);
+            this._lightDir.scaleInPlace(-1).addInPlaceFromFloats(0, LIGHT_UP, 0);
+            this._lightDir.addInPlace(this._right.scaleInPlace(LIGHT_RIGHT)).normalize();
+        }
         uniformBuffer.updateColor3("mtoonShade", this._shade);
         uniformBuffer.updateVector3("mtoonLightDir", this._lightDir);
         uniformBuffer.updateFloat2("mtoonParams", this._toon.shadingShift, this._toon.shadingToony);
@@ -205,7 +222,7 @@ function materialIndex(material: unknown): number | null {
  * Gives a loaded VRM its toon look: shade ramp on every MToon material and Babylon's mesh outline
  * where the material asks for one. Returns how many materials got the toon shading.
  */
-export function applyVrmToon(container: AssetContainer, toons: readonly (VrmToon | null)[], light: DirectionalLight): number {
+export function applyVrmToon(container: AssetContainer, toons: readonly (VrmToon | null)[]): number {
     let count = 0;
     const byMaterial = new Map<PBRMaterial, VrmToon>();
     for (const material of container.materials) {
@@ -215,7 +232,7 @@ export function applyVrmToon(container: AssetContainer, toons: readonly (VrmToon
         if (!toon) continue;
         // MToon's lit side is the base colour, which is what the unlit fallback draws already.
         material.unlit = true;
-        new MToonLitePlugin(material, toon, light);
+        new MToonLitePlugin(material, toon);
         byMaterial.set(material, toon);
         count++;
     }

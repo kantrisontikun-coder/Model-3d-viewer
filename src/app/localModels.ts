@@ -140,7 +140,7 @@ export class LocalModels {
                 const container = await vrm.loadVrmContainer(data, this._viewer.scene, p => this._loading.setProgress("Loading VRM model…", p));
                 this._viewer.showVrm(container, vrm.vrmPlacement(info));
                 // Count of toon-shaded materials, read by the smoke test (scripts/smoke.mjs).
-                document.body.dataset.vrmToon = String(vrm.applyVrmToon(container, info.toon, this._viewer.dirLight));
+                document.body.dataset.vrmToon = String(vrm.applyVrmToon(container, info.toon));
             } else {
                 const container = await loadLocalModelContainer({
                     file: model.file,
