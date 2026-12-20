@@ -36,7 +36,7 @@ Not in version 1: dance motions, music, physics, second character.
 | Change the background | Picture icon on the right → Stage, Hoyo dark/light, Studio dark/light or **Cutout** (transparent). Your choice is kept when you change character |
 | Pose | Figure icon on the right → turn on **Pose mode** → tap a blue dot on a joint → drag a coloured ring. **Reset pose** goes back to the standing pose |
 | Make a reference sheet | Frame icon on the right → Design Sheet or 4 / 8 / 16 views → wait → **Share or save to Photos** (phones) or **Download PNG**. Uses the current pose; with **Cutout** the PNG is transparent. **Sheet details** adds your own title, notes, colour swatches and a watermark |
-| Open your own model | **Open model** (top right) → **Open .zip, .bpmx or .vrm** (a zip of the model folder: `.pmx`/`.pmd` + textures, a `.bpmx`, or a VRM avatar). On a computer you can also open a folder or drop files onto the page. Nothing is uploaded. VRM avatars show flat colours (no toon shading or hair physics yet) |
+| Open your own model | **Open model** (top right) → **Open .zip, .bpmx or .vrm** (a zip of the model folder: `.pmx`/`.pmd` + textures, a `.bpmx`, or a VRM avatar, shown with its own toon shading and outline). On a computer you can also open a folder or drop files onto the page. Nothing is uploaded. VRM avatars show flat colours (no toon shading or hair physics yet) |
 | Missing textures | An amber “N missing” chip appears next to the name; tap it to see which files |
 
 ### คู่มือภาษาไทยแบบย่อ
@@ -48,7 +48,7 @@ Not in version 1: dance motions, music, physics, second character.
 - **พื้นหลัง (ไอคอนรูปภาพด้านขวา):** Stage, Hoyo มืด/สว่าง, Studio มืด/สว่าง หรือ Cutout (พื้นใส) เลือกแล้วจำไว้แม้เปลี่ยนตัวละคร
 - **จัดท่า (ไอคอนรูปคนด้านขวา):** เปิด Pose mode → แตะจุดสีฟ้าที่ข้อต่อ → ลากวงแหวนสีเพื่อหมุน, ปุ่ม Reset pose คืนท่าเดิม
 - **ภาพ reference sheet (ไอคอนกรอบด้านขวา):** เลือก Design Sheet หรือ 4/8/16 มุม → รอสักครู่ → กด Share / Download PNG ถ้าเปิด Cutout ไว้ ภาพจะเป็นพื้นใส กด **Sheet details** เพื่อใส่ชื่อ โน้ต จานสี และลายน้ำ (ลายน้ำจำไว้ในเครื่องนี้)
-- **เปิดโมเดลของตัวเอง:** กด Open model (มุมขวาบน) → เลือกไฟล์ .zip (โฟลเดอร์โมเดลที่มี .pmx + รูปพื้นผิว), .bpmx หรือ .vrm (โมเดล VTuber), บนคอมลากไฟล์/โฟลเดอร์มาวางบนหน้าเว็บได้เลย ไฟล์ไม่ถูกอัปโหลดไปไหน โมเดล VRM จะแสดงเป็นสีเรียบ (ยังไม่มีเงาแบบการ์ตูนและผมไม่ขยับ) แต่จัดท่าและทำ reference sheet ได้
+- **เปิดโมเดลของตัวเอง:** กด Open model (มุมขวาบน) → เลือกไฟล์ .zip (โฟลเดอร์โมเดลที่มี .pmx + รูปพื้นผิว), .bpmx หรือ .vrm (โมเดล VTuber), บนคอมลากไฟล์/โฟลเดอร์มาวางบนหน้าเว็บได้เลย ไฟล์ไม่ถูกอัปโหลดไปไหน โมเดล VRM จะแสดงพร้อมเงาแบบการ์ตูนและเส้นขอบตามค่าในไฟล์ (ผมยังไม่ขยับ) จัดท่าและทำ reference sheet ได้
 
 ## Documentation map
 
