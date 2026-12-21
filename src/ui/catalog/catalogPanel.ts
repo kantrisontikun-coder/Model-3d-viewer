@@ -20,18 +20,18 @@ export function mountCatalog(root: HTMLElement, app: AppActions): void {
     const count = h("span", { class: "text-[13px] text-ink-3 tabular-nums" });
     const close = h("button", {
         type: "button", class: "focus-ring grid h-9 w-9 place-items-center rounded-full text-ink-2 hover:bg-hover hover:text-ink cursor-pointer",
-        "aria-label": "Close characters", onclick: () => app.closePanel()
+        "aria-label": "Close fan gallery", onclick: () => app.closePanel()
     }, icon(X, 18));
     const handle = h("div", { class: "mx-auto mt-2 h-1 w-10 rounded-full bg-white/25 md:hidden", "aria-hidden": "true" });
     const header = h("div", { class: "touch-none select-none" }, handle,
         h("div", { class: "flex items-center gap-2 px-4 pb-3 pt-3" },
-            h("h2", { class: "text-[16px] font-semibold text-ink" }, "Characters"), count,
+            h("h2", { class: "text-[16px] font-semibold text-ink" }, "Fan gallery"), count,
             h("div", { class: "flex-1" }), close));
 
     const grid = h("div", { class: "grid grid-cols-3 gap-2 min-[480px]:grid-cols-4 md:grid-cols-3" });
     const scroller = h("div", { class: "min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4" }, grid);
     const footer = h("p", { class: "border-t border-line px-4 py-2.5 text-[11px] leading-snug text-ink-3" },
-        "Portraits and models load from phoshco.github.io. Viewer based on ",
+        "Fan-made models of game characters, for fun only. Portraits and models load from phoshco.github.io; collection by ",
         h("a", { href: "https://github.com/Phoshco/model-viewer", target: "_blank", rel: "noopener", class: "focus-ring underline decoration-line-strong underline-offset-2 hover:text-ink-2" }, "Phoshco/model-viewer"),
         ".");
 
@@ -40,7 +40,7 @@ export function mountCatalog(root: HTMLElement, app: AppActions): void {
             + "inset-x-0 bottom-0 h-[78dvh] rounded-t-panel "
             + "md:inset-x-auto md:left-3 md:top-[68px] md:bottom-3 md:h-auto md:w-[400px] md:rounded-panel "
             + "transition-[transform,opacity,visibility] duration-250 ease-out",
-        role: "dialog", "aria-label": "Characters",
+        role: "dialog", "aria-label": "Fan gallery",
         style: "padding-bottom:env(safe-area-inset-bottom);"
     }, header, controls.el, scroller, footer);
     // Phone only: dim the view above the sheet; a tap there closes it.

@@ -53,6 +53,8 @@ export interface SheetDetails {
 
 export interface AppState {
     phase: "booting" | "ready" | "fatal";
+    /** The visit opened without a character link: show the start screen until a model is shown. */
+    startScreen: boolean;
     fatalMessage: string;
     byGame: Record<GameId, Character[]>;
     extraByTab: Partial<Record<GameId, Character>>;
@@ -107,6 +109,7 @@ const emptyGames = <T>(make: () => T): Record<GameId, T> => ({
 export function createInitialState(): AppState {
     return {
         phase: "booting",
+        startScreen: false,
         fatalMessage: "",
         byGame: emptyGames(() => []),
         extraByTab: {},

@@ -45,12 +45,15 @@ const BACKDROP_KEY = "mv.backdrop.v1";
 const BACKDROPS: readonly Backdrop[] = ["stage", "hoyo-dark", "hoyo-light", "studio-dark", "studio-light", "cutout"];
 
 /** Background choice (SPEC §12.3), stored on this device only. */
+/** Our own plain studio look by default; the element stage of the fan gallery is one choice away. */
+const DEFAULT_BACKDROP: Backdrop = "studio-dark";
+
 export function loadBackdrop(): Backdrop {
     try {
         const v = localStorage.getItem(BACKDROP_KEY);
-        return BACKDROPS.find(b => b === v) ?? "stage";
+        return BACKDROPS.find(b => b === v) ?? DEFAULT_BACKDROP;
     } catch {
-        return "stage"; // reason: storage disabled — upstream default (stage on)
+        return DEFAULT_BACKDROP; // reason: storage disabled
     }
 }
 

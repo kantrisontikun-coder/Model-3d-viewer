@@ -10,9 +10,9 @@ import { icon } from "../kit/icon";
 const CHECKER = "repeating-conic-gradient(#b4b7be 0% 25%, #cfd1d6 0% 50%) 0 0 / 14px 14px";
 
 const OPTIONS: { value: Backdrop; label: string; swatch: string; hint: string }[] = [
-    { value: "stage", label: "Stage", hint: "Element sphere with sparkles (the original look)", swatch: "radial-gradient(circle at 50% 70%, #6b5a8e, #191226 75%)" },
-    { value: "hoyo-dark", label: "Hoyo dark", hint: "Night sky image", swatch: `center / cover url("${upstreamRes("res/stages/hoyo_dark.png")}") #111` },
-    { value: "hoyo-light", label: "Hoyo light", hint: "Light sky image", swatch: `center / cover url("${upstreamRes("res/stages/hoyo.png")}") #eee` },
+    { value: "stage", label: "Stage", hint: "Element sphere with sparkles (the fan gallery look)", swatch: "radial-gradient(circle at 50% 70%, #6b5a8e, #191226 75%)" },
+    { value: "hoyo-dark", label: "Night sky", hint: "Night sky image", swatch: `center / cover url("${upstreamRes("res/stages/hoyo_dark.png")}") #111` },
+    { value: "hoyo-light", label: "Day sky", hint: "Light sky image", swatch: `center / cover url("${upstreamRes("res/stages/hoyo.png")}") #eee` },
     { value: "studio-dark", label: "Studio dark", hint: "Flat dark grey", swatch: "#1b1d23" },
     { value: "studio-light", label: "Studio light", hint: "Flat light grey", swatch: "#e7e8ec" },
     { value: "cutout", label: "Cutout", hint: "Transparent: reference sheets are saved without a background", swatch: CHECKER }

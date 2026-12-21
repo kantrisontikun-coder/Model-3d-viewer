@@ -34,9 +34,9 @@ export function mountInfoPopover(): HTMLElement {
         row(MousePointerClick, "Double click or double tap", "Reset the camera")),
     h("hr", { class: "my-4 border-line" }),
     h("p", { class: "text-[12px] text-ink-3" },
-        "Based on ", link("https://github.com/Phoshco/model-viewer", "Phoshco/model-viewer"),
+        "Parts of the code and the fan gallery come from ", link("https://github.com/Phoshco/model-viewer", "Phoshco/model-viewer"),
         " (MIT). Rendered with ", link("https://github.com/noname0310/babylon-mmd", "babylon-mmd"),
-        ". Characters and models belong to their creators and game publishers; they load from phoshco.github.io and are not stored here."),
+        ". Fan gallery characters and models belong to their creators and game publishers; they load from phoshco.github.io and are not stored here."),
     h("p", { class: "mt-2 text-[12px] text-ink-3" },
         "A free, non-commercial fan tool. Not affiliated with or endorsed by HoYoverse, Kuro Games or any other game publisher."));
 

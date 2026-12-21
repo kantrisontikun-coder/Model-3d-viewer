@@ -6,6 +6,7 @@ import { fetchUpstreamLists } from "../loaders/upstreamLists";
 import type { ViewerScene } from "../scene/viewerScene";
 import type { SheetMode } from "../shared/sheetModes";
 import type { RenderSettings } from "../shared/renderSettings";
+import { BRAND_NAME } from "../shared/brand";
 import { toSlug } from "../shared/slug";
 import type { Backdrop, CameraView, Character, GameId } from "../shared/types";
 import { GAME_IDS } from "../shared/types";
@@ -24,9 +25,6 @@ import type { AppState, CatalogTab, FilterEntry, InspectorTab, RarityFilter, She
 import { Store } from "./store";
 import { createInitialState } from "./state";
 import { Toaster } from "./toaster";
-
-/** Default character when the link names none (owner decision D11). */
-const DEFAULT_CHARACTER = "Hu Tao";
 
 export class AppController implements AppActions {
     public readonly store = new Store<AppState>(createInitialState());
@@ -60,16 +58,22 @@ export class AppController implements AppActions {
         const engine = _viewer.scene.getEngine();
         engine.onContextLostObservable.add(() => this._toaster.show("warning", "Graphics were reset by the device — restoring…"));
         engine.onContextRestoredObservable.add(() => this._toaster.show("info", "Graphics restored."));
-        window.addEventListener("hashchange", () => this._openFromHash());
+        window.addEventListener("hashchange", () => { this._openFromHash(); });
         this._applyBackdrop(loadBackdrop());
     }
 
     // ── Boot ────────────────────────────────────────────────────────────────
 
     public async start(): Promise<void> {
-        this._loading.displayLoadingUI();
-        this._loading.setSubject("Model 3D Viewer", "");
-        this._loading.setProgress("Loading character lists…", 10);
+        // Without a character link the visit starts on the start screen (open your own model);
+        // the fan gallery lists load behind it. A link to a character loads that character.
+        const linked = parseHash().character !== "";
+        this.store.set({ startScreen: !linked });
+        if (linked) {
+            this._loading.displayLoadingUI();
+            this._loading.setSubject(BRAND_NAME, "");
+            this._loading.setProgress("Loading the fan gallery…", 10);
+        }
         const [lists, overrides] = await Promise.all([
             fetchUpstreamLists(),
             fetchOverrides("./overrides.json")
@@ -77,11 +81,10 @@ export class AppController implements AppActions {
         for (const w of overrides.warnings) console.warn("[overrides]", w);
         const total = lists.games.reduce((n, g) => n + g.characters.length, 0);
         if (total === 0) {
-            this._loading.hideLoadingUI();
-            this.store.set({
-                phase: "fatal",
-                fatalMessage: "Character data could not be loaded from phoshco.github.io. Check your connection or try again later."
-            });
+            // The fan gallery is hosted elsewhere; the site still works with your own models.
+            if (linked) this._loading.hideLoadingUI();
+            this.store.set({ phase: "ready", startScreen: true });
+            this._toaster.show("warning", "The fan gallery could not be loaded right now. You can still open your own model.");
             return;
         }
         for (const w of lists.warnings) this._toaster.show("warning", w);
@@ -97,26 +100,36 @@ export class AppController implements AppActions {
             if (c) extraByTab[tab as GameId] = c;
         }
         this.store.set({ phase: "ready", byGame: this._catalog.byGame, extraByTab });
-        this._openFromHash();
+        if (linked) {
+            const found = this._openFromHash();
+            if (!found) {
+                // A link to a character that no longer exists: go to the start screen instead.
+                this._loading.hideLoadingUI();
+                this.store.set({ startScreen: true });
+                this._toaster.show("info", "That character is not in the fan gallery. Open your own model or pick one from the gallery.");
+                return;
+            }
+        }
         if (takeFirstVisitHint()) this._toaster.show("info", "Double click or double tap to reset the camera.");
     }
 
-    private _openFromHash(): void {
-        if (!this._search || !this._catalog) return;
+    /** Loads the character the link names; returns false when the link names none we know. */
+    private _openFromHash(): boolean {
+        if (!this._search || !this._catalog) return false;
         const route = parseHash();
-        const found = (route.character && (this._search.findBySlug(route.character)
-            ?? this._catalog.extras.find(e => toSlug(e.base.name) === toSlug(route.character))))
-            || this._search.findBySlug(DEFAULT_CHARACTER)
-            || this._catalog.all[0];
-        if (!found) return;
+        if (!route.character) return false;
+        const found = this._search.findBySlug(route.character)
+            ?? this._catalog.extras.find(e => toSlug(e.base.name) === toSlug(route.character));
+        if (!found) return false;
         let outfitIndex = 0;
         if (route.outfit) {
             const i = found.outfits.findIndex(o => toSlug(o.label) === toSlug(route.outfit));
             if (i >= 0) outfitIndex = i;
         }
         const cur = this.store.get().current;
-        if (cur && cur.character.key === found.key && cur.outfitIndex === outfitIndex) return;
+        if (cur && cur.character.key === found.key && cur.outfitIndex === outfitIndex) return true;
         void this._loader.load(found, outfitIndex);
+        return true;
     }
 
     // ── Pose mode (SPEC §6) ─────────────────────────────────────────────────

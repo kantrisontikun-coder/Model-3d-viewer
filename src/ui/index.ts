@@ -7,6 +7,7 @@ import { mountDialogs } from "./overlay/dialogs";
 import { mountLoadingOverlay } from "./overlay/loadingOverlay";
 import { mountLocalDialogs } from "./overlay/localDialogs";
 import { mountSheetDialogs } from "./overlay/sheetDialogs";
+import { mountStartCard } from "./overlay/startCard";
 import { mountToasts } from "./overlay/toasts";
 
 /**
@@ -18,6 +19,7 @@ export function mountUi(root: HTMLElement, app: AppActions): void {
     mountTopHud(root, app);
     mountInspector(root, app);
     mountCameraPill(root, app);
+    mountStartCard(root, app);
     mountCatalog(root, app);
     mountToasts(root, app);
     mountSheetDialogs(root, app);

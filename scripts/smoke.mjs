@@ -72,8 +72,32 @@ for (const t of targets) {
     page.on("console", m => { if (m.type() === "error" && !/favicon/.test(m.text())) errors.push(m.text()); });
     page.on("request", r => hosts.add(new URL(r.url()).hostname));
 
+    // Start screen: a visit without a character link opens on "open your own model" (2026-12-21).
+    await page.goto(base, { waitUntil: "domcontentloaded" });
+    const start = page.getByRole("heading", { level: 1 });
+    let startShown = true;
+    try {
+        await start.waitFor({ state: "visible", timeout: 60000 });
+        await page.waitForFunction(() => document.body.dataset.phase === "ready", null, { timeout: 120000 });
+    } catch {
+        startShown = false;
+    }
+    const sds = await page.evaluate(() => ({ ...document.body.dataset }));
+    report(startShown && !sds.character, `${t.name}-start`, `start screen shown, character "${sds.character ?? ""}"`);
+    thumb(`${t.name}-start`, (await drawnShare(page)).thumb);
+    const galleryBtn = page.getByRole("button", { name: "Browse fan gallery" });
+    let galleryOpen = false;
+    if (await galleryBtn.isEnabled()) {
+        await galleryBtn.click();
+        galleryOpen = await page.getByRole("dialog", { name: "Fan gallery" }).isVisible();
+        await page.waitForTimeout(500);
+        thumb(`${t.name}-gallery`, (await drawnShare(page)).thumb);
+    }
+    report(galleryOpen, `${t.name}-gallery`, "Browse fan gallery opens the gallery");
+
     const t0 = Date.now();
     await page.goto(base + "#/hutao", { waitUntil: "domcontentloaded" });
+    await page.reload({ waitUntil: "domcontentloaded" });
     let ready = true;
     try {
         await page.waitForFunction(() => document.body.dataset.phase === "fatal"

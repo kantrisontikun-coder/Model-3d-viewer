@@ -1,3 +1,5 @@
+import { BRAND_NAME } from "../../shared/brand";
+
 /**
  * Canvas drawing helpers for the reference sheet, ported from upstream referenceSheet.ts:290-495.
  * Upstream always used its light theme; the dark theme is new (SPEC §7: follows light/dark).
@@ -219,7 +221,7 @@ export function drawFooter(g: CanvasRenderingContext2D, t: Theme, info: SheetInf
     g.textAlign = "left";
     g.fillStyle = t.sub;
     g.font = "500 18px 'Segoe UI', system-ui, sans-serif";
-    const credit = "Generated with Model-3d-viewer • based on Phoshco/model-viewer";
+    const credit = `Made with ${BRAND_NAME}`;
     g.fillText(credit, pad, y);
     if (info.link) {
         const creditW = g.measureText(credit).width;

@@ -17,7 +17,7 @@ const WIDE = window.matchMedia("(min-width: 768px)");
  * Right: open a local model, Info popover. DOM order = keyboard Tab order.
  */
 export function mountTopHud(root: HTMLElement, app: AppActions): void {
-    const catalog = roundButton(LayoutGrid, "Characters", () => app.togglePanel());
+    const catalog = roundButton(LayoutGrid, "Fan gallery", () => app.togglePanel());
     catalog.setAttribute("aria-haspopup", "dialog");
 
     const name = h("span", { class: "truncate text-[15px] font-semibold tracking-[-0.01em] text-ink" });
@@ -63,7 +63,7 @@ export function mountTopHud(root: HTMLElement, app: AppActions): void {
         catalog.setAttribute("aria-pressed", String(s.panelOpen));
         const cur = s.current;
         name.textContent = cur ? cur.character.base.name : s.phase === "booting" ? "Loading…" : "";
-        nameBox.classList.toggle("invisible", !cur && s.phase !== "booting");
+        nameBox.classList.toggle("invisible", !cur && (s.phase !== "booting" || s.startScreen));
         const game = cur?.character.game;
         if (game === "Local") {
             badge.textContent = "Local file";
