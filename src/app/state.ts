@@ -140,6 +140,6 @@ export function createInitialState(): AppState {
         sheetDetails: { forKey: "", title: "", notes: "", colors: [], watermark: "" },
         localChoice: null,
         ortho: false,
-        loading: { visible: false, name: "", portrait: "", label: "", percent: 0, accent: "#8f96ff" }
+        loading: { visible: false, name: "", portrait: "", label: "", percent: 0, accent: "#ff8a5c" }
     };
 }

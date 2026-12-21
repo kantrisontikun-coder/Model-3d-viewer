@@ -29,7 +29,7 @@ export function cornerDot(color = "bg-warn"): HTMLSpanElement {
 
 /** Text buttons: one filled primary action per view, the rest quiet. */
 export const PRIMARY_BTN = "focus-ring pointer-events-auto inline-flex items-center justify-center gap-2 h-10 rounded-full px-4 text-[13px] font-semibold "
-    + "bg-accent text-[#0f1117] hover:bg-[#a4aaff] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed";
+    + "bg-accent text-[#0f1117] hover:bg-[#ffa27f] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed";
 export const SECONDARY_BTN = "focus-ring pointer-events-auto inline-flex items-center justify-center gap-2 h-10 rounded-full px-4 text-[13px] font-medium "
     + "bg-white/[0.07] text-ink ring-1 ring-line hover:bg-white/[0.12] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed";
 

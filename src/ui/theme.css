@@ -18,9 +18,9 @@
     --color-ink-2: #a5abba;
     --color-ink-3: #707788;
 
-    /* Accent: indigo marks what is selected/on, cyan marks keyboard focus and live states. */
-    --color-accent: #8f96ff;
-    --color-accent-soft: rgb(143 150 255 / 0.16);
+    /* Accent: coral (AvaSheet brand, src/shared/brand.ts) marks what is selected/on, cyan marks keyboard focus and live states. */
+    --color-accent: #ff8a5c;
+    --color-accent-soft: rgb(255 138 92 / 0.16);
     --color-signal: #63dcef;
     --color-warn: #f2b84b;
 

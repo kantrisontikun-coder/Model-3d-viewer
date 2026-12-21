@@ -1,4 +1,8 @@
-# Model-3d-viewer
+# AvaSheet (repo: Model-3d-viewer)
+
+**AvaSheet — your avatar, every angle.** Open your own VRM or MMD model, pose it and make
+front/side/back reference sheets, free in the browser. Fan-made game characters are one click
+away in the fan gallery.
 
 A clean, modular web viewer for MMD models (`.pmx` / `.pmd` / `.bpmx`) that works on phones,
 tablets and desktop, built on [Babylon.js](https://www.babylonjs.com/) and

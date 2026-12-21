@@ -2,10 +2,11 @@ import { FolderOpen, LayoutGrid } from "lucide";
 
 import type { AppActions } from "../../app/actions";
 import type { AppState } from "../../app/state";
-import { BRAND_NAME, BRAND_TAGLINE } from "../../shared/brand";
+import { BRAND_NAME, BRAND_PITCH, BRAND_TAGLINE } from "../../shared/brand";
 import { PRIMARY_BTN, SECONDARY_BTN } from "../kit/controls";
 import { h } from "../kit/dom";
 import { icon } from "../kit/icon";
+import { logoMark } from "../kit/logo";
 
 const finePointer = (): boolean => window.matchMedia("(pointer: fine)").matches;
 
@@ -34,9 +35,11 @@ export function mountStartCard(root: HTMLElement, app: AppActions): void {
         class: "glass-panel pointer-events-auto w-full max-w-[400px] rounded-panel p-6 flex flex-col gap-4 text-center",
         "aria-labelledby": "start-title"
     },
-    h("div", { class: "flex flex-col gap-1.5" },
-        h("h1", { id: "start-title", class: "text-[22px] font-semibold tracking-[-0.02em] text-ink" }, BRAND_NAME),
-        h("p", { class: "text-[14px] leading-snug text-ink-2" }, BRAND_TAGLINE)),
+    h("div", { class: "flex flex-col items-center gap-1.5" },
+        logoMark(56),
+        h("h1", { id: "start-title", class: "mt-2 text-[24px] font-semibold tracking-[-0.02em] text-ink" }, BRAND_NAME),
+        h("p", { class: "text-[15px] font-medium text-ink" }, BRAND_TAGLINE),
+        h("p", { class: "text-[13px] leading-snug text-ink-2" }, BRAND_PITCH)),
     h("div", { class: "flex flex-col gap-2" }, open,
         h("p", { class: "text-[12px] leading-snug text-ink-3" },
             "VRM avatar (.vrm), a zip of an MMD model folder, or .bpmx. Your file stays on this device.",

@@ -1,4 +1,4 @@
-import { BRAND_NAME } from "../../shared/brand";
+import { BRAND_ACCENT, BRAND_NAME } from "../../shared/brand";
 
 /**
  * Canvas drawing helpers for the reference sheet, ported from upstream referenceSheet.ts:290-495.
@@ -23,11 +23,11 @@ export interface Theme {
 /** Element accent colours (upstream ELEMENT_COLORS). */
 const ELEMENT_COLORS: Record<string, string> = {
     Pyro: "#ff7a4d", Hydro: "#4fc3f7", Anemo: "#74e0c0", Electro: "#c07af0",
-    Dendro: "#9bd44a", Cryo: "#a5e8ff", Geo: "#f6c445", HSR: "#8f7bff", Universal: "#c9a86a"
+    Dendro: "#9bd44a", Cryo: "#a5e8ff", Geo: "#f6c445", HSR: "#8f7bff", Universal: BRAND_ACCENT
 };
 
 export function makeTheme(dark: boolean, element: string, transparent = false): Theme {
-    const accent = ELEMENT_COLORS[element] ?? "#c9a86a";
+    const accent = ELEMENT_COLORS[element] ?? BRAND_ACCENT;
     // Transparent sheets use the light theme's dark text: it stays readable on white artboards.
     const base: Omit<Theme, "transparent"> = dark && !transparent
         ? { bg: "#16171b", panelEdge: "rgba(255,255,255,0.10)", grid: "rgba(255,255,255,0.05)", fg: "#f1f1f4", sub: "#a2a2ac",

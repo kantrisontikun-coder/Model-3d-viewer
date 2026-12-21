@@ -1,12 +1,13 @@
+import { BRAND_ACCENT } from "../shared/brand";
 import type { AppState } from "./state";
 import type { Store } from "./store";
 
 /** Element accent colours of the loading ring (upstream CustomLoadingScreen ELEMENT_COLORS). */
 const ELEMENT_COLORS: Record<string, string> = {
     Pyro: "#ff7a4d", Hydro: "#4fc3f7", Anemo: "#74e0c0", Electro: "#c07af0", Dendro: "#9bd44a",
-    Cryo: "#a5e8ff", Geo: "#f6c445", HSR: "#8f7bff", Universal: "#8f96ff"
+    Cryo: "#a5e8ff", Geo: "#f6c445", HSR: "#8f7bff", Universal: BRAND_ACCENT
 };
-const DEFAULT_ACCENT = "#8f96ff";
+const DEFAULT_ACCENT = BRAND_ACCENT;
 
 /**
  * Loading state for the overlay (SPEC §12.5). It is also handed to Babylon as the engine's

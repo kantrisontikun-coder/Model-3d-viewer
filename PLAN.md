@@ -109,7 +109,7 @@ Plan document: “แผนสร้างรายได้ Model 3D Viewer” 
 - [ ] VRM follow-ups (owner to decide): hair/skirt spring bones, expressions, a built-in CC0 sample avatar, README pictures from CC0 models only
 - [x] Step 3: reference sheet “Sheet details” — title, notes, colour swatches, watermark (SPEC §7)
 - [x] Own identity, part 1 (D28): start screen, “Fan gallery”, Studio dark default, Phoshco credit only in Info / gallery footer / LICENSE, smoke checks for the start screen and gallery
-- [ ] Own identity, part 2: new name, logo and colours (owner picks from 3 proposals: OshiSheet, VSheet, AvaSheet)
+- [x] Own identity, part 2: owner picked **AvaSheet**, coral (D28): name, tagline, logo mark on the start card and favicon, link-preview image, coral accent
 - [ ] Optional (owner decision): QR code in the sheet header; option to hide the footer credit line on commissioned sheets
 
 ## Backlog (not scheduled — owner must re-enable)
