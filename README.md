@@ -27,13 +27,14 @@ Not in version 1: dance motions, music, physics, second character.
 
 | To… | Do this |
 |---|---|
-| Pick a character | Grid button (top left) → game pill or **All** → tap a portrait. Search, sort, rarity and **Filters** are above the grid. On phones the list slides up from the bottom; swipe it down to close |
+| Start | Without a link the site opens on a start card: **Open your model** or **Browse fan gallery** |
+| Pick a fan-gallery character | Grid button (top left) or **Browse fan gallery** → game pill or **All** → tap a portrait. Search, sort, rarity and **Filters** are above the grid. On phones the list slides up from the bottom; swipe it down to close |
 | Change outfit | Tap an outfit pill next to the name. The picture appears after you have opened that outfit once |
 | Move the camera | Drag to turn, pinch or scroll to zoom, two fingers (right mouse button) to pan. **Double tap / double click** to go back to the front view. The **Info** button (top right) shows this too |
 | Look from a fixed side | Bottom pill: **Front**, **Side**, **Back**. **Ortho** removes perspective so proportions stay true |
 | Share a character | Copy the address: `…/#/hutao` or `…/#/mint/swimsuit` |
 | Adjust the light | Sun icon on the right → Brightness, Depth, Outline. **Advanced** has everything else, including **High quality**. **Reset** goes back to normal. Your settings stay on this device only — a yellow dot on the icon means they are on |
-| Change the background | Picture icon on the right → Stage, Hoyo dark/light, Studio dark/light or **Cutout** (transparent). Your choice is kept when you change character |
+| Change the background | Picture icon on the right → Stage, Night/Day sky, Studio dark/light or **Cutout** (transparent). New visitors start on Studio dark. Your choice is kept when you change character |
 | Pose | Figure icon on the right → turn on **Pose mode** → tap a blue dot on a joint → drag a coloured ring. **Reset pose** goes back to the standing pose |
 | Make a reference sheet | Frame icon on the right → Design Sheet or 4 / 8 / 16 views → wait → **Share or save to Photos** (phones) or **Download PNG**. Uses the current pose; with **Cutout** the PNG is transparent. **Sheet details** adds your own title, notes, colour swatches and a watermark |
 | Open your own model | **Open model** (top right) → **Open .zip, .bpmx or .vrm** (a zip of the model folder: `.pmx`/`.pmd` + textures, a `.bpmx`, or a VRM avatar, shown with its own toon shading and outline). On a computer you can also open a folder or drop files onto the page. Nothing is uploaded. VRM avatars show flat colours (no toon shading or hair physics yet) |
@@ -41,11 +42,12 @@ Not in version 1: dance motions, music, physics, second character.
 
 ### คู่มือภาษาไทยแบบย่อ
 
+- **หน้าแรก:** ถ้าเข้าเว็บโดยไม่มีลิงก์ตัวละคร จะเจอการ์ด "Open your model" (เปิดโมเดลของตัวเอง) และ "Browse fan gallery" (ดูตัวละครเกมที่แฟนทำ)
 - **เลือกตัวละคร:** กดปุ่มตาราง (มุมซ้ายบน) → เลือกเกมหรือ All → แตะรูปตัวละคร (มีช่องค้นหา, เรียงลำดับ, กรองระดับดาว/NPC และปุ่ม Filters) บนมือถือรายชื่อจะเลื่อนขึ้นจากด้านล่าง ปัดลงเพื่อปิด
 - **เปลี่ยนชุด:** แตะปุ่มชุดข้างชื่อ (รูปชุดจะขึ้นหลังจากเคยเปิดชุดนั้นครั้งแรก)
 - **กล้อง:** ลากเพื่อหมุน, จีบนิ้ว/เลื่อนลูกกลิ้งเพื่อซูม, **แตะสองครั้ง** เพื่อกลับมุมหน้าตรง ปุ่มด้านล่าง Front / Side / Back หมุนไปมุมนั้น, Ortho ดูแบบไม่มีระยะลึก (สัดส่วนตรง)
 - **แสง (ไอคอนพระอาทิตย์ด้านขวา):** ปรับ Brightness / Depth / Outline, ในหัวข้อ Advanced มีตัวเลือกเพิ่มและสวิตช์ High quality, กด Reset เพื่อกลับค่าเดิม (ค่าที่ปรับเก็บเฉพาะเครื่องนี้)
-- **พื้นหลัง (ไอคอนรูปภาพด้านขวา):** Stage, Hoyo มืด/สว่าง, Studio มืด/สว่าง หรือ Cutout (พื้นใส) เลือกแล้วจำไว้แม้เปลี่ยนตัวละคร
+- **พื้นหลัง (ไอคอนรูปภาพด้านขวา):** Stage, Night/Day sky, Studio มืด/สว่าง หรือ Cutout (พื้นใส) เลือกแล้วจำไว้แม้เปลี่ยนตัวละคร
 - **จัดท่า (ไอคอนรูปคนด้านขวา):** เปิด Pose mode → แตะจุดสีฟ้าที่ข้อต่อ → ลากวงแหวนสีเพื่อหมุน, ปุ่ม Reset pose คืนท่าเดิม
 - **ภาพ reference sheet (ไอคอนกรอบด้านขวา):** เลือก Design Sheet หรือ 4/8/16 มุม → รอสักครู่ → กด Share / Download PNG ถ้าเปิด Cutout ไว้ ภาพจะเป็นพื้นใส กด **Sheet details** เพื่อใส่ชื่อ โน้ต จานสี และลายน้ำ (ลายน้ำจำไว้ในเครื่องนี้)
 - **เปิดโมเดลของตัวเอง:** กด Open model (มุมขวาบน) → เลือกไฟล์ .zip (โฟลเดอร์โมเดลที่มี .pmx + รูปพื้นผิว), .bpmx หรือ .vrm (โมเดล VTuber), บนคอมลากไฟล์/โฟลเดอร์มาวางบนหน้าเว็บได้เลย ไฟล์ไม่ถูกอัปโหลดไปไหน โมเดล VRM จะแสดงพร้อมเงาแบบการ์ตูนและเส้นขอบตามค่าในไฟล์ (ผมยังไม่ขยับ) จัดท่าและทำ reference sheet ได้

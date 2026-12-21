@@ -108,6 +108,8 @@ Plan document: “แผนสร้างรายได้ Model 3D Viewer” 
 - [x] VRM toon look (owner asked 2026-12-20): MToon shade colour + ramp and outlines from the file, light follows the camera (ADR 0004)
 - [ ] VRM follow-ups (owner to decide): hair/skirt spring bones, expressions, a built-in CC0 sample avatar, README pictures from CC0 models only
 - [x] Step 3: reference sheet “Sheet details” — title, notes, colour swatches, watermark (SPEC §7)
+- [x] Own identity, part 1 (D28): start screen, “Fan gallery”, Studio dark default, Phoshco credit only in Info / gallery footer / LICENSE, smoke checks for the start screen and gallery
+- [ ] Own identity, part 2: new name, logo and colours (owner picks from 3 proposals: OshiSheet, VSheet, AvaSheet)
 - [ ] Optional (owner decision): QR code in the sheet header; option to hide the footer credit line on commissioned sheets
 
 ## Backlog (not scheduled — owner must re-enable)

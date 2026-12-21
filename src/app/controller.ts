@@ -110,7 +110,7 @@ export class AppController implements AppActions {
                 return;
             }
         }
-        if (takeFirstVisitHint()) this._toaster.show("info", "Double click or double tap to reset the camera.");
+        if (linked && takeFirstVisitHint()) this._toaster.show("info", "Double click or double tap to reset the camera.");
     }
 
     /** Loads the character the link names; returns false when the link names none we know. */

@@ -218,13 +218,14 @@ Top-left: ☰ (character panel), ☀ (theme), character name + skin strip (§4.3
 
 ### 4.5 Routing & defaults
 
-- `#/<slug>` where slug = upstream normalisation (lower-case, remove non-alphanumerics); fuzzy match like upstream (`#/kazuha` → Kaedehara Kazuha). Unknown slug → best fuzzy match, else default.
-- Default character when no slug: **Hu Tao**.
+- `#/<slug>` where slug = upstream normalisation (lower-case, remove non-alphanumerics); fuzzy match like upstream (`#/kazuha` → Kaedehara Kazuha). Unknown slug → best fuzzy match, else the start screen with a short note.
+- No slug: the **start screen** (D28) — “Open your model” and “Browse fan gallery”; no game character is loaded. (Until 2026-12-21 the default was Hu Tao, D11.)
+- If the fan gallery lists cannot be loaded, the site still starts (warning toast); own models keep working.
 - The hash updates when the character/skin changes (shareable link).
 
 ### 4.6 Credit text
 
-Small, low-contrast text in a bottom corner: “Based on Phoshco/model-viewer · babylon-mmd” (links to both repos). Required by MIT attribution; never covers the character.
+Since 2026-12-21 (D28) the credit to Phoshco/model-viewer sits in the Info popover and the fan gallery footer, and in `LICENSE` (what MIT requires); the main screen and the reference-sheet footer (“Made with <site name>”) carry our own name only.
 
 ## 5. Light panel (💡)
 
@@ -348,6 +349,7 @@ Everything stays on the device; nothing is uploaded.
 |---|---|
 | D26 | The character catalog stays free and non-commercial (game characters and fan-converted models cannot be monetised). Phase 6 step 1: Info popover gets a non-commercial / no-affiliation note; optional **GoatCounter** visit counter (off unless `GOATCOUNTER_URL` is set, ADR 0003); Open Graph link preview with our own image (`public/og-image.png`, no game art); repo description and topics. |
 | D27 | Phase 6 order (owner, 2026-12-19): step 1 small items (D26) → step 2 VRM support for the “own model” mode → step 3 reference-sheet customisation (name, notes, colour palette, watermark). Each step on its own branch, verified (typecheck, lint, build, CI smoke test on desktop + iPhone) before merging to `main`. |
+| D28 | Own identity (owner, 2026-12-21, after “the site still feels like Phoshco”): a visit without a link opens on a start screen (open your own model / browse fan gallery) instead of Hu Tao; the game catalog is called **Fan gallery**; default background is Studio dark; Phoshco credit only in Info, gallery footer and `LICENSE`; “Hoyo” backgrounds renamed Night/Day sky. New name, logo and colours: owner to pick (single place: `src/shared/brand.ts`, `index.html`, theme tokens). |
 
 ## 12. Phase 5 UI — “Dark Glass Studio” (target layout)
 
