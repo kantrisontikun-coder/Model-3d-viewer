@@ -17,7 +17,7 @@ export function mountOutfitPills(app: AppActions): HTMLElement {
         role: "group", "aria-label": "Outfits"
     });
 
-    let lastKey = "";
+    let lastKey: string | null = null; // null: the first render always runs (hides the empty strip)
     const render = (s: AppState): void => {
         const cur = s.current;
         const icons = cur ? cur.character.outfits.map(o => (s.outfitIcons[modelKey(o.entry)] ?? "").length).join(",") : "";

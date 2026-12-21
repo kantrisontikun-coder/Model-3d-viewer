@@ -89,7 +89,12 @@ for (const t of targets) {
     let galleryOpen = false;
     if (await galleryBtn.isEnabled()) {
         await galleryBtn.click();
-        galleryOpen = await page.getByRole("dialog", { name: "Fan gallery" }).isVisible();
+        try {
+            await page.getByRole("dialog", { name: "Fan gallery" }).waitFor({ state: "visible", timeout: 5000 });
+            galleryOpen = true;
+        } catch {
+            galleryOpen = false;
+        }
         await page.waitForTimeout(500);
         thumb(`${t.name}-gallery`, (await drawnShare(page)).thumb);
     }
