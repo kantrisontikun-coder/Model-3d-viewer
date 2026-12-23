@@ -97,7 +97,7 @@ Verification
 - [x] Owner approved steps 2–4 from screenshots and the merge to `main` (2026-12-18); `main` = f801779, Pages deploy green, live check passed
 - [ ] Owner: real-device check (iPhone, iPad, Android, desktop) of the new UI and of their own local models
 
-## Phase 6 — Toward income (owner plan 2026-12-19, D26–D27)
+## Phase 6 — Toward income (owner plan 2026-12-19, D26–D27) — income goal dropped 2026-12-23 (D30)
 
 Plan document: “แผนสร้างรายได้ Model 3D Viewer” (Claude Doc, owner has the link). Catalog stays non-commercial.
 
@@ -111,6 +111,16 @@ Plan document: “แผนสร้างรายได้ Model 3D Viewer” 
 - [x] Own identity, part 1 (D28): start screen, “Fan gallery”, Studio dark default, Phoshco credit only in Info / gallery footer / LICENSE, smoke checks for the start screen and gallery
 - [x] Own identity, part 2: owner picked **AvaSheet**, coral (D28): name, tagline, logo mark on the start card and favicon, link-preview image, coral accent
 - [ ] Optional (owner decision): QR code in the sheet header; option to hide the footer credit line on commissioned sheets
+
+## Phase 7 — Private library: Honkai Impact 3rd & Ananta (D29, ADR 0005)
+
+- [x] Private repositories `model-library-hi3` and `model-library-ananta`
+- [x] Connect with a key, add many downloads at once (packs, nested zips, name guessing, automatic pictures), game tabs, rename, remove, disconnect (SPEC §13)
+- [x] Unit tests (`npm test`), browser test of the whole flow on desktop + iPhone 13 with a stand-in for GitHub (`npm run smoke:library`), both in CI
+- [ ] Owner: OK to merge to `main` (the live site needs it)
+- [ ] Owner: create the key and add 2–3 Ananta + 2–3 HI3 models — **first real upload; not testable from the cloud session**
+- [ ] After that: fix what the real files show (names, file types, brightness), then the rest of the games
+- [ ] Ideas: more games in the library; reading `.rar`/`.7z` in the browser (needs a new package, ask first)
 
 ## Backlog (not scheduled — owner must re-enable)
 

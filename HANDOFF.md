@@ -5,9 +5,12 @@
 
 ## Current state
 
-- **Phase:** 6 (toward income, `PLAN.md` Phase 6, D26–D27). Steps 1 (Info note, optional counter, link preview, CI smoke test), 2 (VRM) and 3 (sheet details) done and live. Owner steps open: GoatCounter variable, repo About box, Phase 5 real-device check, trying a real VRM pose drag.
-- **Environment:** the cloud environment "Model-3d-viewer" allows `phoshco.github.io` and `kantrisontikun-coder.github.io`. The GitHub API for Phoshco's own repos is *not* reachable from this session.
-- **Last update:** 2026-12-19 by Claude (thread session). This cloud session cannot reach `phoshco.github.io` or the live site, and has no local browser: 3D checks run in CI (`smoke` job, read its annotations via `gh api repos/<repo>/check-runs/<id>/annotations`).
+- **Phase:** 7 (private library, `PLAN.md` Phase 7, D29–D30, SPEC §13, ADR 0005). Built and tested on branch `claude/funny-gates-cx6s1x`; **not merged to `main`**, so not live yet.
+- **Private library, what is untested:** the real upload to GitHub. The session proxy refuses Git database writes, so everything ran against `scripts/lib/fakeGithub.mjs`; reading the private repositories with the session's own access works. The first real test is the owner's: key + 2–3 Ananta and 2–3 HI3 downloads. The archive type of those downloads (zip/rar/7z) is unknown; `.rar`/`.7z` must be unpacked first.
+- **Private repositories:** `kantrisontikun-coder/model-library-hi3` and `…/model-library-ananta` (private, only a README so far). They must stay private (AGENTS §3.8).
+- **CI:** the browser test runs as three parallel jobs (`smoke (desktop)`, `smoke (iphone)`, `smoke (library)`); no branch protection names them.
+- **Environment:** the cloud environment "Model-3d-viewer" reaches `phoshco.github.io`, `kantrisontikun-coder.github.io` and a few pages used for research (aplaybox, hoyolab, bilibili, ananta-news). A local Playwright Chromium exists, so 3D and UI checks run here as well as in CI (`smoke` job).
+- **Last update:** 2026-12-23 by Claude (cloud session).
 - **Phase 5 code map:** `ui/theme.css` (tokens), `ui/kit/` (dom, icon, controls, modal, bottomSheet), `ui/hud/` (topHud, outfitPills, infoPopover), `ui/catalog/` (catalogPanel, catalogControls, characterCard), `ui/inspector/` (inspector + pose/light/background/sheet/local tabs), `ui/camera/cameraPill.ts`, `ui/overlay/` (toasts, dialogs, sheetDialogs, localDialogs, loadingOverlay). App: `inspector`, `backdrop`, `tab: "All"`, `rarity`, `ortho`, `loading` in the store; `app/loadingStatus.ts`. Scene: `scene/cameraViews.ts`, `scene/backdrop.ts`. Sheet feature: `transparent` theme.
 - **Behaviour changes to tell the owner about:** background choice is remembered and kept across characters (upstream turned the stage back on each time); the non-clickable mascot tiles (Puddlipup, Taygedo) are gone from the catalog; Paimon & co. still close their game's list.
 - **IK fix (2026-12-18):** IK is off from the moment a model is shown (`scene/viewerScene.ts`) — owner's aplaybox local models no longer fold the knees backwards. Live. Owner should still confirm with their own files.
@@ -19,7 +22,7 @@
   - Upstream rarity values: 4, 5 and **6 = NPC/boss** (81 entries); extras and local models have none.
   - In Ortho with the Stage background the sphere behind looks like a flat colour (expected).
   - NTE outfit names are translations by meaning (no official English names found); replace when published.
-  - No HI3 / Ananta lists exist upstream (checked 2026-12-18).
+  - No HI3 / Ananta lists exist upstream (rechecked 2026-12-23).
 
 ## Phase 5 — UI redesign
 
@@ -39,7 +42,9 @@ Decisions D17–D25 and the target layout are in `SPEC.md §11–§12` (owner in
 
 ## Next step (for the next agent / chat)
 
-1. The site is now **AvaSheet** (coral, D28). Next ideas from the income plan: a cheap test listing for reference sheets (VGen/Fiverr), a built-in sample avatar (needs hosting: AGENTS forbids committing `.vrm`), GoatCounter when the owner goes public, the GitHub About box (owner step). Other open items: QR code on the sheet, Furina outfit keys, VRM spring bones/expressions, backlog in `PLAN.md`.
+1. Ask the owner to approve merging the branch to `main`; check the deploy.
+2. When the owner says the downloads are ready: they connect the key and add the models on the live site; fix what comes up (names in `shared/libraryNames.ts`, brightness, file types).
+3. The site is now **AvaSheet** (coral, D28). Next ideas from the income plan: a cheap test listing for reference sheets (VGen/Fiverr), a built-in sample avatar (needs hosting: AGENTS forbids committing `.vrm`), GoatCounter when the owner goes public, the GitHub About box (owner step). Other open items: QR code on the sheet, Furina outfit keys, VRM spring bones/expressions, backlog in `PLAN.md`.
 
 ## Log
 
@@ -81,3 +86,4 @@ Decisions D17–D25 and the target layout are in `SPEC.md §11–§12` (owner in
 | 2026-12-20 | Claude | VRM toon look (owner asked): `loaders/vrmToon.ts` reads MToon (1.0 `VRMC_materials_mtoon`, 0.x `materialProperties` converted like three-vrm) → PBR material plugin with MToon's shade ramp + Babylon mesh outlines; toon light follows the drawing camera so sheet side/back views are not all shade (first version with the scene light had that). Docs: ADR 0004, SPEC §8, PLAN, README. | typecheck ✓ lint ✓ build ✓; CI smoke all checks passed (VRM0 16 / VRM1 13 toon materials, both devices); thumbnails compared with the flat look (shade on sleeves/neck, back view lit like front) |
 | 2026-12-21 | Claude | Own identity part 1 (owner picked “make it our own site”): `ui/overlay/startCard.ts` start screen, boot no longer loads Hu Tao without a link and survives a failed gallery fetch, catalog renamed Fan gallery, default backdrop Studio dark, Hoyo backgrounds renamed, credit moved, sheet footer “Made with …” (`shared/brand.ts`), meta description; outfit strip no longer shows an empty dot on start. | typecheck ✓ lint ✓ build ✓; CI smoke incl. new start/gallery checks on desktop + iPhone |
 | 2026-12-21 | Claude | Own identity part 2: owner picked AvaSheet, coral. `shared/brand.ts` (name, tagline, pitch, accent), `ui/kit/logo.ts` + `public/favicon.svg` (same mark), new `public/og-image.png` (own art, figure silhouettes only), coral `--color-accent`, primary hover, loading ring / sheet accent for own models; `index.html` title/og tags; README header. | typecheck ✓ lint ✓ build ✓; CI smoke |
+| 2026-12-23 | Claude Code | Phase 7: private model library (SPEC §13, ADR 0005): GitHub client, bulk import with automatic names and pictures, HI3/Ananta tabs, rename/remove/disconnect, unit tests and a browser test of the whole flow, both in CI. The visit counter reports library models without names. Found while testing: the outline covers a figure whose triangles are wound the wrong way (only our own test figure had that). | typecheck ✓ lint ✓ build ✓ validate:overrides ✓; `npm test` 48/48; `smoke:library` 36/36 (desktop + iPhone 13); `smoke.mjs` 24/24. Not tested: real upload to GitHub |

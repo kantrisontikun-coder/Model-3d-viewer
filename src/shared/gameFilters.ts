@@ -51,5 +51,8 @@ export const FILTERS: Record<GameId, GameFilters> = {
         rarity: [f("NTE/rank-a.png", "rarity", "4", "A"), f("NTE/rank-s.png", "rarity", "5", "S")],
         element: ["anima", "chaos", "cosmos", "incantation", "lakshana", "psyche"].map(e => f(`NTE/${e}.png`, "element", e[0]!.toUpperCase() + e.slice(1))),
         weapon: ["Synthesis", "Gas", "Liquid", "Plasma", "Solid"].map(w => f(`NTE/arc_${w}.png`, "weaponType", w))
-    }
+    },
+    // Private library games: downloads carry no element, weapon or rarity.
+    HI3: { rarity: [], element: [], weapon: [] },
+    Ananta: { rarity: [], element: [], weapon: [] }
 };

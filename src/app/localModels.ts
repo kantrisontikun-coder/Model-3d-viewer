@@ -1,5 +1,5 @@
 import type { LocalFileSet, LocalModelFile } from "../loaders/localFiles";
-import { filesFromDataTransfer, filesFromList, isZip, modelFolder } from "../loaders/localFiles";
+import { filesFromList, isZip, modelFolder } from "../loaders/localFiles";
 import { loadLocalModelContainer } from "../loaders/modelLoader";
 import { ViewerMaterialBuilder } from "../loaders/viewerMaterialBuilder";
 import { createCharacterMaterialCallback } from "../rendering/materials";
@@ -53,12 +53,6 @@ export class LocalModels {
         } catch (err) {
             this._fail(err);
         }
-    }
-
-    /** Drop onto the page. The DataTransfer must be read before the event handler returns. */
-    public openDrop(dt: DataTransfer): void {
-        const pending = filesFromDataTransfer(dt);
-        void pending.then(files => this.openFiles(files), (err: unknown) => this._fail(err));
     }
 
     /** Pick one model when the set holds several (SPEC §8). */

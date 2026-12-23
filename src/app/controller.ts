@@ -2,11 +2,13 @@ import { buildCatalog, EXTRA_BY_TAB } from "../loaders/catalog";
 import type { Catalog } from "../loaders/catalog";
 import { fetchOverrides } from "../loaders/overrides";
 import type { Overrides } from "../loaders/overrides";
+import { filesFromDataTransfer, isZip } from "../loaders/localFiles";
 import { fetchUpstreamLists } from "../loaders/upstreamLists";
 import type { ViewerScene } from "../scene/viewerScene";
 import type { SheetMode } from "../shared/sheetModes";
 import type { RenderSettings } from "../shared/renderSettings";
 import { BRAND_NAME } from "../shared/brand";
+import { isLibraryLink } from "../shared/librarySetup";
 import { toSlug } from "../shared/slug";
 import type { Backdrop, CameraView, Character, GameId } from "../shared/types";
 import { GAME_IDS } from "../shared/types";
@@ -15,9 +17,11 @@ import { CharacterLoader } from "./characterLoader";
 import { catalogList, matchesRarity, toggleFilterIn } from "./panelList";
 import { parseHash } from "./router";
 import { CharacterSearch } from "./search";
+import { LibraryControls } from "./libraryActions";
 import { LoadingStatus } from "./loadingStatus";
 import { LocalModels } from "./localModels";
 import { Look } from "./look";
+import { ModelLibrary } from "./modelLibrary";
 import { PoseMode } from "./poseMode";
 import { loadBackdrop, saveBackdrop, takeFirstVisitHint } from "./settings";
 import { ReferenceSheets } from "./referenceSheets";
@@ -37,6 +41,8 @@ export class AppController implements AppActions {
     private readonly _loader: CharacterLoader;
     private readonly _sheets: ReferenceSheets;
     private readonly _local: LocalModels;
+    private readonly _models = new ModelLibrary(this.store, this._toaster, () => this._publishCatalog());
+    public readonly library: LibraryControls;
 
     /** Engine loading screen + overlay state (SPEC §12.5); main.ts gives it to Babylon. */
     public readonly loading: LoadingStatus;
@@ -47,7 +53,8 @@ export class AppController implements AppActions {
         this._look = new Look(_viewer, this.store, isMobile);
         this._pose = new PoseMode(_viewer, this.store, isMobile);
         this._loader = new CharacterLoader(_viewer, this._loading, this._look, this.store, this._toaster,
-            () => this._overrides, () => this._pose.attach(_viewer.model));
+            () => this._overrides, () => this._pose.attach(_viewer.model), (entry, onProgress) => this._models.open(entry, onProgress));
+        this.library = new LibraryControls(_viewer, this._models, this._loader, this.store, this._toaster);
         this._sheets = new ReferenceSheets(_viewer, this.store, this._toaster, isMobile);
         this._local = new LocalModels(_viewer, this._loading, this._look, this.store, this._toaster, this._loader, isMobile,
             () => this._pose.attach(_viewer.model));
@@ -74,52 +81,54 @@ export class AppController implements AppActions {
             this._loading.setSubject(BRAND_NAME, "");
             this._loading.setProgress("Loading the fan gallery…", 10);
         }
+        this._models.start();
         const [lists, overrides] = await Promise.all([
             fetchUpstreamLists(),
             fetchOverrides("./overrides.json")
         ]);
         for (const w of overrides.warnings) console.warn("[overrides]", w);
         const total = lists.games.reduce((n, g) => n + g.characters.length, 0);
-        if (total === 0) {
+        for (const w of total > 0 ? lists.warnings : []) this._toaster.show("warning", w);
+        if (total > 0) {
+            this._overrides = overrides;
+            this._catalog = buildCatalog(lists, overrides);
+        } else {
             // The fan gallery is hosted elsewhere; the site still works with your own models.
-            if (linked) this._loading.hideLoadingUI();
-            this.store.set({ phase: "ready", startScreen: true });
             this._toaster.show("warning", "The fan gallery could not be loaded right now. You can still open your own model.");
+        }
+        this._publishCatalog();
+        // A library character's link needs the library's list first (SPEC §13).
+        if (linked && isLibraryLink(parseHash().character)) await this._models.ready;
+        this.store.set({ phase: "ready" });
+        if (linked && !this._openFromHash()) {
+            // A link to a character that no longer exists: go to the start screen instead.
+            this._loading.hideLoadingUI();
+            this.store.set({ startScreen: true });
+            if (total > 0) this._toaster.show("info", "That character is not in the fan gallery. Open your own model or pick one from the gallery.");
             return;
-        }
-        for (const w of lists.warnings) this._toaster.show("warning", w);
-
-        this._overrides = overrides;
-        this._catalog = buildCatalog(lists, overrides);
-        const playable = GAME_IDS.flatMap(g => this._catalog?.byGame[g] ?? []);
-        this._search = new CharacterSearch(playable);
-
-        const extraByTab: Partial<Record<GameId, Character>> = {};
-        for (const [tab, name] of Object.entries(EXTRA_BY_TAB)) {
-            const c = this._catalog.extras.find(e => e.base.name === name);
-            if (c) extraByTab[tab as GameId] = c;
-        }
-        this.store.set({ phase: "ready", byGame: this._catalog.byGame, extraByTab });
-        if (linked) {
-            const found = this._openFromHash();
-            if (!found) {
-                // A link to a character that no longer exists: go to the start screen instead.
-                this._loading.hideLoadingUI();
-                this.store.set({ startScreen: true });
-                this._toaster.show("info", "That character is not in the fan gallery. Open your own model or pick one from the gallery.");
-                return;
-            }
         }
         if (linked && takeFirstVisitHint()) this._toaster.show("info", "Double click or double tap to reset the camera.");
     }
 
+    /** Puts the gallery and the private library together: lists, search, tab extras. */
+    private _publishCatalog(): void {
+        const byGame = { ...(this._catalog?.byGame ?? createInitialState().byGame), ...this._models.characters() };
+        this._search = new CharacterSearch(GAME_IDS.flatMap(g => byGame[g]));
+        const extraByTab: Partial<Record<GameId, Character>> = {};
+        for (const [tab, name] of Object.entries(EXTRA_BY_TAB)) {
+            const c = this._catalog?.extras.find(e => e.base.name === name);
+            if (c) extraByTab[tab as GameId] = c;
+        }
+        this.store.set({ byGame, extraByTab });
+    }
+
     /** Loads the character the link names; returns false when the link names none we know. */
     private _openFromHash(): boolean {
-        if (!this._search || !this._catalog) return false;
+        if (!this._search) return false;
         const route = parseHash();
         if (!route.character) return false;
         const found = this._search.findBySlug(route.character)
-            ?? this._catalog.extras.find(e => toSlug(e.base.name) === toSlug(route.character));
+            ?? this._catalog?.extras.find(e => toSlug(e.base.name) === toSlug(route.character));
         if (!found) return false;
         let outfitIndex = 0;
         if (route.outfit) {
@@ -170,11 +179,17 @@ export class AppController implements AppActions {
     // ── Local model (SPEC §8) ───────────────────────────────────────────────
 
     public openLocalFiles(files: readonly File[]): void {
-        void this._local.openFiles(files);
+        // Several zips at once can only mean "add these to my library" (SPEC §13).
+        if (this.store.get().library.status === "on" && files.filter(isZip).length > 1) this.library.scan(files);
+        else void this._local.openFiles(files);
     }
 
+    /** The DataTransfer must be read before the event handler returns. */
     public openLocalDrop(dt: DataTransfer): void {
-        this._local.openDrop(dt);
+        filesFromDataTransfer(dt).then(files => this.openLocalFiles(files), (err: unknown) => {
+            console.error("Drop failed:", err);
+            this._toaster.show("error", "The dropped files could not be read. Use “Open model” instead.");
+        });
     }
 
     public chooseLocalModel(path: string): void {

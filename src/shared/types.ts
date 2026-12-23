@@ -1,5 +1,5 @@
-/** Games shown as tabs, in upstream order (SPEC §4.2). */
-export const GAME_IDS = ["Genshin", "HSR", "ZZZ", "WuWa", "HNA", "NTE"] as const;
+/** Games shown as tabs: upstream order (SPEC §4.2), then the owner's private library (SPEC §13). */
+export const GAME_IDS = ["Genshin", "HSR", "ZZZ", "WuWa", "HNA", "NTE", "HI3", "Ananta"] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
 /** Fixed camera sides of the camera pill (SPEC §12.4). */

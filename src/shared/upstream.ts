@@ -11,6 +11,11 @@ export function upstreamUrl(path: string): string {
     return UPSTREAM_BASE + path.replace(/^\/+/, "");
 }
 
+/** Picture of a character: upstream portraits are host paths, library pictures are data URLs; "" = none. */
+export function portraitUrl(image: string): string {
+    return image === "" || image.startsWith("data:") ? image : upstreamUrl(image);
+}
+
 /** URL of an asset of the original app (`res/...` in Phoshco/model-viewer). */
 export function upstreamRes(path: string): string {
     return UPSTREAM_BASE + "model-viewer/" + path.replace(/^\/+/, "");

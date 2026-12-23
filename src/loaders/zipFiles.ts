@@ -1,10 +1,9 @@
 import { strFromU8, unzip, unzipSync } from "fflate";
 import type { Unzipped } from "fflate";
-import { PmdReader } from "babylon-mmd/esm/Loader/Parser/pmdReader";
-import { PmxReader } from "babylon-mmd/esm/Loader/Parser/pmxReader";
 
 import type { LocalFileSet, LocalModelFile } from "./localFiles";
 import { folderOf, isJunk, makeFile, modelKind, normalize } from "./localFiles";
+import { readModelInfo } from "./modelInfo";
 
 /* Zip reading for local models (SPEC §8). Separate module so fflate loads only when needed. */
 
@@ -28,17 +27,6 @@ export function zipUnpackedSize(data: Uint8Array): number {
  * PMX/PMD texture paths it makes resolvable. UTF-8-flagged names are always UTF-8.
  */
 const NAME_ENCODINGS = ["utf-8", "shift_jis", "gbk", "big5", "euc-kr"] as const;
-
-async function texturePathsOf(kind: "pmx" | "pmd", data: Uint8Array): Promise<string[]> {
-    try {
-        const buf = data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength);
-        const obj = kind === "pmx" ? await PmxReader.ParseAsync(buf) : await PmdReader.ParseAsync(buf);
-        return obj.textures.slice();
-    } catch (err) {
-        console.warn("[local model] could not read the texture list of a model file (encoding check skips it):", err);
-        return [];
-    }
-}
 
 function decodeAll(rawNames: ReadonlyMap<string, Uint8Array>, enc: string): Map<string, string> | null {
     const out = new Map<string, string>();
@@ -74,7 +62,7 @@ export async function filesFromZip(label: string, data: Uint8Array): Promise<Loc
         });
         const textureLists = await Promise.all(modelEntries.map(async k => {
             const bytes = entries[k];
-            return { key: k, paths: bytes ? await texturePathsOf(modelKind(k) as "pmx" | "pmd", bytes) : [] };
+            return { key: k, paths: bytes ? (await readModelInfo(modelKind(k) as "pmx" | "pmd", bytes))?.textures ?? [] : [] };
         }));
         let best = -1;
         for (const enc of NAME_ENCODINGS) {

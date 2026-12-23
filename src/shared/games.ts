@@ -7,5 +7,7 @@ export const GAME_LABELS: Record<GameId, { short: string; full: string }> = {
     ZZZ: { short: "ZZZ", full: "Zenless Zone Zero" },
     WuWa: { short: "WuWa", full: "Wuthering Waves" },
     HNA: { short: "HNA", full: "Honkai: Nexus Anima" },
-    NTE: { short: "NTE", full: "Neverness to Everness" }
+    NTE: { short: "NTE", full: "Neverness to Everness" },
+    HI3: { short: "HI3", full: "Honkai Impact 3rd" },
+    Ananta: { short: "Ananta", full: "Ananta" }
 };

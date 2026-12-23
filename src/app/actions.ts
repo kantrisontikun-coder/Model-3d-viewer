@@ -1,13 +1,32 @@
 import type { SheetMode } from "../shared/sheetModes";
-import type { SheetDetails } from "./state";
+import type { LibraryGameId } from "../shared/librarySetup";
+import type { LibraryRow, SheetDetails } from "./state";
 import type { RenderSettings } from "../shared/renderSettings";
 import type { Backdrop, CameraView, Character, GameId } from "../shared/types";
 import type { AppState, CatalogTab, FilterEntry, InspectorTab, RarityFilter, SortKey } from "./state";
 import type { Store } from "./store";
 
+/** Private model library (SPEC §13). */
+export interface LibraryActions {
+    openConnect(): void;
+    closeConnect(): void;
+    connect(key: string): void;
+    disconnect(): void;
+    /** Looks through picked files and opens the "add to library" review. */
+    scan(files: readonly File[]): void;
+    cancelReview(): void;
+    add(game: LibraryGameId, rows: readonly LibraryRow[]): void;
+    /** Stops adding; finished models stay. */
+    stop(): void;
+    /** Renames or removes the library model that is shown now. */
+    renameCurrent(character: string, outfit: string): void;
+    removeCurrent(): void;
+}
+
 /** Everything the UI may do. Implemented by the controller (AGENTS.md §2.2: ui → app). */
 export interface AppActions {
     readonly store: Store<AppState>;
+    readonly library: LibraryActions;
     togglePanel(): void;
     closePanel(): void;
     setTab(tab: CatalogTab): void;

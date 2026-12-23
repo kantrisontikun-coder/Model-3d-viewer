@@ -25,6 +25,8 @@ tablets and desktop, built on [Babylon.js](https://www.babylonjs.com/) and
 - Tools on the right: Pose, Light, Background (stage, Hoyo images, studio dark/light, transparent Cutout), Reference sheet (Design Sheet, 4 / 8 / 16 views; transparent PNG with Cutout), Open model (`.zip` / `.bpmx`, folders on desktop)
 - Automatic quality on slower phones, “High quality” switch
 
+- Private library (site owner): whole games of your own downloads in a locked GitHub repository, on every device ([`SPEC.md §13`](SPEC.md))
+
 Not in version 1: dance motions, music, physics, second character.
 
 ## User guide
@@ -42,6 +44,7 @@ Not in version 1: dance motions, music, physics, second character.
 | Pose | Figure icon on the right → turn on **Pose mode** → tap a blue dot on a joint → drag a coloured ring. **Reset pose** goes back to the standing pose |
 | Make a reference sheet | Frame icon on the right → Design Sheet or 4 / 8 / 16 views → wait → **Share or save to Photos** (phones) or **Download PNG**. Uses the current pose; with **Cutout** the PNG is transparent. **Sheet details** adds your own title, notes, colour swatches and a watermark |
 | Open your own model | **Open model** (top right) → **Open .zip, .bpmx or .vrm** (a zip of the model folder: `.pmx`/`.pmd` + textures, a `.bpmx`, or a VRM avatar, shown with its own toon shading and outline). On a computer you can also open a folder or drop files onto the page. Nothing is uploaded. VRM avatars show flat colours (no toon shading or hair physics yet) |
+| Keep whole games in a private library | **Open model** → *My library* → **Connect my library** and follow the three steps (needs the owner's private GitHub repositories). Then **Add models**: pick many `.zip` files at once, check the names, **Add**. The games appear in the gallery with a lock. Unpack `.rar`/`.7z` first |
 | Missing textures | An amber “N missing” chip appears next to the name; tap it to see which files |
 
 ### คู่มือภาษาไทยแบบย่อ
@@ -55,6 +58,7 @@ Not in version 1: dance motions, music, physics, second character.
 - **จัดท่า (ไอคอนรูปคนด้านขวา):** เปิด Pose mode → แตะจุดสีฟ้าที่ข้อต่อ → ลากวงแหวนสีเพื่อหมุน, ปุ่ม Reset pose คืนท่าเดิม
 - **ภาพ reference sheet (ไอคอนกรอบด้านขวา):** เลือก Design Sheet หรือ 4/8/16 มุม → รอสักครู่ → กด Share / Download PNG ถ้าเปิด Cutout ไว้ ภาพจะเป็นพื้นใส กด **Sheet details** เพื่อใส่ชื่อ โน้ต จานสี และลายน้ำ (ลายน้ำจำไว้ในเครื่องนี้)
 - **เปิดโมเดลของตัวเอง:** กด Open model (มุมขวาบน) → เลือกไฟล์ .zip (โฟลเดอร์โมเดลที่มี .pmx + รูปพื้นผิว), .bpmx หรือ .vrm (โมเดล VTuber), บนคอมลากไฟล์/โฟลเดอร์มาวางบนหน้าเว็บได้เลย ไฟล์ไม่ถูกอัปโหลดไปไหน โมเดล VRM จะแสดงพร้อมเงาแบบการ์ตูนและเส้นขอบตามค่าในไฟล์ (ผมยังไม่ขยับ) จัดท่าและทำ reference sheet ได้
+- **คลังส่วนตัว (เฉพาะเจ้าของเว็บ):** กด Open model → ส่วน My library → Connect my library → ทำตาม 3 ขั้นตอนเพื่อใส่กุญแจจาก GitHub → กด Add models แล้วเลือกไฟล์ .zip หลายไฟล์พร้อมกัน → ตรวจชื่อ → กด Add เกมจะขึ้นเป็นแท็บรูปแม่กุญแจในรายชื่อตัวละคร ไฟล์ .rar / .7z ต้องแตกไฟล์ก่อน กุญแจเก็บในเบราว์เซอร์เครื่องนั้นเท่านั้น ห้ามส่งให้คนอื่น
 
 ## Documentation map
 
@@ -76,10 +80,12 @@ npm ci
 npm run dev                  # local dev server (http://localhost:5173)
 npm run typecheck            # tsc --noEmit
 npm run lint
+npm test                     # unit tests (Node ≥ 22.18)
 npm run validate:overrides   # checks public/overrides.json (add -- --online to check upstream too)
 npm run audit:assets -- <model directory>   # checks every texture URL, suggests textureRewrite fixes
 npm run build                # production build to dist/
 npx vite preview             # serve dist/ (http://localhost:4173)
+npm run smoke:library -- http://localhost:4173/   # browser test of the private library (needs Playwright)
 node scripts/screenshot.mjs http://localhost:4173/ hutao=#/hutao   # headless screenshots → local-assets/
 ```
 
@@ -105,7 +111,7 @@ Edit `public/overrides.json` — see `AGENTS.md §4` (texture path rewrites, per
 
 This repository contains **no** 3D models, textures, motions, music or video, and never will.
 Models, textures and art are loaded at runtime from the original project's host
-(`phoshco.github.io`) or from files on your own device. They remain the property of their
+(`phoshco.github.io`), from files on your own device, or from the owner's private library. They remain the property of their
 authors and rights holders.
 
 ## Credits & license

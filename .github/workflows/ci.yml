@@ -20,12 +20,18 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
+      - run: npm test
       - run: npm run validate:overrides
       - run: npm run build
 
   # Renders the built site in headless Chromium (desktop + iPhone 13) and checks that a
-  # character loads, draws and the UI works (scripts/smoke.mjs). Results show as annotations.
+  # character loads, draws and the UI works (scripts/smoke.mjs), and that the private library works
+  # (scripts/smoke-library.mjs). Results show as annotations. The parts run side by side.
   smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [desktop, iphone, library]
     # Pinned: Playwright's Chromium does not support every new runner image on day one.
     runs-on: ubuntu-24.04
     steps:
@@ -40,6 +46,7 @@ jobs:
       # Test avatars for the VRM checks (never committed, AGENTS.md §3): pixiv's VRM 1.0 sample
       # (three-vrm, MIT repo; model allows redistribution) and a CC0 VRoid VRM 0.x sample.
       - name: Download test VRM files
+        if: matrix.part != 'library'
         run: |
           mkdir -p local-assets/test-vrm && cd local-assets/test-vrm
           curl -fsSL -o VRM1_Sample.vrm https://raw.githubusercontent.com/pixiv/three-vrm/52e006029a3180f004a3fcbcdbfe2cb8ee193d89/packages/three-vrm/examples/models/VRM1_Constraint_Twist_Sample.vrm
@@ -51,4 +58,7 @@ jobs:
       - run: |
           npx vite preview --port 4173 --strictPort &
           for i in $(seq 60); do curl -sf http://localhost:4173/ > /dev/null && break; sleep 1; done
-          SMOKE_THUMBS=1 node scripts/smoke.mjs http://localhost:4173/
+          if [ "$PART" = library ]; then npm run smoke:library -- http://localhost:4173/
+          else ONLY="$PART" SMOKE_THUMBS=1 node scripts/smoke.mjs http://localhost:4173/; fi
+        env:
+          PART: ${{ matrix.part }}

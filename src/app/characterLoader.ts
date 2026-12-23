@@ -2,14 +2,18 @@ import type { AssetContainer } from "@babylonjs/core/assetContainer";
 import { MmdStandardMaterialBuilder } from "babylon-mmd/esm/Loader/mmdStandardMaterialBuilder";
 
 import { gameOf, stageElementFor } from "../loaders/catalog";
-import { loadModelContainer } from "../loaders/modelLoader";
+import type { LocalFileSet, LocalModelFile } from "../loaders/localFiles";
+import { modelFolder } from "../loaders/localFiles";
+import { loadLocalModelContainer, loadModelContainer } from "../loaders/modelLoader";
 import type { Overrides } from "../loaders/overrides";
 import { ViewerMaterialBuilder } from "../loaders/viewerMaterialBuilder";
 import { createCharacterMaterialCallback, stageMaterialCallback } from "../rendering/materials";
 import type { LoadingStatus } from "./loadingStatus";
 import type { ViewerScene } from "../scene/viewerScene";
-import type { Character } from "../shared/types";
-import { upstreamRes, upstreamUrl } from "../shared/upstream";
+import { LIBRARY_DIR } from "../shared/libraryIndex";
+import { linkName } from "../shared/librarySetup";
+import type { Character, UpstreamEntry } from "../shared/types";
+import { portraitUrl, upstreamRes, upstreamUrl } from "../shared/upstream";
 import type { Look } from "./look";
 import { refreshOutfitIcons } from "./outfitIcons";
 import { writeHash } from "./router";
@@ -34,7 +38,9 @@ export class CharacterLoader {
         private readonly _toaster: Toaster,
         private readonly _overrides: () => Overrides | null,
         /** Runs after a new model is in the scene (pose, etc.). */
-        private readonly _onShown: () => void
+        private readonly _onShown: () => void,
+        /** Fetches a model of the private library (SPEC §13). */
+        private readonly _openLibrary: (entry: UpstreamEntry, onProgress: (percent: number) => void) => Promise<{ set: LocalFileSet; model: LocalModelFile }>
     ) {
         this._stageBuilder.afterBuildSingleMaterial = stageMaterialCallback;
     }
@@ -55,7 +61,7 @@ export class CharacterLoader {
 
         this._store.set({ isLoading: true, tab: gameOf(character) });
         this._loading.displayLoadingUI();
-        this._loading.setSubject(character.base.name, character.base.image ? upstreamUrl(character.base.image) : "");
+        this._loading.setSubject(character.base.name, portraitUrl(character.base.image));
         this._loading.setAccentColor(element);
         this._look.holdQuality();
 
@@ -71,14 +77,17 @@ export class CharacterLoader {
         builder.prepare(override?.textureRewrite ?? []);
         builder.afterBuildSingleMaterial = createCharacterMaterialCallback(() => settings.alphaMode);
 
-        const modelPromise = loadModelContainer({
-            url: upstreamUrl(entry.directory + "/" + entry.pmx),
-            scene: this._viewer.scene,
-            materialBuilder: builder,
-            buildSkeleton: entry.exception !== true,
-            buildMorph: entry.exception !== true,
-            onProgress: p => progress("model", "Loading model…", p)
-        });
+        const onModel = (p: number): void => progress("model", "Loading model…", p);
+        const modelPromise = entry.directory.startsWith(LIBRARY_DIR)
+            ? this._loadFromLibrary(entry, builder, onModel)
+            : loadModelContainer({
+                url: upstreamUrl(entry.directory + "/" + entry.pmx),
+                scene: this._viewer.scene,
+                materialBuilder: builder,
+                buildSkeleton: entry.exception !== true,
+                buildMorph: entry.exception !== true,
+                onProgress: onModel
+            });
         progress("model", "Loading model…", 0);
 
         let stagePromise: Promise<AssetContainer | null> = Promise.resolve(null);
@@ -143,8 +152,14 @@ export class CharacterLoader {
         if (missing.length > 0) {
             console.warn(`[textures] ${character.base.name}: ${missing.length} missing`, missing);
         }
-        writeHash(character.base.name, outfit.isDefault ? null : outfit.label);
+        writeHash(linkName(character), outfit.isDefault ? null : outfit.label);
         this._viewer.afterNextRender(() => this._loading.hideLoadingUI());
         void refreshOutfitIcons(this._store, this._viewer, character, entry, () => gen === this._generation);
+    }
+
+    private async _loadFromLibrary(entry: UpstreamEntry, materialBuilder: ViewerMaterialBuilder, onProgress: (percent: number) => void): Promise<AssetContainer> {
+        const { set, model } = await this._openLibrary(entry, onProgress);
+        if (model.kind === "vrm") throw new Error("VRM avatars can't be opened from the library.");
+        return await loadLocalModelContainer({ file: model.file, kind: model.kind, rootUrl: modelFolder(model), referenceFiles: set.files, scene: this._viewer.scene, materialBuilder });
     }
 }

@@ -28,6 +28,28 @@ export function resolveSettings(modelOverride: Partial<RenderSettings> | undefin
     return { ...CLASSIC_SETTINGS, ...(modelOverride ?? {}), ...device };
 }
 
+const LIBRARY_KEY = "mv.libraryKey.v1";
+
+/** Key to the private model library (SPEC §13): stays in this browser, never in the site's files. */
+export function loadLibraryKey(): string {
+    try {
+        return localStorage.getItem(LIBRARY_KEY) ?? "";
+    } catch {
+        return ""; // reason: storage disabled — the library is simply not connected
+    }
+}
+
+/** "" forgets the key. Returns false when this browser can't keep it. */
+export function saveLibraryKey(key: string): boolean {
+    try {
+        if (key) localStorage.setItem(LIBRARY_KEY, key);
+        else localStorage.removeItem(LIBRARY_KEY);
+        return true;
+    } catch {
+        return false;
+    }
+}
+
 const HINT_KEY = "mv.cameraHintSeen.v1";
 
 /** True only on the first visit on this device (one-time camera hint, SPEC §12.4). */

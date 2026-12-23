@@ -1,6 +1,7 @@
 import type { FilterKey } from "../shared/gameFilters";
 import type { RenderSettings } from "../shared/renderSettings";
 import { CLASSIC_SETTINGS } from "../shared/renderSettings";
+import type { LibraryGameId } from "../shared/librarySetup";
 import type { Backdrop, Character, GameId, MissingTexture } from "../shared/types";
 
 export interface FilterEntry {
@@ -51,6 +52,31 @@ export interface SheetDetails {
     watermark: string;
 }
 
+/** One model found in the picked downloads, waiting to be confirmed (SPEC §13). */
+export interface LibraryRow {
+    /** "<archive id>:<n>" = the id it will have in the library. */
+    id: string;
+    use: boolean;
+    character: string;
+    outfit: string;
+    /** Name of the picked file it came from. */
+    source: string;
+    isCharacter: boolean;
+}
+
+/** Private model library (SPEC §13). */
+export interface LibraryState {
+    status: "off" | "connecting" | "on";
+    /** Connected games and what they hold. */
+    games: { game: LibraryGameId; models: number; bytes: number }[];
+    connectOpen: boolean;
+    /** Why the last connection attempt failed; "" = no problem. */
+    error: string;
+    review: { game: LibraryGameId; rows: LibraryRow[]; problems: { name: string; reason: string }[] } | null;
+    /** Something is running: what, how far (0–100), and whether it can be stopped. */
+    busy: { title: string; detail: string; percent: number; canStop: boolean } | null;
+}
+
 export interface AppState {
     phase: "booting" | "ready" | "fatal";
     /** The visit opened without a character link: show the start screen until a model is shown. */
@@ -95,6 +121,7 @@ export interface AppState {
     sheetDetails: SheetDetails;
     /** 📂 Several models in the opened files: the user picks one (SPEC §8). */
     localChoice: { label: string; paths: string[] } | null;
+    library: LibraryState;
     /** Camera pill: orthographic view on (SPEC §12.4). */
     ortho: boolean;
     /** Loading overlay (SPEC §12.5): who is loading, progress 0–100, status text, ring colour. */
@@ -102,7 +129,7 @@ export interface AppState {
 }
 
 const emptyGames = <T>(make: () => T): Record<GameId, T> => ({
-    Genshin: make(), HSR: make(), ZZZ: make(), WuWa: make(), HNA: make(), NTE: make()
+    Genshin: make(), HSR: make(), ZZZ: make(), WuWa: make(), HNA: make(), NTE: make(), HI3: make(), Ananta: make()
 });
 
 /** Initial values follow upstream createInitialState (sceneState.ts:98-127). */
@@ -139,6 +166,7 @@ export function createInitialState(): AppState {
         sheet: { busy: false, done: 0, total: 0, result: null },
         sheetDetails: { forKey: "", title: "", notes: "", colors: [], watermark: "" },
         localChoice: null,
+        library: { status: "off", games: [], connectOpen: false, error: "", review: null, busy: null },
         ortho: false,
         loading: { visible: false, name: "", portrait: "", label: "", percent: 0, accent: "#ff8a5c" }
     };

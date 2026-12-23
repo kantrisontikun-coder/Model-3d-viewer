@@ -30,6 +30,8 @@
 - Extra “hide all UI” (Zen mode) and “reset camera” buttons (double-tap covers reset, §4.4) — confirmed again for Phase 5 (D18).
 - A PMX → `.bpmx` converter (opening a `.zip` already works on every device, D19).
 
+**Private library** (D29): models the owner downloaded live in the owner's private repositories, not here (§13).
+
 **Never**: commit models, textures, motions, audio, video, or game art into this repository (`AGENTS.md §3`).
 
 ## 1. Tech stack
@@ -295,6 +297,8 @@ Everything stays on the device; nothing is uploaded.
 | Gate | Command | When |
 |---|---|---|
 | Type check | `npm run typecheck` (`tsc --noEmit`) | Every code commit |
+| Unit tests | `npm test` (Node's own test runner, `tests/`) | Every code commit |
+| Library flow | `npm run smoke:library -- <url>` (Playwright, desktop + iPhone 13, a stand-in for GitHub, original box figures) | Library changes; CI on every push |
 | Build | `npm run build` | Every code commit |
 | Lint | `npm run lint` | Every code commit |
 | Overrides | `npm run validate:overrides` (`--online` also checks directories exist upstream) | Every change to `public/overrides.json` |
@@ -338,7 +342,7 @@ Everything stays on the device; nothing is uploaded.
 | D19 | No PMX → `.bpmx` converter; the Local tab opens `.zip` / `.bpmx` (+ folder on desktop) as today. Physics stays out (a slot is left in the Pose tab). |
 | D20 | `lucide` icons and self-hosted Inter (ADR 0002). Game-art filter icons stay upstream URLs. Panels are always dark glass, also on light backgrounds. |
 | D21 | Credits move into the Info popover and the catalog footer (no corner text). No donate link, no link to this project's GitHub. |
-| D22 | Catalog: `All` + one pill per game that has entries (HI3/Ananta do not exist upstream yet). Rarity shown per game (5★/4★ or S/A) plus **NPC** for upstream rarity 6; extras/local models have none. Element/weapon filters behind a “Filters” toggle, per game only. |
+| D22 | Catalog: `All` + one pill per game that has entries (HI3/Ananta do not exist upstream; since D29 they come from the private library). Rarity shown per game (5★/4★ or S/A) plus **NPC** for upstream rarity 6; extras/local models have none. Element/weapon filters behind a “Filters” toggle, per game only. |
 | D23 | Outfit pictures stay as they are (portrait until an outfit was opened once; no background preloading). The 14 upstream outfit folders with Chinese names get English `skinName` overrides. |
 | D24 | Cutout background = transparent: checkerboard on screen, transparent PNG for the reference sheet. |
 | D25 | Delivered in steps (tokens/HUD/camera → catalog → inspector → loading/polish) with desktop + iPhone + iPad screenshots after each; merged to `main` once all steps are approved. |
@@ -350,6 +354,13 @@ Everything stays on the device; nothing is uploaded.
 | D26 | The character catalog stays free and non-commercial (game characters and fan-converted models cannot be monetised). Phase 6 step 1: Info popover gets a non-commercial / no-affiliation note; optional **GoatCounter** visit counter (off unless `GOATCOUNTER_URL` is set, ADR 0003); Open Graph link preview with our own image (`public/og-image.png`, no game art); repo description and topics. |
 | D27 | Phase 6 order (owner, 2026-12-19): step 1 small items (D26) → step 2 VRM support for the “own model” mode → step 3 reference-sheet customisation (name, notes, colour palette, watermark). Each step on its own branch, verified (typecheck, lint, build, CI smoke test on desktop + iPhone) before merging to `main`. |
 | D28 | Own identity (owner, 2026-12-21, after “the site still feels like Phoshco”): a visit without a link opens on a start screen (open your own model / browse fan gallery) instead of Hu Tao; the game catalog is called **Fan gallery**; default background is Studio dark; Phoshco credit only in Info, gallery footer and `LICENSE`; “Hoyo” backgrounds renamed Night/Day sky. Name, logo and colours (owner pick, same day): **AvaSheet**, tagline “Your avatar, every angle.”, coral accent `#ff8a5c` (cyan stays for focus); figure-with-turnaround-arc mark. Single places: `src/shared/brand.ts`, `src/ui/kit/logo.ts` = `public/favicon.svg`, `public/og-image.png` (own art, no characters), `index.html`, `--color-accent` in `src/ui/theme.css`. Gallery characters keep their element colours on sheets and the loading ring; own models use the brand coral. |
+
+### Private library decisions (2026-12-23)
+
+| # | Decision |
+|---|---|
+| D29 | Honkai Impact 3rd and Ananta come from a **private library** only the owner can open: one private GitHub repository per game, used from phone and computer, whole games added at once (§13, ADR 0005). The models are never published. |
+| D30 | The owner no longer aims at income with this site (game characters are a copyright risk); a paid product would be a separate site. Replaces the income goal of D26–D27; what was built stays. |
 
 ## 12. Phase 5 UI — “Dark Glass Studio” (target layout)
 
@@ -370,3 +381,31 @@ Audience: artists, cosplayers and 3D hobbyists using the viewer as a reference. 
 **5. Loading overlay.** Blurred dark glass over the scene; the character's portrait in a circle with an element-coloured progress ring; progress bar, percentage and status text. The random upstream GIFs are dropped. `app/loadingStatus.ts` keeps the state in the store and is also given to Babylon as the engine's loading screen, so Babylon never draws its own; `ui/overlay/loadingOverlay.ts` draws it.
 
 **Code layout.** `src/ui/kit/` (DOM helper, icon helper, glass building blocks), `src/ui/hud/`, `src/ui/catalog/`, `src/ui/inspector/`, `src/ui/camera/`, `src/ui/overlay/` (loading, toasts, dialogs). The UI reads the store and calls `AppActions` only; camera views and ortho are new `ViewerScene` methods reached through `AppActions`. The loading screen moved from `scene/` to `app/loadingStatus.ts` + `ui/overlay/loadingOverlay.ts`.
+
+## 13. Private model library (D29, ADR 0005)
+
+For the owner only. Without a key nothing changes for a visitor and GitHub is never contacted.
+
+**Storage.** Private repositories `model-library-hi3` (HI3) and `model-library-ananta` (Ananta) in the account the key belongs to; more games = one more entry in `shared/librarySetup.ts` plus `GAME_IDS`.
+
+| Path in a library repository | Content |
+|---|---|
+| `library.json` | List: per model id, character, outfit, date, archive, part ids, size, model file, portrait id |
+| `models/<archive>/<NN>.part` | One download (zip) in 16 MB parts; several models can share it |
+| `portraits/<id>.txt` | 256 px WebP picture as a data URL |
+
+**Connect.** Open model tab → *My library* → *Connect my library*: link to GitHub's key form (name, permission and expiry prefilled; the owner picks the repositories) and a hidden-text field. One of the two repositories is enough. Errors say what to do (wrong or expired key, repositories not picked, no connection).
+
+**Add a whole game.** Pick many `.zip` files (also packs with several characters and zips inside zips), a folder on desktop, or drop several zips on the page while connected.
+
+1. *Look through*: every `.pmx`/`.pmd`/`.bpmx` becomes a row; packs are split so each character is stored on its own. Weapons and props (no human bones) start unticked. `.rar`/`.7z` cannot be read in a browser: the row says to unpack first. VRM is not stored.
+2. *Review*: names are guessed from file names (Chinese → English table for both games) and can be edited; the same character name groups models as outfits.
+3. *Add*: each model is opened once for its picture and uploaded. Every finished model is saved at once; **Stop**, a lost connection or an error keeps the finished ones, and adding the same files again continues without uploading twice.
+
+**Use.** Games with models get a tab with a lock in the gallery; search, outfits, pose, light and reference sheets work as for gallery characters. Links are `#/hi3kiana` (game + name, because HNA also has a Kiana) and only work on a connected device. Files are kept on the device after the first download. *This model* renames or removes the shown model; *Disconnect* forgets the key and the kept files on this device.
+
+**Privacy.** The key stays in `localStorage` and goes to `api.github.com` only. The visit counter sees `#/library` for every library model.
+
+**Limits.** GitHub: 100 MB per file (hence the parts), repository recommended below 1 GB. Removed models stay in the repository history.
+
+**Code.** `shared/` libraryIndex, libraryNames, librarySetup · `loaders/` githubLibrary (REST client, retries, rate limits, conflicts), libraryFiles (store, download, rename, remove), libraryImport + splitArchive + modelInfo (look through downloads), blobCache · `app/` modelLibrary, libraryImporter, libraryActions · `ui/` inspector/librarySection, overlay/libraryDialogs.

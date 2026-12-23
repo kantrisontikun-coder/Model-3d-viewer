@@ -4,8 +4,10 @@
  * Off unless the build sets `VITE_GOATCOUNTER_URL` (e.g. `https://<code>.goatcounter.com/count`).
  * GoatCounter sets no cookies and stores no personal data; it only counts page views, so the
  * owner can see how many people use the site and which characters they open.
- * Hash links (`#/hutao`) count as separate pages.
+ * Hash links (`#/hutao`) count as separate pages; private library models all count as "library".
  */
+import { isLibraryLink } from "../shared/librarySetup";
+import { parseHash } from "./router";
 
 interface GoatCounter {
     count?: (vars: { path: string; title?: string; event?: boolean }) => void;
@@ -21,9 +23,14 @@ declare global {
 
 const SCRIPT_SRC = "https://gc.zgo.at/count.js";
 
-/** Path sent for the current address: the hash route is the interesting part of a link. */
+/** Path sent for an address: the hash route is the interesting part of a link. */
+export function countedPath(pathname: string, hash: string): string {
+    // What the owner keeps in the private library is nobody else's business (SPEC §13).
+    return pathname + (isLibraryLink(parseHash(hash).character) ? "#/library" : hash);
+}
+
 function currentPath(): string {
-    return location.pathname + location.hash;
+    return countedPath(location.pathname, location.hash);
 }
 
 export function startPageCounter(endpoint: string | undefined = import.meta.env.VITE_GOATCOUNTER_URL as string | undefined): boolean {
