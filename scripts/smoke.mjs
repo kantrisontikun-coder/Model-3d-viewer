@@ -61,7 +61,7 @@ const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--ena
 const targets = [
     { name: "desktop", opts: { viewport: { width: 1280, height: 800 } } },
     { name: "iphone", opts: { ...devices["iPhone 13"] } }
-];
+].filter(t => !process.env.ONLY || t.name === process.env.ONLY); // ONLY=iphone runs one device
 
 for (const t of targets) {
     const context = await browser.newContext(t.opts);

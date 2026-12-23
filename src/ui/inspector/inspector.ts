@@ -38,7 +38,7 @@ export function mountInspector(root: HTMLElement, app: AppActions): void {
         light: createLightTab(app),
         background: createBackgroundTab(app),
         sheet: createSheetTab(app),
-        local: { ...createLocalTab(root, app), render: (): void => undefined }
+        local: createLocalTab(root, app)
     };
 
     // ── Rail ──

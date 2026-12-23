@@ -1,5 +1,6 @@
 import { skinLabelFromDirectory } from "../shared/slug";
 import type { Character, GameId, Outfit, UpstreamEntry } from "../shared/types";
+import { GAME_IDS } from "../shared/types";
 import type { Overrides } from "./overrides";
 import type { UpstreamLists } from "./upstreamLists";
 
@@ -42,7 +43,8 @@ function outfitsFor(base: UpstreamEntry, skins: readonly UpstreamEntry[], overri
 }
 
 export function buildCatalog(lists: UpstreamLists, overrides: Overrides): Catalog {
-    const byGame = {} as Record<GameId, Character[]>;
+    // Every game has a list; the private library fills in its own later (SPEC §13).
+    const byGame = Object.fromEntries(GAME_IDS.map(g => [g, []])) as unknown as Record<GameId, Character[]>;
     const byDirectory = new Map<string, { character: Character; outfit: Outfit }>();
     const all: Character[] = [];
 

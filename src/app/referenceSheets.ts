@@ -12,7 +12,8 @@ import type { Toaster } from "./toaster";
 /** Upstream header game names (sceneBuilder.ts:2079-2086). */
 const GAME_NAMES: Record<GameId, string> = {
     Genshin: "Genshin Impact", HSR: "Honkai: Star Rail", ZZZ: "Zenless Zone Zero",
-    WuWa: "Wuthering Waves", HNA: "Honkai: Nexus Anima", NTE: "Neverness to Everness"
+    WuWa: "Wuthering Waves", HNA: "Honkai: Nexus Anima", NTE: "Neverness to Everness",
+    HI3: "Honkai Impact 3rd", Ananta: "Ananta"
 };
 
 const isGame = (g: string): g is GameId => (GAME_IDS as readonly string[]).includes(g);

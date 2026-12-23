@@ -31,16 +31,17 @@
 | Folder | Owns | Must NOT |
 |---|---|---|
 | `src/main.ts` | Bootstrap only: create engine, app, UI; global error handlers | Contain logic beyond wiring |
-| `src/app/` | Composition root, typed store, actions, hash router, device settings (`localStorage`/IndexedDB), the settings chain classic → override → device | Import Babylon classes directly |
+| `src/app/` | Composition root, typed store, actions, hash router, device settings (`localStorage`/IndexedDB), the settings chain classic → override → device, the private library (`modelLibrary`, `libraryImporter`) | Import Babylon classes directly |
 | `src/scene/` | Engine & scene lifecycle, orbit camera + double-tap reset, background layer, stage sphere, particles, ground/shadows, quality/FPS scaling, context-loss handling, `sideEffects.ts` (all side-effect imports) | Fetch lists, touch DOM UI, decide material look |
-| `src/loaders/` | Upstream list fetching + validation, `overrides.json` loading/merging, model loading (URL, `.bpmx`, `.zip`, folder), `textureRewrite`, texture diagnostics, cancellation | Render UI, decide lighting |
+| `src/loaders/` | Upstream list fetching + validation, `overrides.json` loading/merging, model loading (URL, `.bpmx`, `.zip`, folder), the private library's GitHub client and import scan (`SPEC.md §13`), `textureRewrite`, texture diagnostics, cancellation | Render UI, decide lighting |
 | `src/rendering/` | Light presets, post-process pipeline, Material Normalizer (incl. `alphaMode: classic`), outline settings | Load files, know the JSON shapes (receives typed settings) |
 | `src/features/pose/` | Port of upstream `PoseController` (handles, gizmo, local-space rotation, reset); `posableBones.ts` (bone list, no Babylon) | Be imported by `rendering/` or `loaders/` |
 | `src/features/referenceSheet/` | Capture poses/layouts (Design Sheet, 4/8/16 views) and compose one PNG (save/share lives in `app/referenceSheets.ts`) | Touch the live camera (use a temporary camera) |
 | `src/ui/` | DOM components, Tailwind classes, design tokens (`ui/theme.css`). Phase 5 layout: `kit/` (DOM + icon helpers, glass building blocks), `hud/`, `catalog/`, `inspector/`, `camera/`, `overlay/` | Import `@babylonjs/*` or `babylon-mmd`; mutate scene objects; import anything outside `ui/`, `app/` (types/actions/state) and `shared/` |
 | `src/shared/` | Types, error classes, logger, slug/fuzzy helpers, pure utils | Import from any other `src/` folder |
 | `public/` | `overrides.json`, `overrides.schema.json`, our own SVG icons/fonts | Contain any model, texture, portrait, game art, motion or audio |
-| `scripts/` | Node CLIs (`validate-overrides`, `audit-assets`, Playwright screenshot script) | Be bundled into the app |
+| `scripts/` | Node CLIs (`validate-overrides`, `audit-assets`, Playwright scripts); `scripts/lib/` = test stand-ins (fake GitHub, original box-figure models) | Be bundled into the app |
+| `tests/` | Unit tests for code without DOM or 3D (`npm test`, Node's own runner, no extra package) | Need the network or a real model |
 | `docs/` | Audit, ADRs (`docs/adr/NNNN-title.md`), guides | Contain screenshots of characters unless the owner approved that file |
 
 ### 2.2 Dependency direction
@@ -66,7 +67,7 @@ ui  ──►  app  ──►  features/*  ──►  scene | loaders | renderin
 - Every snapshot (outfit pictures, reference sheet) goes through `ViewerScene.withPlainCapture`: it removes the background image/particles and runs one capture at a time (Babylon's render-target screenshot renders the normal scene, and two at once would fight over it).
 - Big optional features are loaded with `import()` from `app/` on first use (pose controller, reference sheet, zip reading, VRM/glTF loader — `loaders/vrm.ts`) so the start-up download stays small. Data the UI needs from them lives in `shared/` (`sheetModes.ts`, `gameFilters.ts`) or a Babylon-free file (`features/pose/posableBones.ts`).
 - Comments explain *why*; link the audit/spec section for non-obvious rendering decisions.
-- Network access only to `phoshco.github.io` (and other hosts the owner approves) and user-chosen local files. No analytics except the optional GoatCounter counter (`gc.zgo.at` + `<code>.goatcounter.com`, only when `VITE_GOATCOUNTER_URL` is set; ADR 0003).
+- Network access only to `phoshco.github.io` (and other hosts the owner approves) and user-chosen local files. No analytics except the optional GoatCounter counter (`gc.zgo.at` + `<code>.goatcounter.com`, only when `VITE_GOATCOUNTER_URL` is set; ADR 0003). `api.github.com` only for the private library, only after the owner connected a key, only from `loaders/githubLibrary.ts` (ADR 0005).
 - All user-facing text is English.
 
 ### 2.4 Decisions
@@ -79,9 +80,10 @@ New dependency, stack change, or change to a `SPEC.md` invariant/owner decision 
 2. Upstream assets are **referenced by URL at runtime only** (owner decision D4). Never download them into `public/`, `src/` or anywhere tracked. Never copy files from `.tmp-upstream/docs/res/`.
 3. Local test files go in `local-assets/` (git-ignored), including Playwright screenshots and the local-model test files (`local-assets/test-models/`, `local-assets/test-zips/`). Describe them in `HANDOFF.md`, never commit them.
 4. `public/overrides.json` contains paths, numbers and short notes only.
-5. Hosts: `phoshco.github.io` is approved; `gc.zgo.at` / `*.goatcounter.com` only for the optional visit counter (ADR 0003). Any other asset host needs explicit owner approval.
+5. Hosts: `phoshco.github.io` is approved; `gc.zgo.at` / `*.goatcounter.com` only for the optional visit counter (ADR 0003); `api.github.com` only for the owner's private library (ADR 0005). Any other asset host needs explicit owner approval.
 6. Keep the MIT licence text, the upstream attribution in `LICENSE`/`README.md`, and the in-app credit text (`SPEC.md §4.6`).
-7. Never commit secrets (`.env*`, tokens, keys).
+7. Never commit secrets (`.env*`, tokens, keys). The owner's library key lives in their browser only: never ask for it in chat, never log it, never put it in a link.
+8. The library repositories (`model-library-*`) must stay **private**: the models' terms forbid passing them on. Never make them public, never copy files from them into this repository.
 
 Before every commit: `git diff --cached --name-only` and check the list against rule 1.
 
@@ -107,7 +109,7 @@ Periodically (or when an override's note says so) run `npm run audit:assets -- <
 
 ### 4.3 Adding a character that upstream does not have
 
-Not supported in v1 (`extraEntries` is reserved). Ask the owner; it needs an approved host.
+Games upstream does not have (HI3, Ananta) go into the owner's private library (`SPEC.md §13`): the owner adds the files on the site, agents do not. A new library game = a private repository created with the owner's OK, an entry in `shared/librarySetup.ts`, `GAME_IDS`, labels, and names in `shared/libraryNames.ts`. Anything meant for all visitors still needs an approved host (`extraEntries` is reserved).
 
 ## 5. SOP — Debug “model is all white” or “too bright / washed out”
 
@@ -166,9 +168,12 @@ Code commits (Phase 2 onward), **all** must pass locally:
 npx tsc --noEmit                 # npm run typecheck
 npm run build
 npm run lint
+npm test                         # Node ≥ 22.18
 npm run validate:overrides       # when public/overrides.json changed
 # CI also runs scripts/smoke.mjs (job "smoke") on every branch push: desktop + iPhone 13 load,
-# textures, drawn pixels, Info popover, og:image, page errors. Read its annotations before merging.
+# textures, drawn pixels, Info popover, og:image, page errors; and scripts/smoke-library.mjs (private
+# library with a stand-in for GitHub). Read the annotations before merging. Local runs: ONLY=desktop /
+# ONLY=iphone (smoke), ONLY=desktop-add etc. (library) run one part.
 git diff --cached --name-only    # forbidden-file check (§3)
 ```
 

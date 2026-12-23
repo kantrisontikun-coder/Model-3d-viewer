@@ -20,6 +20,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
+      - run: npm test
       - run: npm run validate:overrides
       - run: npm run build
 
@@ -52,3 +53,4 @@ jobs:
           npx vite preview --port 4173 --strictPort &
           for i in $(seq 60); do curl -sf http://localhost:4173/ > /dev/null && break; sleep 1; done
           SMOKE_THUMBS=1 node scripts/smoke.mjs http://localhost:4173/
+          npm run smoke:library -- http://localhost:4173/

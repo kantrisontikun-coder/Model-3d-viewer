@@ -1,7 +1,7 @@
 import { Shirt } from "lucide";
 
 import type { Character } from "../../shared/types";
-import { upstreamUrl } from "../../shared/upstream";
+import { portraitUrl } from "../../shared/upstream";
 import { h } from "../kit/dom";
 import { icon } from "../kit/icon";
 
@@ -32,7 +32,7 @@ export function characterCard(c: Character, active: boolean, onSelect: () => voi
         onclick: onSelect
     },
     h("span", { class: "absolute inset-0", style: "background:radial-gradient(120% 75% at 50% 18%, color-mix(in srgb, var(--rar) 26%, transparent), transparent 72%)" }),
-    h("img", { src: upstreamUrl(c.base.image), alt: "", loading: "lazy", decoding: "async", draggable: "false", class: "absolute inset-0 h-full w-full object-cover" }),
+    c.base.image === "" ? null : h("img", { src: portraitUrl(c.base.image), alt: "", loading: "lazy", decoding: "async", draggable: "false", class: "absolute inset-0 h-full w-full object-cover" }),
     h("span", { class: "absolute inset-x-0 bottom-0 h-[45%] bg-linear-to-t from-black/85 via-black/40 to-transparent" }),
     h("span", { class: "absolute inset-x-2 bottom-2.5 truncate text-[12px] font-medium leading-tight text-ink" }, c.base.name),
     h("span", { class: "absolute inset-x-0 bottom-0 h-[3px]", style: "background:var(--rar)" }),

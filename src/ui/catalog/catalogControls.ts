@@ -1,10 +1,11 @@
-import { Search, SlidersHorizontal, X } from "lucide";
+import { Lock, Search, SlidersHorizontal, X } from "lucide";
 
 import type { AppActions } from "../../app/actions";
 import type { AppState, CatalogTab, RarityFilter, SortKey } from "../../app/state";
 import type { FilterButtonDef } from "../../shared/gameFilters";
 import { FILTERS } from "../../shared/gameFilters";
 import { GAME_LABELS } from "../../shared/games";
+import { isLibraryGame } from "../../shared/librarySetup";
 import { upstreamRes } from "../../shared/upstream";
 import { GAME_IDS } from "../../shared/types";
 import { clear, h } from "../kit/dom";
@@ -94,15 +95,16 @@ export function createCatalogControls(app: AppActions): { el: HTMLElement; rende
         const tabs: CatalogTab[] = ["All", ...GAME_IDS.filter(g => s.byGame[g].length > 0)];
         for (const t of tabs) {
             pills.append(h("button", {
-                type: "button", role: "tab", class: CHIP, "aria-selected": String(t === tab), "aria-pressed": String(t === tab),
-                title: t === "All" ? "All games" : GAME_LABELS[t].full,
+                type: "button", role: "tab", class: CHIP + " inline-flex items-center gap-1.5", "aria-selected": String(t === tab), "aria-pressed": String(t === tab),
+                title: t === "All" ? "All games" : GAME_LABELS[t].full + (isLibraryGame(t) ? " (your private library)" : ""),
                 onclick: () => app.setTab(t)
-            }, t === "All" ? "All" : GAME_LABELS[t].short));
+            }, isLibraryGame(t) ? icon(Lock, 12) : null, t === "All" ? "All" : GAME_LABELS[t].short));
         }
 
         sort.value = SORTS.find(o => o.key === s.sortKey && o.ascending === s.sortAscending)?.value ?? "new";
 
         clear(rarityRow);
+        rarityRow.classList.toggle("hidden", isLibraryGame(tab)); // downloads carry no rarity
         const options: [RarityFilter, string][] = [["", "Any"], ["5", rarityLabel(tab, "5")], ["4", rarityLabel(tab, "4")], ["6", "NPC"]];
         for (const [value, label] of options) {
             rarityRow.append(h("button", {

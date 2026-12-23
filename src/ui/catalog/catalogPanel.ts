@@ -30,10 +30,11 @@ export function mountCatalog(root: HTMLElement, app: AppActions): void {
 
     const grid = h("div", { class: "grid grid-cols-3 gap-2 min-[480px]:grid-cols-4 md:grid-cols-3" });
     const scroller = h("div", { class: "min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4" }, grid);
+    const libraryNote = h("span", {}, " Tabs with a lock come from your own private library.");
     const footer = h("p", { class: "border-t border-line px-4 py-2.5 text-[11px] leading-snug text-ink-3" },
         "Fan-made models of game characters, for fun only. Portraits and models load from phoshco.github.io; collection by ",
         h("a", { href: "https://github.com/Phoshco/model-viewer", target: "_blank", rel: "noopener", class: "focus-ring underline decoration-line-strong underline-offset-2 hover:text-ink-2" }, "Phoshco/model-viewer"),
-        ".");
+        ".", libraryNote);
 
     const panel = h("section", {
         class: "glass-panel pointer-events-auto fixed z-30 flex flex-col overflow-hidden "
@@ -83,6 +84,7 @@ export function mountCatalog(root: HTMLElement, app: AppActions): void {
 
     let wasOpen = false;
     let lastGridKey = "";
+    let lastByGame: AppState["byGame"] | null = null;
     const render = (s: AppState): void => {
         const open = s.panelOpen && s.phase === "ready";
         setOpenClasses(open);
@@ -96,8 +98,11 @@ export function mountCatalog(root: HTMLElement, app: AppActions): void {
         controls.render(s);
 
         const cur = s.current?.character.key ?? "";
-        const gridKey = JSON.stringify([s.tab, s.filters, s.rarity, s.sortKey, s.sortAscending, s.search, cur, s.byGame.Genshin.length]);
-        if (gridKey === lastGridKey) return;
+        const gridKey = JSON.stringify([s.tab, s.filters, s.rarity, s.sortKey, s.sortAscending, s.search, cur]);
+        libraryNote.classList.toggle("hidden", s.library.status !== "on");
+        // A new `byGame` = lists arrived or the private library changed.
+        if (gridKey === lastGridKey && s.byGame === lastByGame) return;
+        lastByGame = s.byGame;
         const tabChanged = !lastGridKey || JSON.parse(lastGridKey)[0] !== s.tab;
         lastGridKey = gridKey;
 

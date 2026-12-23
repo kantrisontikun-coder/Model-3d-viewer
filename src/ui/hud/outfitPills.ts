@@ -1,6 +1,6 @@
 import type { AppActions } from "../../app/actions";
 import type { AppState } from "../../app/state";
-import { modelKey, upstreamUrl } from "../../shared/upstream";
+import { modelKey, portraitUrl } from "../../shared/upstream";
 import { clear, h } from "../kit/dom";
 
 // One glass capsule holding plain pills: blur inside a scrolling row would show the row's edges.
@@ -39,7 +39,7 @@ export function mountOutfitPills(app: AppActions): HTMLElement {
                 onclick: () => app.selectOutfit(i)
             },
             h("img", {
-                src: s.outfitIcons[modelKey(o.entry)] ?? upstreamUrl(o.entry.image),
+                src: s.outfitIcons[modelKey(o.entry)] ?? portraitUrl(o.entry.image),
                 alt: "", loading: "lazy", draggable: "false",
                 class: "w-8 h-8 rounded-full object-cover bg-white/5 ring-1 ring-line"
             }),
